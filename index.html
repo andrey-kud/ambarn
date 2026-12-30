@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Амбар — учёт запасов</title>
+    <meta
+      name="description"
+      content="Офлайн-дневник запасов спирта, браги и напитков: калькуляторы, рецепты и сроки выдержки."
+    />
+    <meta name="theme-color" content="#17110d" id="theme-color-meta" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Амбар" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell" id="app">
+      <header class="topbar">
+        <div class="brand" aria-label="Амбар">
+          <span class="brand-mark" aria-hidden="true">А</span>
+          <div class="brand-text">
+            <h1 id="view-title">Запасы</h1>
+            <p id="view-subtitle">Учёт в одном месте</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Сменить тему"></button>
+          <button class="icon-btn" id="settings-btn" type="button" aria-label="Настройки и резервные копии"></button>
+        </div>
+      </header>
+
+      <main class="view" id="view" tabindex="-1"></main>
+
+      <nav class="tabbar" id="tabbar" aria-label="Разделы приложения">
+        <button class="tab is-active" type="button" data-tab="inventory" aria-current="page">
+          <span class="tab-icon" data-icon="inventory"></span>
+          <span class="tab-label">Запасы</span>
+        </button>
+        <button class="tab" type="button" data-tab="journal">
+          <span class="tab-icon" data-icon="journal"></span>
+          <span class="tab-label">Журнал</span>
+        </button>
+        <button class="tab" type="button" data-tab="calc">
+          <span class="tab-icon" data-icon="calc"></span>
+          <span class="tab-label">Расчёт</span>
+        </button>
+        <button class="tab" type="button" data-tab="recipes">
+          <span class="tab-icon" data-icon="recipes"></span>
+          <span class="tab-label">Рецепты</span>
+        </button>
+        <button class="tab" type="button" data-tab="aging">
+          <span class="tab-icon" data-icon="aging"></span>
+          <span class="tab-label">Выдержка</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+    <noscript>
+      <div class="noscript">Для работы «Амбара» нужно включить JavaScript в настройках Safari.</div>
+    </noscript>
+  </body>
+</html>

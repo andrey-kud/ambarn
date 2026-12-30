@@ -1,0 +1,8 @@
+.tmp-*/
+.tools/
+tests/shots/
+tests/downloads/
+ambarn-github-pages.zip
+__pycache__/
+*.pyc
+.DS_Store
