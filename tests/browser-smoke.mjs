@@ -203,6 +203,7 @@ assert.ok((await textOf("#inventory-results .item-card")).length > 0);
 const brandyCard = await evaluate(`(() => { const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === 'Яблочный бренди'); return row?.innerText.replace(/\\s+/g, ' ').trim() || ''; })()`);
 assert.ok(brandyCard.includes("2 200 ₽/л"));
 assert.ok(brandyCard.includes("Яблочный бренди"));
+assert.ok(brandyCard.includes("5 390 ₽"));
 log("3. Demo stocks and compact stock summary show positions, litres, value and sold revenue");
 await sleep(2600);
 await prepareScreenshot("03-inventory-demo.png");
@@ -228,6 +229,8 @@ const distinctColors = await evaluate(`(() => {
 })()`);
 assert.ok(distinctColors >= 5, `ожидались цветные диаграммы, цветов: ${distinctColors}`);
 assert.ok((await textOf(".sales-list")).includes("Яблочный бренди"));
+const brandyBalanceCard = await evaluate(`(() => [...document.querySelectorAll('.cat-kpi')].find((card) => card.querySelector('.cat-name')?.textContent.trim() === 'Бренди')?.innerText.replace(/\\s+/g, ' ').trim() || '')()`);
+assert.ok(brandyBalanceCard.includes("Стоимость: 5 390 ₽"));
 await prepareScreenshot("04-reports.png");
 await click('[data-action="report-metric"][data-metric="volume"]');
 await sleep(180);

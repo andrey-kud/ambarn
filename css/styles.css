@@ -3938,6 +3938,13 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   background: var(--success-soft);
 }
 
+.item-cost {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .brand-mark {
   padding: 0;
   overflow: hidden;

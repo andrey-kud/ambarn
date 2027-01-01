@@ -825,6 +825,8 @@ function renderStorageBars(buckets, metric) {
 function renderCategoryBalanceCard(group) {
   const countLabel = `${group.items.length} ${plural(group.items.length, "позиция", "позиции", "позиций")}`;
   const asLabel = group.agg.absoluteL > 0.0001 ? `≈ ${fmtN(group.agg.absoluteL, 2)} л АС` : "";
+  const valueLabel = group.agg.value > 0.0001 ? `Стоимость: ${fmtMoney(group.agg.value)} ₽` : "";
+  const subLabel = [asLabel, valueLabel].filter(Boolean).join(" · ");
   const category = { id: group.category, name: group.name, color: group.color, icon: group.icon };
   return `<button class="cat-kpi glass" type="button" data-action="open-category" data-kind="${group.kind}" data-category="${esc(group.category)}">
     <span class="cat-kpi-top">
@@ -833,7 +835,7 @@ function renderCategoryBalanceCard(group) {
     </span>
     <span class="cat-name">${esc(group.name)}</span>
     <span class="cat-value">${esc(fmtAggregate(group.agg))}</span>
-    ${asLabel ? `<span class="cat-sub">${esc(asLabel)}</span>` : ""}
+    ${subLabel ? `<span class="cat-sub">${esc(subLabel)}</span>` : ""}
   </button>`;
 }
 
@@ -1347,6 +1349,10 @@ function renderItemCard(item) {
   const location = locationOf(item);
   const asL = S.itemAbsoluteAlcohol(item);
   const flavors = ingredientsOf(item);
+  const stockValue =
+    item.kind === "product" && item.pricePerLiter > 0 && S.isVolumeUnit(item.unit)
+      ? (S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter
+      : 0;
   return `<div class="swipe-item" data-swipe-item data-id="${esc(item.id)}">
     <div class="swipe-actions">
       <button type="button" class="swipe-btn is-out" data-action="quick-out" data-id="${esc(item.id)}">${icon("minus")}<span>Списать</span></button>
@@ -1368,6 +1374,7 @@ function renderItemCard(item) {
         <span class="item-side">
           <span class="item-qty">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></span>
           ${asL !== null ? `<span class="item-as">${fmtN(asL, 2)} л АС</span>` : ""}
+          ${stockValue > 0 ? `<span class="item-cost">${fmtMoney(stockValue)} ₽</span>` : ""}
         </span>
       </button>
       <button type="button" class="item-menu-btn" data-action="item-menu" data-id="${esc(item.id)}" aria-label="Действия с позицией «${esc(item.name)}»">${icon("more")}</button>
