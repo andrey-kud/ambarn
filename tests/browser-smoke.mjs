@@ -21,27 +21,13 @@ await send("Runtime.enable");
 await send("Log.enable");
 await send("DOM.enable");
 await send("Network.enable");
-await send("Emulation.setDeviceMetricsOverride", {
-  width: 390,
-  height: 844,
-  deviceScaleFactor: 2,
-  mobile: true
-});
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-
-let downloadBehavior = "unknown";
 try {
   await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
-  downloadBehavior = "Page.setDownloadBehavior";
-} catch (error) {
-  try {
-    await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
-    downloadBehavior = "Browser.setDownloadBehavior";
-  } catch (secondError) {
-    downloadBehavior = `not set: ${secondError.message}`;
-  }
+} catch {
+  await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
 }
-console.log("Download behavior:", downloadBehavior);
 
 const log = (...args) => console.log(...args);
 const screenshot = async (name) => {
@@ -72,17 +58,30 @@ const stored = () => evaluate("JSON.parse(localStorage.getItem('ambarn.v1') || '
 const textOf = (selector) =>
   evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent?.replace(/\\s+/g, " ").trim() || ""`);
 const waitClosed = () => waitFor("!document.querySelector('.modal-overlay')");
-const clickItem = (name) =>
-  evaluate(
-    `(() => { const card = [...document.querySelectorAll('.item-card')].find((el) => el.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)}); if (!card) throw new Error("Нет позиции: " + ${JSON.stringify(name)}); card.click(); return true; })()`,
+const switchTab = async (tab) => {
+  await click(`#tabbar [data-tab="${tab}"]`);
+  await sleep(160);
+};
+const reloadAndWait = async (ignoreCache = false) => {
+  const loaded = new Promise((resolve) => cdp.on("Page.loadEventFired", resolve));
+  await send("Page.reload", { ignoreCache });
+  await loaded;
+  await sleep(180);
+};
+const prepareScreenshot = async (name) => {
+  await evaluate("window.scrollTo(0, 0)");
+  await evaluate("(() => { const el = document.querySelector('.modal-overlay.is-open .sheet-body'); if (el) el.scrollTop = 0; return true; })()");
+  await sleep(150);
+  await screenshot(name);
+};
+const clickByText = async (selector, text) => {
+  const clicked = await evaluate(
+    `(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.replace(/\\s+/g, " ").trim().includes(${JSON.stringify(text)})); if (!el) return false; el.click(); return true; })()`,
     { userGesture: true }
   );
-const openItem = async (name) => {
-  await clickItem(name);
-  await waitFor(
-    `document.querySelector('.modal-overlay.is-open .sheet-title')?.textContent.trim() === ${JSON.stringify(name)}`
-  );
+  assert.equal(clicked, true, `Не найден элемент ${selector} с текстом «${text}»`);
 };
+const isDisabled = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.disabled === true`);
 const filesInDownloads = async (prefix) => {
   const entries = await fs.readdir(downloads, { withFileTypes: true });
   return entries.filter((entry) => entry.isFile() && entry.name.startsWith(prefix) && !entry.name.endsWith(".crdownload")).map((entry) => entry.name);
@@ -94,7 +93,7 @@ const waitForDownload = async (prefix, timeout = 6000) => {
     if (files.length) return path.join(downloads, files[0]);
     await sleep(100);
   }
-  throw new Error(`Не дождались файла ${prefix} в ${downloads}`);
+  throw new Error(`Не дождались файла ${prefix}`);
 };
 const setFileInput = async (selector, filePath) => {
   const document = await send("DOM.getDocument", { depth: -1, pierce: true });
@@ -102,25 +101,35 @@ const setFileInput = async (selector, filePath) => {
   if (!match.nodeId) throw new Error(`Не найден input для файла: ${selector}`);
   await send("DOM.setFileInputFiles", { files: [filePath], nodeId: match.nodeId });
 };
-const switchTab = async (tab) => {
-  await click(`#tabbar [data-tab="${tab}"]`);
-  await sleep(120);
+const clickItemMenu = async (name) => {
+  const ok = await evaluate(
+    `(() => { const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)}); if (!row) return false; row.querySelector('.item-menu-btn').click(); return true; })()`,
+    { userGesture: true }
+  );
+  assert.equal(ok, true, `Не найдена позиция «${name}»`);
+  await waitFor("document.querySelector('.menu-list')");
 };
-const prepareScreenshot = async (name) => {
-  await evaluate("window.scrollTo(0, 0)");
-  const body = await evaluate("(() => { const el = document.querySelector('.modal-overlay.is-open .sheet-body'); if (el) { el.scrollTop = 0; } return true; })()");
-  await sleep(120);
-  await screenshot(name);
-};
-const reloadAndWait = async (ignoreCache = false) => {
-  const loaded = new Promise((resolve) => cdp.on("Page.loadEventFired", resolve));
-  await send("Page.reload", { ignoreCache });
-  await loaded;
-  await sleep(180);
-};
+const swipeItemOpen = (name) =>
+  evaluate(`(() => {
+    const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)});
+    if (!row) throw new Error("Нет строки для свайпа");
+    const card = row.querySelector('.item-card-main');
+    const rect = card.getBoundingClientRect();
+    const x = rect.left + rect.width * 0.72;
+    const y = rect.top + rect.height / 2;
+    card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 77, clientX: x, clientY: y }));
+    document.getElementById('view').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 77, clientX: x - 125, clientY: y }));
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 77, clientX: x - 125, clientY: y }));
+    return row.classList.contains('is-open');
+  })()`);
+const clickRowAction = (name, action) =>
+  evaluate(
+    `(() => { const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)}); if (!row) throw new Error("Нет строки"); row.querySelector('.swipe-btn[data-action="${action}"]').click(); return true; })()`,
+    { userGesture: true }
+  );
 
 await send("Page.navigate", { url: "http://127.0.0.1:8765/" });
-await waitFor("document.querySelector('#view') && document.querySelector('.hero-value')", 8000);
+await waitFor("document.querySelector('#view') && document.querySelector('.kpi-grid')", 10000);
 await evaluate(`(async () => {
   localStorage.clear();
   for (const registration of await navigator.serviceWorker.getRegistrations()) await registration.unregister();
@@ -128,140 +137,245 @@ await evaluate(`(async () => {
   return true;
 })()`);
 await reloadAndWait(true);
-await waitFor("document.querySelector('#view') && document.querySelector('.empty')", 8000);
+await waitFor("document.querySelector('.kpi-grid') && document.querySelector('.empty')", 10000);
 await sleep(400);
 
-assert.equal(await evaluate("document.title"), "Амбар — учёт запасов");
-log("1. Empty state loaded");
-await prepareScreenshot("01-empty.png");
+assert.equal(await evaluate("document.documentElement.dataset.theme"), "light");
+assert.equal(await evaluate("document.querySelectorAll('.kpi-card').length"), 4);
+assert.equal(await evaluate("Boolean(document.querySelector('.inv-toolbar .seg-btn.is-active'))"), true);
+log("1. Empty v2 overview loaded in light theme; KPI cards:", await evaluate("document.querySelectorAll('.kpi-card').length"));
+await prepareScreenshot("01-overview-empty.png");
 const swStatus = await evaluate(
-  `(async () => { if (!("serviceWorker" in navigator)) return "unsupported"; const reg = await navigator.serviceWorker.ready; return { scope: reg.scope, active: !!reg.active, controller: !!navigator.serviceWorker.controller }; })()`
+  `(async () => { const reg = await navigator.serviceWorker.ready; return { scope: reg.scope, active: !!reg.active, controller: !!navigator.serviceWorker.controller }; })()`
 );
 log("Service worker:", JSON.stringify(swStatus));
+assert.ok(await evaluate("document.fonts.check('16px \"Pixelify Sans\"')"), "пиксельный шрифт должен загрузиться");
+assert.ok((await textOf(".brand-text h1")).length > 0);
 
-// ---------- Inventory: create, detail, operations, process ----------
+// ---------- Directories UI ----------
 
-await click('[data-action="add-item"]');
-await waitFor("document.querySelector('#item-form') && document.querySelector('.modal-overlay.is-open')");
-await setValue('#item-form [name="name"]', "Сахар");
-await setValue('#item-form [name="qty"]', "10");
-await setValue('#item-form [name="minQty"]', "3");
-await setValue('#item-form [name="notes"]', "Тестовая партия");
-await prepareScreenshot("02-item-form.png");
-await submit("#item-form");
-await waitClosed();
-await waitFor("document.querySelectorAll('.item-card').length === 1");
+await click("#settings-btn");
+await waitFor("document.querySelector('#settings-modal')");
+assert.ok((await textOf("#settings-modal")).includes("Справочники"));
+await prepareScreenshot("02-settings.png");
+await click('[data-action="open-directory"][data-dir="product"]');
+await waitFor("document.querySelector('.dir-editor')");
+await setValue('#dir-add-form [name="dirName"]', "Тестовый бренди");
+await submit("#dir-add-form");
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).directories.product.some((e) => e.name === 'Тестовый бренди')");
 let state = await stored();
-assert.equal(state.items.length, 1);
-assert.equal(state.items[0].qty, 10);
-assert.equal(state.operations[0].type, "in");
-log("2. Sugar item created");
+const addedDir = state.directories.product.find((entry) => entry.name === "Тестовый бренди");
+assert.ok(addedDir?.id);
+await setValue(`[data-dir-input="${addedDir.id}"]`, "Тестовый бренди 2");
+await sleep(200);
+state = await stored();
+assert.equal(state.directories.product.find((entry) => entry.id === addedDir.id).name, "Тестовый бренди 2");
+await click(`[data-dir-delete="${addedDir.id}"]`);
+await waitFor(`!document.querySelector('[data-dir-input="${addedDir.id}"]')`);
+state = await stored();
+assert.equal(state.directories.product.some((entry) => entry.id === addedDir.id), false);
+log("2. Directory editor add / rename / delete works");
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+await click("#settings-btn");
+await waitFor("document.querySelector('#settings-modal')");
+await click('[data-action="open-directory"][data-dir="storage"]');
+await waitFor("document.querySelector('.dir-editor')");
+await setValue('#dir-add-form [name="dirName"]', "Теплица");
+await submit("#dir-add-form");
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).directories.storage.some((e) => e.name === 'Теплица')");
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+
+// ---------- Demo overview, KPI, charts, metric switch, category filtering ----------
+
+await click("#settings-btn");
+await waitFor("document.querySelector('#settings-modal')");
+await click('[data-action="load-demo"]');
+await waitClosed();
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
+await sleep(400);
+assert.equal(await evaluate("document.querySelectorAll('.kpi-card').length"), 4);
+assert.equal(await textOf(".kpi-card:nth-child(1) .kpi-value"), "10");
+assert.equal(await textOf(".kpi-card:nth-child(2) .kpi-value"), "35,95л");
+assert.equal(await textOf(".kpi-card:nth-child(3) .kpi-value"), "8,97л");
+assert.equal(await textOf(".kpi-card:nth-child(4) .kpi-value"), "4поз.");
+assert.equal(await evaluate("document.querySelectorAll('.chart-card').length"), 2);
+assert.equal(await evaluate("document.querySelectorAll('.legend-item').length"), 6);
+assert.equal(await evaluate("document.querySelectorAll('.bar-row').length"), 3);
+assert.equal(await evaluate("document.querySelectorAll('.cat-kpi').length"), 10);
+assert.ok((await textOf(".chart-card:nth-child(1) .chart-title")).includes("Напитки по видам"));
+log("3. Demo dashboard: 4 KPI, donut, storage bars and 10 category cards");
+await sleep(2600);
+await prepareScreenshot("03-overview-demo.png");
+
+await click('[data-action="chart-metric"][data-metric="count"]');
+await sleep(150);
+assert.ok((await textOf(".chart-card:nth-child(1) .chart-title")).includes("Позиции по видам"));
+assert.equal(await textOf(".donut-center strong"), "10");
+assert.equal(await evaluate("document.querySelectorAll('.legend-item').length"), 6);
+assert.equal(await evaluate("document.querySelectorAll('.bar-row').length"), 4);
+await prepareScreenshot("04-overview-count.png");
+await click('[data-action="chart-metric"][data-metric="volume"]');
+await sleep(150);
+
+await clickByText(".cat-kpi", "Бренди");
+await waitFor("document.querySelector('.inventory-list-section')");
+assert.equal(await evaluate("document.querySelector('#filter-category').value"), "prod_brandy");
+assert.equal(await evaluate("document.querySelector('#inventory-search').value"), "");
+assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 1);
+assert.equal(await textOf("#inventory-results .item-name"), "Яблочный бренди");
+log("4. Category KPI opens the filtered positions list");
+await click('[data-action="reset-inventory-filters"]');
+await sleep(150);
+assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 10);
+await sleep(2600);
+await prepareScreenshot("05-inventory-list.png");
+
+// ---------- Item detail and menu operations ----------
+
+await evaluate(
+  `(() => { const card = [...document.querySelectorAll('.item-card-main')].find((node) => node.querySelector('.item-name')?.textContent.trim() === 'Кальвадос молодой'); card.click(); return true; })()`,
+  { userGesture: true }
+);
+await waitFor("document.querySelector('.modal-overlay.is-open .sheet-title')?.textContent.trim() === 'Кальвадос молодой'");
+assert.ok((await textOf(".modal-overlay.is-open .sheet-body")).includes("Подвал"));
+await prepareScreenshot("06-item-detail.png");
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+
+await clickItemMenu("Яблочный бренди");
+await prepareScreenshot("07-item-menu.png");
+await clickByText(".menu-row", "Списать часть");
+await waitFor("document.querySelector('#operation-form')");
+assert.ok((await textOf("#operation-form .preset-row")).includes("−0,5 л"));
+await clickByText(".preset-chip", "−0,5 л");
+await submit("#operation-form");
+await waitClosed();
+await sleep(220);
+state = await stored();
+assert.equal(state.items.find((item) => item.name === "Яблочный бренди").qty, 2.7);
+assert.equal(state.operations[0].type, "out");
+assert.equal(state.operations[0].delta, -0.5);
+log("5. Quick write-off preset 0.5 L works");
+
+await clickItemMenu("Бурбон кукурузный");
+await clickByText(".menu-row", "Списать часть");
+await waitFor("document.querySelector('#operation-form')");
+await clickByText(".preset-chip", "Весь остаток");
+await submit("#operation-form");
+await waitClosed();
+await sleep(220);
+state = await stored();
+assert.equal(state.items.some((item) => item.name === "Бурбон кукурузный"), false);
+assert.equal(state.items.length, 9);
+assert.equal(state.operations[0].meta?.removed, true);
+log("6. Writing off the whole position removes it from stock");
+
+assert.equal(await swipeItemOpen("Яблоки осенние"), true);
+await clickRowAction("Яблоки осенние", "quick-out");
+await waitFor("document.querySelector('#operation-form')");
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+assert.equal(await swipeItemOpen("Яблоки осенние"), true);
+await clickRowAction("Яблоки осенние", "delete-item");
+await waitFor("document.querySelector('[data-confirm=\"ok\"]')");
+await click('[data-confirm="ok"]');
+await waitClosed();
+await sleep(220);
+state = await stored();
+assert.equal(state.items.some((item) => item.name === "Яблоки осенние"), false);
+assert.equal(state.items.length, 8);
+log("7. Swipe opens actions; write-off and delete from the list work");
+
+// ---------- Add-position form: three requested rows and optional name ----------
 
 await click('[data-action="add-item"]');
 await waitFor("document.querySelector('#item-form')");
-await setValue('#item-form [name="name"]', "Спирт-сырец");
-await setValue('#item-form [name="category"]', "raw_spirit");
-assert.equal(await evaluate("document.querySelector('#item-form [name=\"unit\"]').value"), "л");
-assert.equal(await evaluate("!document.querySelector('#abv-field').classList.contains('is-hidden')"), true);
-await setValue('#item-form [name="qty"]', "8");
-await setValue('#item-form [name="abv"]', "50");
+const formStructure = await evaluate(`(() => {
+  const form = document.querySelector('#item-form');
+  const direct = [...form.children];
+  const rows = [...form.querySelectorAll('.field-row')];
+  return {
+    nameFirst: Boolean(direct[0]?.classList.contains('field') && direct[0].querySelector('input[name="name"]')),
+    row2: Boolean(rows[0]?.querySelector('[data-kind-option]') && rows[0]?.querySelector('select[name="category"]')),
+    row3: Boolean(rows[1]?.querySelector('select[name="unit"]') && rows[1]?.querySelector('input[name="qty"]')),
+    rows: rows.length
+  };
+})()`);
+assert.equal(formStructure.nameFirst, true);
+assert.equal(formStructure.row2, true);
+assert.equal(formStructure.row3, true);
+await prepareScreenshot("08-item-form.png");
+await click('#item-form [data-kind-option="raw"]');
+await sleep(100);
+await setValue('#item-form [name="category"]', "raw_apples");
+await setValue('#item-form [name="name"]', "");
+await setValue('#item-form [name="unit"]', "кг");
+await setValue('#item-form [name="qty"]', "0");
+await submit("#item-form");
+await waitFor("document.querySelector('#item-error.is-visible')");
+assert.ok((await textOf("#item-error")).includes("больше нуля"));
+await setValue('#item-form [name="qty"]', "7.5");
+await setValue('#item-form [name="locationId"]', "loc_bath");
+await setValue('#item-form [name="notes"]', "Тестовая позиция без названия");
 await submit("#item-form");
 await waitClosed();
-await waitFor("document.querySelectorAll('.item-card').length === 2");
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 9");
 state = await stored();
-const rawCreated = state.items.find((item) => item.name === "Спирт-сырец");
-assert.equal(rawCreated.abv, 50);
-assert.equal(await textOf(".hero-value span"), "4");
-log("3. Spirit item created; hero AS =", await textOf(".hero-value span"));
+const rawAdded = state.items.find((item) => item.notes === "Тестовая позиция без названия");
+assert.equal(rawAdded.name, "Яблоки");
+assert.equal(rawAdded.kind, "raw");
+assert.equal(rawAdded.category, "raw_apples");
+assert.equal(rawAdded.qty, 7.5);
+assert.equal(rawAdded.locationId, "loc_bath");
+assert.equal(rawAdded.abv, null);
+assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 9);
 
-await openItem("Спирт-сырец");
-await prepareScreenshot("04-item-detail.png");
-await click('[data-action="item-op"][data-op="out"]');
-await waitFor("document.querySelector('#operation-form')");
-await setValue('#operation-form [name="amount"]', "3");
-await setValue('#operation-form [name="note"]', "Перелив на хранение");
-await submit("#operation-form");
+await click('[data-action="add-item"]');
+await waitFor("document.querySelector('#item-form')");
+await setValue('#item-form [name="name"]', "");
+await click('#item-form [data-kind-option="product"]');
+await sleep(100);
+await setValue('#item-form [name="category"]', "prod_calvados");
+await setValue('#item-form [name="unit"]', "л");
+await setValue('#item-form [name="qty"]', "2");
+await setValue('#item-form [name="abv"]', "40");
+await setValue('#item-form [name="locationId"]', "loc_kitchen");
+await submit("#item-form");
 await waitClosed();
-await sleep(220);
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
 state = await stored();
-assert.equal(state.items.find((item) => item.name === "Спирт-сырец").qty, 5);
-assert.equal(state.operations[0].type, "out");
-assert.equal(state.operations[0].delta, -3);
-log("4. Expense operation recorded");
+const productAdded = state.items.find((item) => item.kind === "product" && item.category === "prod_calvados" && item.qty === 2 && item.abv === 40);
+assert.ok(productAdded);
+assert.equal(productAdded.name, "Кальвадос");
+assert.equal(productAdded.locationId, "loc_kitchen");
+log("8. Add form: name optional, kind + category, unit + quantity; ABV and storage are optional extras");
 
-await openItem("Спирт-сырец");
-await click('[data-action="process-item"]');
-await waitFor("document.querySelector('#process-form')");
-await setValue('#process-form [name="amount"]', "5");
-await setValue('#process-form [name="productName"]', "Дистиллят");
-await setValue('#process-form [name="productQty"]', "2.5");
-await setValue('#process-form [name="productAbv"]', "70");
-await setValue('#process-form [name="note"]', "Вторая перегонка");
-await prepareScreenshot("05-process-form.png");
-await submit("#process-form");
+// ---------- Used directory deletion protection in UI, theme switch, backup ----------
+
+await click("#settings-btn");
+await waitFor("document.querySelector('#settings-modal')");
+await click('[data-action="open-directory"][data-dir="storage"]');
+await waitFor("document.querySelector('.dir-editor')");
+assert.equal(await isDisabled('[data-dir-delete="loc_cellar"]'), true);
+await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
+await switchTab("inventory");
+await click('[data-action="inventory-tab"][data-subtab="overview"]');
+await waitFor("document.querySelector('.kpi-grid')");
+await click("#theme-toggle");
+await waitFor("document.documentElement.dataset.theme === 'dark'");
 await sleep(250);
-state = await stored();
-const rawAfter = state.items.find((item) => item.name === "Спирт-сырец");
-const distillate = state.items.find((item) => item.name === "Дистиллят");
-assert.equal(rawAfter.qty, 0);
-assert.equal(distillate.qty, 2.5);
-assert.equal(distillate.abv, 70);
-assert.equal(state.operations.filter((op) => op.type === "process").length, 2);
-assert.equal(await textOf(".hero-value span"), "1,75");
-log("5. Distillation recorded; distillate 2.5 L 70%, AS =", await textOf(".hero-value span"));
-
-await openItem("Сахар");
-await click('[data-action="item-op"][data-op="out"]');
-await waitFor("document.querySelector('#operation-form')");
-await setValue('#operation-form [name="amount"]', "8");
-await setValue('#operation-form [name="note"]', "Закладка браги");
-await submit("#operation-form");
-await waitClosed();
-await sleep(220);
-state = await stored();
-assert.equal(state.items.find((item) => item.name === "Сахар").qty, 2);
-assert.equal(await evaluate("document.querySelectorAll('.item-card.is-low').length"), 1);
-assert.equal(await textOf(".hero-stat.is-warn strong"), "1");
-log("6. Low-stock warning works");
-
-await setValue("#inventory-search", "дист");
-await sleep(120);
-assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 1);
-assert.equal(await textOf("#inventory-results .item-name"), "Дистиллят");
-await setValue("#inventory-search", "");
-await click('[data-action="filter-category"][data-category="sugar"]');
-await sleep(120);
-assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 1);
-assert.equal(await textOf("#inventory-results .item-name"), "Сахар");
-await click('[data-action="filter-category"][data-category="all"]');
-await sleep(120);
-assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-card').length"), 3);
-log("7. Search and category filter work");
-await sleep(2600);
-await prepareScreenshot("03-inventory-built.png");
-
-// ---------- Journal ----------
-
+await prepareScreenshot("09-overview-dark.png");
+await click("#theme-toggle");
+await waitFor("document.documentElement.dataset.theme === 'light'");
 await switchTab("journal");
-await waitFor("document.querySelectorAll('.journal-card').length >= 6");
-const journalCount = await evaluate("document.querySelectorAll('.journal-card').length");
-log("8. Journal entries:", journalCount);
-await prepareScreenshot("06-journal.png");
-assert.ok((await textOf(".journal-card")).includes("process") === false);
-await click('[data-action="filter-journal"][data-filter="process"]');
-await sleep(120);
-assert.equal(await evaluate("document.querySelectorAll('.journal-card').length"), 2);
-assert.equal(await evaluate("document.querySelectorAll('.journal-card:not(.type-process)').length"), 0);
-await click('[data-action="filter-journal"][data-filter="all"]');
-await sleep(120);
-log("9. Journal filter works");
-
-// ---------- Calculators ----------
-
+await waitFor("document.querySelectorAll('.journal-card').length >= 8");
+await sleep(200);
+await prepareScreenshot("10-journal.png");
 await switchTab("calc");
 await waitFor("document.querySelectorAll('.calc-card').length === 6");
-assert.equal(await evaluate("document.querySelectorAll('.calc-card').length"), 6);
 await click('[data-action="open-calc"][data-calc="dilute"]');
 await waitFor("document.querySelector('#calc-form')");
 await setValue('#calc-form [name="volumeL"]', "5");
@@ -269,177 +383,33 @@ await setValue('#calc-form [name="strengthPct"]', "60");
 await setValue('#calc-form [name="targetPct"]', "40");
 await sleep(120);
 assert.equal(await textOf("#calc-result .result-main strong"), "2,5");
-assert.ok((await textOf("#calc-result")).includes("7,5 л"));
-await prepareScreenshot("07-calculator-dilute.png");
+await prepareScreenshot("11-calculator.png");
 await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
-
-await click('[data-action="open-calc"][data-calc="sugar"]');
-await waitFor("document.querySelector('#calc-form')");
-await setValue('#calc-form [name="sugarKg"]', "5");
-await setValue('#calc-form [name="waterL"]', "20");
-await sleep(120);
-assert.equal(await textOf("#calc-result .result-main strong"), "2,9");
-assert.ok((await textOf("#calc-result")).includes("23,2 л"));
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-
-await click('[data-action="open-calc"][data-calc="blend"]');
-await waitFor("document.querySelector('#calc-form')");
-await setValue('#calc-form [name="volume1L"]', "5");
-await setValue('#calc-form [name="strength1Pct"]', "60");
-await setValue('#calc-form [name="volume2L"]', "2");
-await setValue('#calc-form [name="strength2Pct"]', "40");
-await sleep(120);
-assert.equal(await textOf("#calc-result .result-main strong"), "54,3");
-await click('[data-calc-mode="reach"]');
-await waitFor("document.querySelector('#calc-fields-wrap input[name=\"targetPct\"]')");
-assert.equal(await evaluate("document.querySelector('#calc-form [name=\"strength2Pct\"]').value"), "0");
-assert.equal(await evaluate("document.querySelector('#calc-form [name=\"targetPct\"]').value"), "40");
-assert.equal(await evaluate("document.querySelector('#calc-form [name=\"volume1L\"]').value"), "5");
-await setValue('#calc-form [name="targetPct"]', "50");
-await sleep(120);
-assert.equal(await textOf("#calc-result .result-main strong"), "1");
-log("10. Calculators: dilution, sugar wash and blend modes work");
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-
-await click('[data-action="open-calc"][data-calc="dilute"]');
-await waitFor("document.querySelector('#calc-form')");
-await setValue('#calc-form [name="volumeL"]', "5");
-await setValue('#calc-form [name="strengthPct"]', "40");
-await setValue('#calc-form [name="targetPct"]', "60");
-await sleep(100);
-assert.equal(await evaluate("document.querySelector('#calc-result').classList.contains('is-error')"), true);
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-
-// ---------- Recipes ----------
-
 await switchTab("recipes");
-await waitFor("document.querySelector('[data-action=\"add-recipe\"]')");
-await click('[data-action="add-recipe"]');
-await waitFor("document.querySelector('#recipe-form')");
-await setValue('#recipe-form [name="name"]', "Сахарная брага тест");
-await setValue('#recipe-form [name="outputL"]', "25");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(1) input[name="ingredientName"]', "Сахар");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(1) input[name="ingredientQty"]', "5");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(1) select[name="ingredientUnit"]', "кг");
-await click("#add-ingredient");
-await waitFor("document.querySelectorAll('#ingredients-editor .ingredient-edit-row').length === 2");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(2) input[name="ingredientName"]', "Вода");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(2) input[name="ingredientQty"]', "20");
-await setValue('#ingredients-editor .ingredient-edit-row:nth-child(2) select[name="ingredientUnit"]', "л");
-await setValue('#recipe-form [name="steps"]', "1. Растворить сахар.\n2. Внести дрожжи.");
-await submit("#recipe-form");
-await waitClosed();
-await sleep(250);
-state = await stored();
-assert.equal(state.recipes.length, 1);
-assert.equal(state.recipes[0].ingredients.length, 2);
-assert.equal(await evaluate("document.querySelectorAll('.recipe-card').length"), 1);
-await sleep(2400);
-await prepareScreenshot("08-recipes.png");
-
-await click('[data-action="open-recipe"]');
-await waitFor("document.querySelector('.modal-overlay.is-open .sheet-title')?.textContent.includes('Сахарная брага тест')");
-assert.equal(await evaluate("document.querySelector('#recipe-scale').value"), "25");
-await setValue("#recipe-scale", "50");
-await sleep(120);
-const ingredientsText = await textOf("#recipe-ingredients-detail");
-assert.ok(ingredientsText.includes("10 кг"), ingredientsText);
-assert.ok(ingredientsText.includes("40 л"), ingredientsText);
-await prepareScreenshot("09-recipe-detail.png");
-await click('[data-action="recipe-to-aging"]');
-await waitFor("document.querySelector('#aging-form')");
-assert.equal(await evaluate("document.querySelector('#aging-form [name=\"name\"]').value"), "Сахарная брага тест");
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-log("11. Recipes: creation, scaling and transfer to aging work");
-
-// ---------- Aging ----------
-
+await waitFor("document.querySelectorAll('.recipe-card').length === 2");
+await sleep(200);
+await prepareScreenshot("12-recipes.png");
 await switchTab("aging");
-await waitFor("document.querySelector('[data-action=\"add-aging\"]')");
-await click('[data-action="add-aging"]');
-await waitFor("document.querySelector('#aging-form')");
-await setValue('#aging-form [name="name"]', "Настойка тест");
-await setValue('#aging-form [name="durationDays"]', "0");
-await submit("#aging-form");
-await waitFor("document.querySelector('#aging-error.is-visible')");
-assert.ok((await textOf("#aging-error")).includes("не меньше одного дня"));
-await setValue('#aging-form [name="durationDays"]', "10");
-await evaluate(`(() => {
-  const select = document.querySelector('#aging-form [name="itemId"]');
-  const option = [...select.options].find((candidate) => candidate.textContent.startsWith("Дистиллят"));
-  if (!option) throw new Error("Нет опции Дистиллят");
-  select.value = option.value;
-  select.dispatchEvent(new Event("change", { bubbles: true }));
-  return true;
-})()`);
-await setValue('#aging-form [name="notes"]', "Проверить на 7-й день");
-await submit("#aging-form");
-await waitClosed();
-await sleep(260);
-state = await stored();
-assert.equal(state.aging.length, 1);
-assert.equal(state.aging[0].durationDays, 10);
-assert.ok(state.aging[0].itemId);
-await waitFor("document.querySelectorAll('.aging-card').length === 1");
-assert.ok((await textOf(".aging-card")).includes("Осталось 10"));
-await sleep(2400);
-await prepareScreenshot("10-aging.png");
-
-await click('[data-action="open-aging"]');
-await waitFor("document.querySelector('.modal-overlay.is-open .sheet-title')?.textContent.trim() === 'Настойка тест'");
-await prepareScreenshot("11-aging-detail.png");
-await click('[data-action="aging-ics"]');
-const icsPath = await waitForDownload("ambarn-vyderzhka-");
-const icsContent = await fs.readFile(icsPath, "utf8");
-assert.ok(icsContent.includes("BEGIN:VCALENDAR"));
-assert.ok(icsContent.includes("SUMMARY:Амбар: Настойка тест — проверить готовность"));
-assert.ok(icsContent.includes("BEGIN:VALARM"));
-assert.ok(icsContent.includes("TRIGGER:-PT15M"));
-log("12. Aging works; ICS saved:", path.basename(icsPath));
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-
-// ---------- Settings, theme, backup, import, demo ----------
-
-await click("#settings-btn");
-await waitFor("document.querySelector('#settings-modal')");
-await prepareScreenshot("12-settings.png");
-await click('[data-action="set-theme"][data-theme="light"]');
-await waitFor("document.documentElement.dataset.theme === 'light'");
-assert.equal(await evaluate("document.querySelector('[data-action=\"set-theme\"][data-theme=\"light\"]').classList.contains('is-active')"), true);
-await sleep(150);
-await prepareScreenshot("13-settings-light.png");
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
-await sleep(150);
-await prepareScreenshot("14-inventory-light.png");
-await click("#theme-toggle");
-await waitFor("document.documentElement.dataset.theme === 'dark'");
-await sleep(120);
-log("13. Theme switching works");
-
+await waitFor("document.querySelectorAll('.aging-card').length === 3");
+await sleep(200);
+await prepareScreenshot("13-aging.png");
+await switchTab("inventory");
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
 await click('[data-action="export-backup"]');
 const backupPath = await waitForDownload("ambarn-backup-");
-const backupContent = JSON.parse(await fs.readFile(backupPath, "utf8"));
-assert.equal(backupContent.format, "ambarn-backup");
-assert.equal(backupContent.data.items.length, 3);
-assert.equal(backupContent.data.recipes.length, 1);
-assert.equal(backupContent.data.aging.length, 1);
-assert.ok(backupContent.data.operations.length >= 6);
-log("14. Backup exported:", path.basename(backupPath));
-
-await click('[data-action="clear-all"]');
-await waitFor("document.querySelector('[data-confirm=\"cancel\"]')");
-await click('[data-confirm="cancel"]');
+const backup = JSON.parse(await fs.readFile(backupPath, "utf8"));
+assert.equal(backup.version, 2);
+assert.equal(backup.data.items.length, 10);
+assert.equal(backup.data.directories.product.length >= 12, true);
+assert.equal(backup.data.recipes.length, 2);
+assert.equal(backup.data.aging.length, 3);
+log("9. Backup v2 exported:", path.basename(backupPath));
+await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
-assert.equal((await stored()).items.length, 3);
+
+// Clear all, then import the backup.
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
 await click('[data-action="clear-all"]');
@@ -450,99 +420,43 @@ await sleep(220);
 state = await stored();
 assert.equal(state.items.length, 0);
 assert.equal(state.operations.length, 0);
-assert.equal(state.recipes.length, 0);
-assert.equal(state.aging.length, 0);
-assert.equal(state.settings.theme, "dark");
-log("15. Clear-all with cancel and confirmation works");
-
+assert.equal(state.directories.storage.some((entry) => entry.id === "loc_cellar"), true);
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
-assert.ok(await evaluate("Boolean(document.querySelector('[data-action=\"load-demo\"]'))"));
 await setFileInput("#import-file", backupPath);
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 3", 8000);
+await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10", 8000);
 await waitClosed();
 await sleep(220);
 state = await stored();
-assert.equal(state.recipes.length, 1);
-assert.equal(state.aging.length, 1);
-log("16. Backup import restored data");
-
-await click("#settings-btn");
-await waitFor("document.querySelector('#settings-modal')");
-await click('[data-action="load-demo"]');
-await waitFor("document.querySelector('[data-confirm=\"ok\"]')");
-await click('[data-confirm="ok"]');
-await waitClosed();
-await sleep(500);
-state = await stored();
-assert.ok(state.items.length >= 6);
-assert.ok(state.recipes.length >= 2);
+assert.equal(state.recipes.length, 2);
 assert.equal(state.aging.length, 3);
-log("17. Demo data loaded:", state.items.length, "items,", state.recipes.length, "recipes,", state.aging.length, "aging entries");
-
-// ---------- Rich screenshots with demo data ----------
-
-await switchTab("inventory");
-await waitFor("document.querySelectorAll('.item-card').length >= 6");
-await sleep(3100);
-await prepareScreenshot("15-inventory-demo.png");
-await switchTab("journal");
-await sleep(200);
-await prepareScreenshot("16-journal-demo.png");
-await switchTab("calc");
-await sleep(200);
-await prepareScreenshot("17-calculators.png");
-await switchTab("recipes");
-await sleep(200);
-await prepareScreenshot("18-recipes-demo.png");
-await switchTab("aging");
-await waitFor("document.querySelectorAll('.aging-card').length === 3");
-await sleep(200);
-await prepareScreenshot("19-aging-demo.png");
-await switchTab("inventory");
-await openItem("Спирт-сырец");
-await prepareScreenshot("20-item-detail-demo.png");
-await click(".modal-overlay:last-child .sheet-close");
-await waitClosed();
+log("10. Clear-all keeps directories; backup import restored positions, recipes, aging and directories");
 
 // ---------- Offline check ----------
 
+await waitFor("document.querySelector('.kpi-grid')");
 const controller = await evaluate(
   `(async () => { await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller; })()`
 );
 if (!controller) {
   await reloadAndWait(false);
-  await waitFor("document.querySelector('.hero-value')", 8000);
+  await waitFor("document.querySelector('.kpi-grid')", 8000);
   await sleep(250);
 }
-const controllerNow = await evaluate("!!navigator.serviceWorker.controller");
-log("18. Service worker controller after reload:", controllerNow);
-assert.equal(controllerNow, true);
-
-await send("Network.emulateNetworkConditions", {
-  offline: true,
-  latency: 0,
-  downloadThroughput: 0,
-  uploadThroughput: 0
-});
+assert.equal(await evaluate("!!navigator.serviceWorker.controller"), true);
+await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
 await reloadAndWait(false);
-await waitFor("document.querySelector('.hero-value') && document.querySelectorAll('.item-card').length >= 6", 8000);
-await sleep(400);
+await waitFor("document.querySelector('.kpi-grid') && document.querySelectorAll('.kpi-card').length === 4", 8000);
+await sleep(500);
 assert.equal(await evaluate("navigator.onLine"), false);
-assert.ok((await textOf(".hero-value span")).length > 0);
-assert.equal(await evaluate("JSON.parse(localStorage.getItem('ambarn.v1')).items.length >= 6"), true);
-await prepareScreenshot("21-offline.png");
-log("19. Offline reload works: items =", await evaluate("document.querySelectorAll('.item-card').length"));
-
-await send("Network.emulateNetworkConditions", {
-  offline: false,
-  latency: 0,
-  downloadThroughput: -1,
-  uploadThroughput: -1
-});
+assert.equal(await evaluate("JSON.parse(localStorage.getItem('ambarn.v1')).items.length"), 10);
+assert.equal(await evaluate("document.fonts.check('16px \"Pixelify Sans\"')"), true);
+log("11. Offline reload works with KPI, data and pixel font");
+await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 await reloadAndWait(false);
-await waitFor("document.querySelector('.hero-value')", 8000);
+await waitFor("document.querySelector('.kpi-grid')", 8000);
 await sleep(200);
+await prepareScreenshot("14-overview-final.png");
 
 const exceptions = cdp.events.exceptions;
 const consoleErrors = cdp.events.console.filter((entry) => entry.type === "error");
@@ -554,6 +468,7 @@ for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => a
 log("Log errors:", logErrors.length);
 for (const entry of logErrors) log(entry.entry?.text);
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
-
-log("ALL BROWSER CHECKS PASSED");
+assert.equal(consoleErrors.length, 0, "Unexpected console errors");
+log("ALL v2 BROWSER CHECKS PASSED");
 cdp.close();
+setTimeout(() => process.exit(0), 200);

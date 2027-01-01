@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Амбар — учёт запасов</title>
     <meta
       name="description"
-      content="Офлайн-дневник запасов спирта, браги и напитков: калькуляторы, рецепты и сроки выдержки."
+      content="Офлайн-учёт продуктов и сырья для домашней винокурни: KPI, диаграммы, справочники, калькуляторы, рецепты и сроки выдержки."
     />
-    <meta name="theme-color" content="#17110d" id="theme-color-meta" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#f6edf1" id="theme-color-meta" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,6 +22,11 @@
     <script type="module" src="js/app.js"></script>
   </head>
   <body>
+    <div class="ambient" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+    </div>
     <div class="app-shell" id="app">
       <header class="topbar">
         <div class="brand" aria-label="Амбар">

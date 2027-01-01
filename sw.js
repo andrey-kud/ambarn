@@ -1,5 +1,5 @@
 /* Service worker for «Амбар». Bump CACHE_VERSION when deploying new assets. */
-const CACHE_VERSION = "ambarn-v1.0.0";
+const CACHE_VERSION = "ambarn-v2.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,9 @@ const APP_SHELL = [
   "./js/app.js",
   "./js/calc.js",
   "./js/store.js",
+  "./fonts/pixelify-sans-cyrillic.woff2",
+  "./fonts/pixelify-sans-latin-ext.woff2",
+  "./fonts/pixelify-sans-latin.woff2",
   "./manifest.webmanifest",
   "./icons/icon-180.png",
   "./icons/icon-192.png",

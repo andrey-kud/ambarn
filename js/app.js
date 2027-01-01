@@ -15,6 +15,7 @@ const ICONS = {
   aging: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   settings:
     '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -22,11 +23,17 @@ const ICONS = {
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  bottle:
+    '<path d="M10 2.5h4v4l2.3 3.2a4 4 0 0 1 .7 2.3v6.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V12a4 4 0 0 1 .7-2.3L10 6.5v-4Z"/><path d="M7 12.5h10M8.5 16h7"/>',
   bubbles:
     '<circle cx="8" cy="15" r="3.5"/><circle cx="15.5" cy="9" r="2.5"/><circle cx="17" cy="17" r="1.5"/><circle cx="7" cy="7" r="1.2"/>',
   grain:
     '<path d="M12 21V8"/><path d="M12 8c0-3 2-5 4-5 0 3-2 5-4 5ZM12 8c0-3-2-5-4-5 0 3 2 5 4 5ZM12 13c0-3 2-5 4-5 0 3-2 5-4 5ZM12 13c0-3-2-5-4-5 0 3 2 5 4 5ZM12 18c0-3 2-5 4-5 0 3-2 5-4 5ZM12 18c0-3-2-5-4-5 0 3 2 5 4 5Z"/>',
+  grapes:
+    '<circle cx="9" cy="8" r="2.1"/><circle cx="15" cy="8" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="8" cy="14.5" r="2.1"/><circle cx="16" cy="14.5" r="2.1"/><circle cx="12" cy="18" r="2.1"/><path d="M12 4.5c1.5-2 4-2.5 5.5-1.5"/>',
   droplet: '<path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3Z"/>',
   flask:
     '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M8 16h8"/>',
@@ -34,6 +41,11 @@ const ICONS = {
   archive:
     '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>',
   tag: '<path d="M20 13 13 20l-9-9V4h7l9 9Z"/><circle cx="8" cy="8" r="1.3"/>',
+  pin: '<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  pie: '<path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/>',
+  bars: '<path d="M5 20V10M12 20V4M19 20v-8"/>',
+  folder:
+    '<path d="M3 7.5A2 2 0 0 1 5 5.5h4.5l2 2H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z"/>',
   edit: '<path d="M4 20h4l11-11-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   transfer: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
@@ -51,6 +63,7 @@ const ICONS = {
     '<path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3Z"/><path d="M9.5 14h5"/>',
   blend: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 4 9-4"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   dot: '<circle cx="12" cy="12" r="2"/>'
 };
 
@@ -144,19 +157,38 @@ function formatTime(iso) {
 
 function hexToRgba(hex, alpha) {
   const value = String(hex || "").replace("#", "");
-  if (value.length !== 6) return `rgba(201, 139, 91, ${alpha})`;
+  if (value.length !== 6) return `rgba(165, 31, 63, ${alpha})`;
   const r = parseInt(value.slice(0, 2), 16);
   const g = parseInt(value.slice(2, 4), 16);
   const b = parseInt(value.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-function categoryStyle(category) {
-  return `--cat:${category.color};--cat-soft:${hexToRgba(category.color, 0.16)}`;
+function categoryStyle(entry) {
+  const color = entry?.color || "#a51f3f";
+  return `--cat:${color};--cat-soft:${hexToRgba(color, 0.15)}`;
 }
 
-function categoryOf(item) {
-  return S.categoryById(item?.category) || S.categoryById("other");
+function fmtVolume(liters) {
+  if (!Number.isFinite(Number(liters))) return "—";
+  const value = Number(liters);
+  if (value > 0 && value < 1) return `${fmtN(value * 1000, 0)} мл`;
+  return `${fmtN(value, 2)} л`;
+}
+
+function fmtMass(kg) {
+  if (!Number.isFinite(Number(kg))) return "—";
+  const value = Number(kg);
+  if (value > 0 && value < 1) return `${fmtN(value * 1000, 0)} г`;
+  return `${fmtN(value, 2)} кг`;
+}
+
+function fmtAggregate(agg) {
+  const parts = [];
+  if (agg.volumeL > 1e-9) parts.push(fmtVolume(agg.volumeL));
+  if (agg.massKg > 1e-9) parts.push(fmtMass(agg.massKg));
+  if (agg.pieces > 1e-9) parts.push(`${fmtQty(agg.pieces)} шт`);
+  return parts.length ? parts.join(" · ") : "0";
 }
 
 // ---------- App state and UI state ----------
@@ -165,16 +197,20 @@ let state = S.loadState();
 
 const ui = {
   tab: "inventory",
-  category: "all",
+  inventoryTab: "overview",
+  chartMetric: null,
+  kindFilter: "all",
+  categoryFilter: "all",
+  storageFilter: "all",
   search: "",
   journalFilter: "all"
 };
 
 const VIEW_META = {
-  inventory: { title: "Запасы", subtitle: "Учёт в одном месте" },
-  journal: { title: "Журнал", subtitle: "Все движения по амбару" },
+  inventory: { title: "Запасы", subtitle: "Амбар · продукты и сырьё" },
+  journal: { title: "Журнал", subtitle: "Движения и списания" },
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
-  recipes: { title: "Рецепты", subtitle: "Браги, настойки и купажи" },
+  recipes: { title: "Рецепты", subtitle: "Браги, вина и настойки" },
   aging: { title: "Выдержка", subtitle: "Сроки и готовность" }
 };
 
@@ -237,20 +273,20 @@ function requestPersistence() {
       navigator.storage.persist().catch(() => {});
     }
   } catch (error) {
-    // Not critical: the app still works in normal localStorage mode.
+    // The app still works in normal localStorage mode.
   }
 }
 
 function applyTheme(theme) {
-  const next = theme === "light" ? "light" : "dark";
+  const next = theme === "dark" ? "dark" : "light";
   state.settings.theme = next;
   document.documentElement.dataset.theme = next;
   const meta = document.getElementById("theme-color-meta");
-  if (meta) meta.setAttribute("content", next === "light" ? "#f5eee4" : "#17110d");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#1a0e16" : "#f6edf1");
   const button = document.getElementById("theme-toggle");
   if (button) {
-    button.innerHTML = next === "light" ? icon("moon") : icon("sun");
-    button.setAttribute("aria-label", next === "light" ? "Включить тёмную тему" : "Включить светлую тему");
+    button.innerHTML = next === "dark" ? icon("sun") : icon("moon");
+    button.setAttribute("aria-label", next === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
   }
 }
 
@@ -288,7 +324,7 @@ function toast(message, kind = "success", iconName = "check") {
       element.classList.remove("is-visible");
       setTimeout(() => element.remove(), 260);
     },
-    kind === "error" ? 4600 : 2800
+    kind === "error" ? 4600 : 2600
   );
 }
 
@@ -361,9 +397,7 @@ function openSheet({ title, subtitle = "", body = "", onClose = null }) {
   } else {
     modalLastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }
-  // Drop any sheet that is still fading out, so the new sheet has no duplicate ids.
   document.querySelectorAll("#modal-root .modal-overlay").forEach((element) => element.remove());
-  // Old toasts should not hover over a freshly opened form.
   document.querySelectorAll("#toast-root .toast").forEach((element) => element.remove());
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
@@ -448,6 +482,57 @@ function downloadFile(filename, content, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+// ---------- Category helpers ----------
+
+function categoryByIdAny(id) {
+  if (!id || id === "all") return null;
+  for (const kind of ["product", "raw"]) {
+    const entry = S.findDirectoryEntry(state, kind, id);
+    if (entry) return { ...entry, kind };
+  }
+  return null;
+}
+
+function categoryOf(item) {
+  const entry = S.findDirectoryEntry(state, item.kind, item.category);
+  if (entry) return entry;
+  return { id: "", name: "Без категории", color: "#a58a95" };
+}
+
+function locationOf(item) {
+  if (!item.locationId) return null;
+  return S.findDirectoryEntry(state, "storage", item.locationId);
+}
+
+function categoryIcon(entry, kind) {
+  const map = {
+    prod_brandy: "bottle",
+    prod_calvados: "bottle",
+    prod_bourbon: "bottle",
+    prod_wine: "glass",
+    prod_tincture: "bottle",
+    prod_nalivka: "glass",
+    prod_liqueur: "glass",
+    prod_distillate: "flask",
+    prod_raw_spirit: "flask",
+    prod_mash: "bubbles",
+    prod_drink: "glass",
+    prod_other: "tag",
+    raw_sugar: "cube",
+    raw_yeast: "bubbles",
+    raw_grain: "grain",
+    raw_corn: "grain",
+    raw_fruit: "grapes",
+    raw_grapes: "grapes",
+    raw_apples: "grapes",
+    raw_water: "droplet",
+    raw_concentrate: "droplet",
+    raw_supplies: "archive",
+    raw_other: "tag"
+  };
+  return map[entry?.id] || (kind === "product" ? "bottle" : "cube");
+}
+
 // ---------- Top-level render ----------
 
 function render() {
@@ -474,6 +559,7 @@ function render() {
 function switchTab(tab) {
   if (!VIEW_META[tab] || tab === ui.tab) return;
   closeModal(false);
+  closeSwipes();
   ui.tab = tab;
   render();
   window.scrollTo(0, 0);
@@ -484,145 +570,1046 @@ function switchTab(tab) {
 // ---------- Inventory view ----------
 
 function renderInventoryView() {
+  if (ui.inventoryTab !== "overview" && ui.inventoryTab !== "list") ui.inventoryTab = "overview";
+  if (ui.kindFilter !== "all" && !S.KINDS[ui.kindFilter]) ui.kindFilter = "all";
+  if (ui.categoryFilter !== "all") {
+    const exists = ui.kindFilter === "all" ? categoryByIdAny(ui.categoryFilter) : S.findDirectoryEntry(state, ui.kindFilter, ui.categoryFilter);
+    if (!exists) ui.categoryFilter = "all";
+  }
+  if (ui.storageFilter !== "all" && ui.storageFilter !== "__none" && !S.findDirectoryEntry(state, "storage", ui.storageFilter)) {
+    ui.storageFilter = "all";
+  }
   const items = state.items;
+  const toolbar = `<div class="inv-toolbar">
+    <div class="segmented" role="tablist" aria-label="Раздел запасов">
+      <button type="button" class="seg-btn ${ui.inventoryTab === "overview" ? "is-active" : ""}" role="tab" aria-selected="${ui.inventoryTab === "overview"}" data-action="inventory-tab" data-subtab="overview">Обзор</button>
+      <button type="button" class="seg-btn ${ui.inventoryTab === "list" ? "is-active" : ""}" role="tab" aria-selected="${ui.inventoryTab === "list"}" data-action="inventory-tab" data-subtab="list">Позиции <span class="seg-count">${items.length}</span></button>
+    </div>
+    <button type="button" class="btn btn-primary btn-small section-add" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
+  </div>`;
+  if (ui.inventoryTab === "list") {
+    return `<div class="page">${toolbar}${renderInventoryListSection()}</div>`;
+  }
+  return `<div class="page">${toolbar}${renderInventoryOverview()}</div>`;
+}
+
+function kpiCard({ label, value, unit, sub, iconName, tone }) {
+  return `<div class="kpi-card glass kpi-${tone || "rose"}">
+    <div class="kpi-top"><span class="kpi-label">${esc(label)}</span><span class="kpi-icon">${icon(iconName)}</span></div>
+    <div class="kpi-value">${esc(value)}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
+    <div class="kpi-sub">${esc(sub)}</div>
+  </div>`;
+}
+
+function resolveChartMetric() {
+  if (ui.chartMetric === "volume" || ui.chartMetric === "count") return ui.chartMetric;
+  const hasVolume = state.items.some(
+    (item) => item.kind === "product" && (S.volumeLiters(item.qty, item.unit) || 0) > 0
+  );
+  return hasVolume ? "volume" : "count";
+}
+
+function chartMetricValue(item, metric) {
+  return metric === "volume" ? S.volumeLiters(item.qty, item.unit) || 0 : 1;
+}
+
+function chartItemsForMetric(metric) {
+  if (metric === "volume") {
+    return state.items.filter(
+      (item) => item.kind === "product" && (S.volumeLiters(item.qty, item.unit) || 0) > 0
+    );
+  }
+  return state.items.filter((item) => item.qty > 0);
+}
+
+function buildSegments(items, metric, maxSegments = 6) {
+  const groups = new Map();
+  for (const item of items) {
+    const value = chartMetricValue(item, metric);
+    if (!(value > 0)) continue;
+    const category = categoryOf(item);
+    const key = `${item.kind}:${item.category}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        label: category.name,
+        color: category.color || "#a51f3f",
+        value: 0,
+        kind: item.kind,
+        category: item.category
+      });
+    }
+    groups.get(key).value += value;
+  }
+  let segments = [...groups.values()].sort((a, b) => b.value - a.value);
+  if (segments.length > maxSegments) {
+    const rest = segments.slice(maxSegments - 1);
+    const restValue = rest.reduce((sum, segment) => sum + segment.value, 0);
+    segments = segments.slice(0, maxSegments - 1);
+    segments.push({ label: "Другое", color: "#b9a3ad", value: restValue, other: true });
+  }
+  return segments;
+}
+
+function buildStorageBuckets(items, metric) {
+  const buckets = new Map();
+  for (const item of items) {
+    const value = chartMetricValue(item, metric);
+    if (!(value > 0)) continue;
+    const key = item.locationId || "__none";
+    const location = item.locationId ? S.findDirectoryEntry(state, "storage", item.locationId) : null;
+    if (!buckets.has(key)) buckets.set(key, { key, label: location?.name || "Без места", value: 0 });
+    buckets.get(key).value += value;
+  }
+  return [...buckets.values()].sort((a, b) => b.value - a.value);
+}
+
+function categoryGroupsForBalances(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = `${item.kind}:${item.category}`;
+    if (!groups.has(key)) {
+      const category = categoryOf(item);
+      groups.set(key, {
+        key,
+        kind: item.kind,
+        category: item.category,
+        name: category.name,
+        color: category.color || "#a51f3f",
+        items: []
+      });
+    }
+    groups.get(key).items.push(item);
+  }
+  const result = [...groups.values()].map((group) => ({ ...group, agg: S.aggregateItems(group.items) }));
+  result.sort((a, b) => {
+    const kindOrder = (a.kind === "product" ? 0 : 1) - (b.kind === "product" ? 0 : 1);
+    if (kindOrder !== 0) return kindOrder;
+    if (a.kind === "product") {
+      return b.agg.volumeL - a.agg.volumeL || b.agg.absoluteL - a.agg.absoluteL || a.name.localeCompare(b.name, "ru");
+    }
+    return b.agg.massKg - a.agg.massKg || b.agg.volumeL - a.agg.volumeL || b.agg.pieces - a.agg.pieces || a.name.localeCompare(b.name, "ru");
+  });
+  return result;
+}
+
+function renderDonut(segments, total, metric) {
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const circles = segments
+    .map((segment) => {
+      const share = total > 0 ? segment.value / total : 0;
+      const length = share * circumference;
+      const dasharray = `${length.toFixed(3)} ${(circumference - length).toFixed(3)}`;
+      const dashoffset = (-offset).toFixed(3);
+      offset += length;
+      return `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${segment.color}" stroke-width="16" stroke-dasharray="${dasharray}" stroke-dashoffset="${dashoffset}" transform="rotate(-90 70 70)"/>`;
+    })
+    .join("");
+  const legend = segments
+    .map(
+      (segment) => `<div class="legend-item">
+        <span class="legend-dot" style="background:${segment.color}"></span>
+        <span class="legend-name">${esc(segment.label)}</span>
+        <strong>${metric === "volume" ? fmtVolume(segment.value) : `${fmtN(segment.value, 0)} поз.`}</strong>
+      </div>`
+    )
+    .join("");
+  const centerValue = metric === "volume" ? fmtN(total, 2) : fmtN(Math.round(total), 0);
+  const centerUnit = metric === "volume" ? "л" : "поз.";
+  return `<div class="donut-layout">
+    <div class="donut-box">
+      <svg viewBox="0 0 140 140" class="donut-svg" role="img" aria-label="Диаграмма структуры запасов">
+        <circle cx="70" cy="70" r="${radius}" fill="none" stroke="var(--chart-track)" stroke-width="16"/>
+        ${circles}
+      </svg>
+      <div class="donut-center"><strong>${centerValue}</strong><span>${centerUnit}</span></div>
+    </div>
+    <div class="donut-legend">${legend}</div>
+  </div>`;
+}
+
+function renderChartEmpty(message) {
+  return `<div class="chart-empty"><span>${icon("pie")}</span><p>${esc(message)}</p></div>`;
+}
+
+function renderStorageBars(buckets, metric) {
+  const max = Math.max(...buckets.map((bucket) => bucket.value), 0);
+  const rows = buckets
+    .map((bucket) => {
+      const width = max > 0 ? Math.max(4, (bucket.value / max) * 100) : 4;
+      const valueLabel = metric === "volume" ? fmtVolume(bucket.value) : `${fmtN(bucket.value, 0)} поз.`;
+      return `<button class="bar-row" type="button" data-action="filter-storage" data-storage="${esc(bucket.key)}" data-scope="${metric === "volume" ? "product" : "all"}">
+        <span class="bar-head"><span class="bar-label">${icon("pin")}<span>${esc(bucket.label)}</span></span><strong>${esc(valueLabel)}</strong></span>
+        <span class="bar-track"><span class="bar-fill" style="width:${width.toFixed(1)}%"></span></span>
+      </button>`;
+    })
+    .join("");
+  return `<div class="bars-list">${rows}</div>`;
+}
+
+function renderCategoryBalanceCard(group) {
+  const countLabel = `${group.items.length} ${plural(group.items.length, "позиция", "позиции", "позиций")}`;
+  const asLabel = group.agg.absoluteL > 0.0001 ? `≈ ${fmtN(group.agg.absoluteL, 2)} л АС` : "";
+  const category = { id: group.category, name: group.name, color: group.color };
+  return `<button class="cat-kpi glass" type="button" data-action="open-category" data-kind="${group.kind}" data-category="${esc(group.category)}">
+    <span class="cat-kpi-top">
+      <span class="cat-kpi-cat"><span class="cat-icon" style="${categoryStyle(category)}">${icon(categoryIcon(category, group.kind))}</span><span class="cat-kind">${esc(S.KINDS[group.kind]?.label || "")}</span></span>
+      <span class="cat-count">${countLabel}</span>
+    </span>
+    <span class="cat-name">${esc(group.name)}</span>
+    <span class="cat-value">${esc(fmtAggregate(group.agg))}</span>
+    ${asLabel ? `<span class="cat-sub">${esc(asLabel)}</span>` : ""}
+  </button>`;
+}
+
+function renderInventoryOverview() {
+  const items = state.items;
+  const productItems = items.filter((item) => item.kind === "product");
+  const rawItems = items.filter((item) => item.kind === "raw");
+  const productAgg = S.aggregateItems(productItems);
+  const rawAgg = S.aggregateItems(rawItems);
   const totalAs = S.totalAbsoluteAlcohol(items);
-  const lowCount = items.filter(S.isLowStock).length;
-  const now = S.todayStr();
-  const ready = state.aging
-    .map((entry) => ({ entry, info: S.agingInfo(entry, now) }))
-    .filter((item) => item.info.status === "ready")
-    .sort((a, b) => a.info.readyDate.localeCompare(b.info.readyDate));
+  const productCount = productItems.length;
+  const rawCount = rawItems.length;
 
-  if (items.length > 0 && ui.category !== "all" && !items.some((item) => item.category === ui.category)) {
-    ui.category = "all";
-  }
-
-  let readyNotice = "";
-  if (ready.length > 0) {
-    const first = ready[0];
-    readyNotice = `<div class="notice">
-      <span class="notice-icon">${icon("check")}</span>
-      <span class="notice-main">
-        <strong>Пора пробовать: ${ready.length} ${plural(ready.length, "партия готова", "партии готовы", "партий готовы")}</strong>
-        <span>«${esc(first.entry.name)}» — готовность с ${fmtDate(first.info.readyDate)}${ready.length > 1 ? ` · и ещё ${ready.length - 1}` : ""}</span>
-      </span>
-      <button class="btn btn-secondary btn-small" type="button" data-action="go-tab" data-tab="aging">Открыть</button>
-    </div>`;
-  }
-
-  const hero = `<section class="hero" aria-label="Сводка по запасам">
-    <div class="hero-top">
-      <span class="kicker">Абсолютный спирт</span>
-      <span class="hero-chip">на устройстве</span>
-    </div>
-    <div class="hero-value"><span>${fmtN(totalAs, 2)}</span><small>л АС</small></div>
-    <p class="hero-note">Суммарный спирт в браге, сырце, дистиллятах и напитках. Считается как объём × крепость — ориентировочно.</p>
-    <div class="hero-stats">
-      <div class="hero-stat"><strong>${items.length}</strong><span>${plural(items.length, "позиция", "позиции", "позиций")}</span></div>
-      <div class="hero-stat ${lowCount > 0 ? "is-warn" : ""}"><strong>${lowCount}</strong><span>мало запасов</span></div>
-      <div class="hero-stat ${ready.length > 0 ? "is-ready" : ""}"><strong>${ready.length}</strong><span>готово</span></div>
-    </div>
-  </section>`;
+  const kpi = `<div class="kpi-grid">
+    ${kpiCard({
+      label: "Позиции",
+      value: fmtN(items.length, 0),
+      sub: `Продукты: ${productCount} · Сырьё: ${rawCount}`,
+      iconName: "archive",
+      tone: "rose"
+    })}
+    ${kpiCard({
+      label: "Напитки",
+      value: productAgg.volumeL > 0 ? fmtN(productAgg.volumeL, 2) : "0",
+      unit: "л",
+      sub: `Продукты: ${productCount}${productAgg.pieces > 0 ? ` · ${fmtQty(productAgg.pieces)} шт` : ""}`,
+      iconName: "bottle",
+      tone: "wine"
+    })}
+    ${kpiCard({
+      label: "Спирт, АС",
+      value: fmtN(totalAs, 2),
+      unit: "л",
+      sub: "Расчёт по объёму и крепости",
+      iconName: "flask",
+      tone: "ruby"
+    })}
+    ${kpiCard({
+      label: "Сырьё",
+      value: fmtN(rawCount, 0),
+      unit: "поз.",
+      sub: rawCount > 0 ? fmtAggregate(rawAgg) : "Добавьте первое сырьё",
+      iconName: "cube",
+      tone: "blush"
+    })}
+  </div>`;
 
   if (items.length === 0) {
-    return `<div class="page">
-      ${hero}
-      ${readyNotice}
-      <section class="section">
-        <div class="section-head"><div><h2>Позиции</h2><p class="section-sub">Сахар, дрожжи, сусло и спирт — всё в одном месте.</p></div></div>
-        <div class="empty">
-          <span class="empty-icon">${icon("archive")}</span>
-          <h3>В амбаре пока пусто</h3>
-          <p>Добавьте сахар, дрожжи, спирт или готовый напиток. Каждая операция — приход, расход, перегонка — останется в журнале.</p>
-          <button class="btn btn-primary" type="button" data-action="add-item">${icon("plus")}<span>Добавить позицию</span></button>
-        </div>
-      </section>
-    </div>`;
+    return `${kpi}
+      <div class="empty glass">
+        <span class="empty-icon">${icon("bottle")}</span>
+        <h3>В амбаре пока пусто</h3>
+        <p>Добавьте первую позицию: бренди, кальвадос, вино, настойку, сахар или яблоки. Каждая позиция хранится отдельно — её можно списать по частям или удалить.</p>
+        <button class="btn btn-primary" type="button" data-action="add-item">${icon("plus")}<span>Добавить позицию</span></button>
+      </div>`;
   }
 
-  const counts = new Map();
-  for (const item of items) counts.set(item.category, (counts.get(item.category) || 0) + 1);
-
-  let chips = `<button class="chip ${ui.category === "all" ? "is-active" : ""}" type="button" data-action="filter-category" data-category="all">Все <span class="count">${items.length}</span></button>`;
-  for (const category of S.CATEGORIES) {
-    const count = counts.get(category.id) || 0;
-    if (!count) continue;
-    chips += `<button class="chip ${ui.category === category.id ? "is-active" : ""}" type="button" data-action="filter-category" data-category="${category.id}">
-      <span class="chip-dot" style="--dot:${category.color}"></span>${esc(category.label)} <span class="count">${count}</span>
-    </button>`;
-  }
-
-  return `<div class="page">
-    ${hero}
-    ${readyNotice}
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <h2>Позиции</h2>
-          <p class="section-sub">Нажмите на позицию, чтобы принять, списать или перегнать.</p>
-        </div>
-        <button class="btn btn-primary btn-small section-add" type="button" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
+  const metric = resolveChartMetric();
+  const chartItems = chartItemsForMetric(metric);
+  const segments = buildSegments(chartItems, metric, 6);
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const buckets = buildStorageBuckets(chartItems, metric);
+  const metricButtons = `<div class="metric-switch" role="group" aria-label="Единица диаграммы">
+    <button type="button" class="${metric === "volume" ? "is-active" : ""}" data-action="chart-metric" data-metric="volume">Литры</button>
+    <button type="button" class="${metric === "count" ? "is-active" : ""}" data-action="chart-metric" data-metric="count">Позиции</button>
+  </div>`;
+  const donutTitle = metric === "volume" ? "Напитки по видам" : "Позиции по видам";
+  const donutSub = metric === "volume" ? "Структура объёма готовых напитков" : "Количество позиций во всех категориях";
+  const donutBody =
+    segments.length > 0
+      ? renderDonut(segments, total, metric)
+      : renderChartEmpty("Пока нет напитков в литрах или миллилитрах. Добавьте объёмную позицию или переключитесь на «Позиции».");
+  const barsTitle = metric === "volume" ? "Где хранятся напитки" : "Где хранятся позиции";
+  const barsSub = metric === "volume" ? "Объём по местам хранения" : "Количество позиций по местам хранения";
+  const barsBody =
+    buckets.length > 0
+      ? renderStorageBars(buckets, metric)
+      : renderChartEmpty("Пока нет данных для этой диаграммы. Добавьте позиции и укажите место хранения.");
+  const charts = `<div class="chart-grid">
+    <section class="chart-card glass" aria-label="${esc(donutTitle)}">
+      <div class="chart-head">
+        <div><h3 class="chart-title">${esc(donutTitle)}</h3><p class="chart-sub">${esc(donutSub)}</p></div>
+        ${metricButtons}
       </div>
-      <div class="search-box">
-        <span class="search-icon">${icon("search")}</span>
-        <input id="inventory-search" type="search" placeholder="Найти позицию" aria-label="Поиск по запасам" autocomplete="off" enterkeyhint="search" value="${esc(ui.search)}">
+      ${donutBody}
+      <p class="chart-note">${metric === "volume" ? "Учитываются продукты в литрах и миллилитрах. Сырьё и позиции в штуках — в карточках остатков." : "Каждая позиция считается одним сегментом, независимо от единицы измерения."}</p>
+    </section>
+    <section class="chart-card glass" aria-label="${esc(barsTitle)}">
+      <div class="chart-head">
+        <div><h3 class="chart-title">${esc(barsTitle)}</h3><p class="chart-sub">${esc(barsSub)}</p></div>
       </div>
-      <div class="chips" id="category-chips" aria-label="Категории">${chips}</div>
-      <div id="inventory-results">${renderInventoryList()}</div>
+      ${barsBody}
+      <p class="chart-note">Нажмите на строку, чтобы открыть позиции этого места хранения.</p>
     </section>
   </div>`;
+
+  const categoryGroups = categoryGroupsForBalances(items);
+  const balances = `<section class="section">
+    <div class="section-head"><div><h2>Остатки по видам</h2><p class="section-sub">Карточки KPI по категориям. Нажмите на карточку, чтобы открыть позиции этого вида.</p></div></div>
+    <div class="cat-grid">${categoryGroups.map(renderCategoryBalanceCard).join("")}</div>
+  </section>`;
+  return `${kpi}${charts}${balances}`;
+}
+
+function inventoryCategoryOptions() {
+  const kinds = ui.kindFilter === "all" ? ["product", "raw"] : [ui.kindFilter];
+  let html = `<option value="all">Все виды</option>`;
+  for (const kind of kinds) {
+    const entries = S.directoryEntries(state, kind);
+    html += `<optgroup label="${esc(S.KINDS[kind].label)}">`;
+    for (const entry of entries) {
+      html += `<option value="${esc(entry.id)}"${ui.categoryFilter === entry.id ? " selected" : ""}>${esc(entry.name)}</option>`;
+    }
+    html += `</optgroup>`;
+  }
+  return html;
+}
+
+function inventoryStorageOptions() {
+  let html = `<option value="all">Все места</option><option value="__none"${ui.storageFilter === "__none" ? " selected" : ""}>Без места</option>`;
+  for (const entry of S.directoryEntries(state, "storage")) {
+    html += `<option value="${esc(entry.id)}"${ui.storageFilter === entry.id ? " selected" : ""}>${esc(entry.name)}</option>`;
+  }
+  return html;
+}
+
+function renderInventoryListSection() {
+  if (state.items.length === 0) {
+    return `<section class="section">
+      <div class="empty glass">
+        <span class="empty-icon">${icon("bottle")}</span>
+        <h3>В амбаре пока пусто</h3>
+        <p>Добавьте первый продукт или сырьё. Каждая позиция будет храниться отдельно: её можно списать частично, удалить кнопкой или свайпом влево.</p>
+        <button class="btn btn-primary" type="button" data-action="add-item">${icon("plus")}<span>Добавить позицию</span></button>
+      </div>
+    </section>`;
+  }
+  const items = state.items;
+  const productCount = items.filter((item) => item.kind === "product").length;
+  const rawCount = items.filter((item) => item.kind === "raw").length;
+  const kindChips = `<div class="chips kind-chips" aria-label="Вид запаса">
+    <button class="chip ${ui.kindFilter === "all" ? "is-active" : ""}" type="button" data-action="filter-kind" data-kind="all">Все <span class="count">${items.length}</span></button>
+    <button class="chip ${ui.kindFilter === "product" ? "is-active" : ""}" type="button" data-action="filter-kind" data-kind="product">Продукты <span class="count">${productCount}</span></button>
+    <button class="chip ${ui.kindFilter === "raw" ? "is-active" : ""}" type="button" data-action="filter-kind" data-kind="raw">Сырьё <span class="count">${rawCount}</span></button>
+  </div>`;
+  const activeFilters =
+    ui.kindFilter !== "all" || ui.categoryFilter !== "all" || ui.storageFilter !== "all" || ui.search.trim() !== "";
+  return `<section class="section inventory-list-section">
+    <div class="section-head">
+      <div>
+        <h2>Позиции</h2>
+        <p class="section-sub">Свайп влево или кнопка «⋯» — списать часть, например 0,5 л, или удалить позицию целиком.</p>
+      </div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">${icon("search")}</span>
+      <input id="inventory-search" type="search" placeholder="Найти напиток, сырьё или место" aria-label="Поиск по запасам" autocomplete="off" enterkeyhint="search" value="${esc(ui.search)}">
+    </div>
+    ${kindChips}
+    <div class="filter-row">
+      <select id="filter-category" aria-label="Фильтр по категории">${inventoryCategoryOptions()}</select>
+      <select id="filter-storage" aria-label="Фильтр по месту хранения">${inventoryStorageOptions()}</select>
+      <button type="button" class="icon-btn filter-reset${activeFilters ? " is-active" : ""}" data-action="reset-inventory-filters" aria-label="Сбросить фильтры и поиск">${icon("close")}</button>
+    </div>
+    <div id="inventory-results">${renderInventoryList()}</div>
+  </section>`;
 }
 
 function filteredInventoryItems() {
   const query = ui.search.trim().toLowerCase();
-  const order = new Map(S.CATEGORIES.map((category, index) => [category.id, index]));
+  const kindOrder = { product: 0, raw: 1 };
+  const categoryOrder = new Map();
+  for (const kind of ["product", "raw"]) {
+    S.directoryEntries(state, kind).forEach((entry, index) => categoryOrder.set(entry.id, index));
+  }
   return state.items
-    .filter((item) => ui.category === "all" || item.category === ui.category)
     .filter((item) => {
+      if (ui.kindFilter !== "all" && item.kind !== ui.kindFilter) return false;
+      if (ui.categoryFilter !== "all" && item.category !== ui.categoryFilter) return false;
+      if (ui.storageFilter === "__none") {
+        if (item.locationId) return false;
+      } else if (ui.storageFilter !== "all" && item.locationId !== ui.storageFilter) {
+        return false;
+      }
       if (!query) return true;
-      const haystack = `${item.name} ${categoryOf(item).label} ${item.notes || ""}`.toLowerCase();
-      return haystack.includes(query);
+      const category = categoryOf(item);
+      const location = item.locationId ? S.locationName(state, item.locationId) : "";
+      return `${item.name} ${category.name} ${location} ${S.KINDS[item.kind]?.label || ""} ${item.notes || ""}`
+        .toLowerCase()
+        .includes(query);
     })
     .slice()
     .sort((a, b) => {
-      const byCategory = (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99);
-      if (byCategory !== 0) return byCategory;
-      return a.name.localeCompare(b.name, "ru", { sensitivity: "base" });
+      const kindDifference = (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9);
+      if (kindDifference !== 0) return kindDifference;
+      const categoryDifference = (categoryOrder.get(a.category) ?? 999) - (categoryOrder.get(b.category) ?? 999);
+      if (categoryDifference !== 0) return categoryDifference;
+      const nameDifference = a.name.localeCompare(b.name, "ru", { sensitivity: "base" });
+      if (nameDifference !== 0) return nameDifference;
+      return (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
     });
 }
 
 function renderInventoryList() {
   const items = filteredInventoryItems();
   if (items.length === 0) {
-    return `<div class="empty">
+    return `<div class="empty glass">
       <span class="empty-icon">${icon("search")}</span>
       <h3>Ничего не найдено</h3>
-      <p>Попробуйте изменить запрос или сбросить фильтр категории.</p>
-      <button class="btn btn-secondary" type="button" data-action="reset-filters">${icon("close")}<span>Сбросить фильтры</span></button>
+      <p>Попробуйте изменить запрос или сбросить фильтры категории и места хранения.</p>
+      <button class="btn btn-secondary" type="button" data-action="reset-inventory-filters">Сбросить фильтры</button>
     </div>`;
   }
   return `<div class="list-stack">${items.map(renderItemCard).join("")}</div>`;
 }
 
 function renderItemCard(item) {
+  const kind = S.KINDS[item.kind] || S.KINDS.raw;
   const category = categoryOf(item);
+  const location = locationOf(item);
   const asL = S.itemAbsoluteAlcohol(item);
-  const low = S.isLowStock(item);
-  return `<button class="item-card${low ? " is-low" : ""}" type="button" data-action="open-item" data-id="${esc(item.id)}">
-    <span class="item-icon" style="${categoryStyle(category)}">${icon(category.icon)}</span>
-    <span class="item-main">
-      <span class="item-name">${esc(item.name)}</span>
-      <span class="item-meta">
-        <span>${esc(category.label)}</span>
-        ${item.abv ? `<span>· ${fmtAbv(item.abv)}</span>` : ""}
-        ${low ? '<span class="mini-badge">мало</span>' : ""}
-      </span>
-    </span>
-    <span class="item-side">
-      <span class="item-qty">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></span>
-      ${asL !== null ? `<span class="item-as">${fmtN(asL, 2)} л АС</span>` : ""}
-    </span>
-  </button>`;
+  return `<div class="swipe-item" data-swipe-item data-id="${esc(item.id)}">
+    <div class="swipe-actions">
+      <button type="button" class="swipe-btn is-out" data-action="quick-out" data-id="${esc(item.id)}">${icon("minus")}<span>Списать</span></button>
+      <button type="button" class="swipe-btn is-delete" data-action="delete-item" data-id="${esc(item.id)}">${icon("trash")}<span>Удалить</span></button>
+    </div>
+    <div class="item-card glass">
+      <button type="button" class="item-card-main" data-action="open-item" data-id="${esc(item.id)}">
+        <span class="item-icon" style="${categoryStyle(category)}">${icon(categoryIcon(category, item.kind))}</span>
+        <span class="item-main">
+          <span class="item-name">${esc(item.name)}</span>
+          <span class="item-meta">
+            <span class="meta-kind">${esc(category.name)}</span>
+            ${location ? `<span class="meta-pin">${icon("pin")}<span>${esc(location.name)}</span></span>` : ""}
+            ${item.abv ? `<span>${fmtAbv(item.abv)}</span>` : ""}
+          </span>
+        </span>
+        <span class="item-side">
+          <span class="item-qty">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></span>
+          ${asL !== null ? `<span class="item-as">${fmtN(asL, 2)} л АС</span>` : ""}
+        </span>
+      </button>
+      <button type="button" class="item-menu-btn" data-action="item-menu" data-id="${esc(item.id)}" aria-label="Действия с позицией «${esc(item.name)}»">${icon("more")}</button>
+    </div>
+  </div>`;
+}
+
+// ---------- Item details, menu and forms ----------
+
+function itemAbsoluteLabel(item) {
+  const asL = S.itemAbsoluteAlcohol(item);
+  return asL === null ? "" : `${fmtN(asL, 2)} л АС`;
+}
+
+function openItemDetail(id) {
+  const item = state.items.find((candidate) => candidate.id === id);
+  if (!item) {
+    toast("Позиция не найдена — возможно, она уже удалена.", "error");
+    return;
+  }
+  const kind = S.KINDS[item.kind] || S.KINDS.raw;
+  const category = categoryOf(item);
+  const location = locationOf(item);
+  const asL = S.itemAbsoluteAlcohol(item);
+  const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
+  const body = `<div class="detail-hero">
+      <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
+      ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
+      ${asL !== null ? `<div class="detail-metric"><span class="detail-label">Абс. спирт</span><strong class="detail-value">${fmtN(asL, 2)}<small>л</small></strong></div>` : ""}
+    </div>
+    <div class="detail-tags">
+      <span class="detail-tag"><span class="detail-tag-dot" style="background:${category.color}"></span>${esc(kind.label)} · ${esc(category.name)}</span>
+      <span class="detail-tag">${icon("pin")}<span>${location ? esc(location.name) : "Без места"}</span></span>
+    </div>
+    ${item.notes ? `<p class="detail-note">${esc(item.notes)}</p>` : ""}
+    <div class="op-grid">
+      <button class="op-btn" type="button" data-action="item-op" data-op="in" data-id="${esc(item.id)}">${icon("arrowDown")}<span>Принять</span></button>
+      <button class="op-btn" type="button" data-action="item-op" data-op="out" data-id="${esc(item.id)}">${icon("arrowUp")}<span>Списать</span></button>
+      <button class="op-btn" type="button" data-action="item-op" data-op="loss" data-id="${esc(item.id)}">${icon("alert")}<span>Потери</span></button>
+      <button class="op-btn" type="button" data-action="transfer-item" data-id="${esc(item.id)}">${icon("transfer")}<span>Переместить</span></button>
+      ${canProcess ? `<button class="op-btn is-accent is-wide" type="button" data-action="process-item" data-id="${esc(item.id)}">${icon("flask")}<span>Перегонка → продукт</span></button>` : ""}
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-secondary" type="button" data-action="edit-item" data-id="${esc(item.id)}">${icon("edit")}<span>Изменить</span></button>
+      <button class="btn btn-danger-ghost" type="button" data-action="delete-item" data-id="${esc(item.id)}">${icon("trash")}<span>Удалить</span></button>
+    </div>`;
+  openSheet({ title: item.name, subtitle: `${kind.label} · ${category.name}`, body });
+}
+
+function openItemMenu(id) {
+  const item = state.items.find((candidate) => candidate.id === id);
+  if (!item) {
+    toast("Позиция не найдена.", "error");
+    return;
+  }
+  const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
+  const asL = S.itemAbsoluteAlcohol(item);
+  const body = `<div class="detail-hero">
+      <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
+      ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
+      ${asL !== null ? `<div class="detail-metric"><span class="detail-label">Абс. спирт</span><strong class="detail-value">${fmtN(asL, 2)}<small>л</small></strong></div>` : ""}
+    </div>
+    <div class="menu-list">
+      <button class="menu-row" type="button" data-action="quick-out" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("minus")}</span>
+        <span class="menu-main"><span class="menu-label">Списать часть</span><span class="menu-sub">0,5 л, другой объём или весь остаток</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="item-op" data-op="in" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("plus")}</span>
+        <span class="menu-main"><span class="menu-label">Принять остаток</span><span class="menu-sub">Добавить количество к позиции</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="transfer-item" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("transfer")}</span>
+        <span class="menu-main"><span class="menu-label">Переместить</span><span class="menu-sub">В другую категорию или место хранения</span></span>
+        ${icon("chevron")}
+      </button>
+      ${canProcess ? `<button class="menu-row" type="button" data-action="process-item" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("flask")}</span>
+        <span class="menu-main"><span class="menu-label">Перегонка → продукт</span><span class="menu-sub">Списать исходник и принять новый продукт</span></span>
+        ${icon("chevron")}
+      </button>` : ""}
+      <button class="menu-row" type="button" data-action="edit-item" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("edit")}</span>
+        <span class="menu-main"><span class="menu-label">Изменить</span><span class="menu-sub">Название, вид, категория, место, крепость</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row is-danger" type="button" data-action="delete-item" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("trash")}</span>
+        <span class="menu-main"><span class="menu-label">Удалить позицию</span><span class="menu-sub">Убрать весь остаток из списка</span></span>
+        ${icon("chevron")}
+      </button>
+    </div>`;
+  openSheet({ title: item.name, subtitle: "Быстрые действия", body });
+}
+
+function numberField({ name, label, unit = "", placeholder = "", value = "", hint = "", min = "0" }) {
+  const fullLabel = unit ? `${label}, ${unit}` : label;
+  return `<label class="field">
+    <span class="field-label">${esc(fullLabel)}</span>
+    <input name="${esc(name)}" type="number" inputmode="decimal" step="any" min="${esc(min)}" placeholder="${esc(placeholder)}" value="${esc(value)}" autocomplete="off">
+    ${hint ? `<span class="field-hint">${esc(hint)}</span>` : ""}
+  </label>`;
+}
+
+function categoryOptionsFor(kindId, selectedId = "") {
+  const entries = S.directoryEntries(state, kindId);
+  return entries
+    .map(
+      (entry) =>
+        `<option value="${esc(entry.id)}"${entry.id === selectedId ? " selected" : ""}>${esc(entry.name)}</option>`
+    )
+    .join("");
+}
+
+function locationOptionsFor(selectedId = "") {
+  let html = `<option value="">Без места</option>`;
+  for (const entry of S.directoryEntries(state, "storage")) {
+    html += `<option value="${esc(entry.id)}"${entry.id === selectedId ? " selected" : ""}>${esc(entry.name)}</option>`;
+  }
+  return html;
+}
+
+function openItemForm(existing = null) {
+  const initialKind = existing && S.KINDS[existing.kind] ? existing.kind : "product";
+  const categoryEntries = S.directoryEntries(state, initialKind);
+  const initialCategory =
+    existing && categoryEntries.some((entry) => entry.id === existing.category)
+      ? existing.category
+      : (categoryEntries[0]?.id || "");
+  const initialUnit = existing && S.UNITS.includes(existing.unit) ? existing.unit : "л";
+  const initialAbv = existing && S.isVolumeUnit(initialUnit) && existing.abv ? inputNumber(existing.abv) : "";
+  const initialLocation = existing?.locationId || "";
+  const isVolume = S.isVolumeUnit(initialUnit);
+  const kindButton = (kindId, label, iconName) =>
+    `<button type="button" class="kind-option ${initialKind === kindId ? "is-active" : ""}" data-kind-option="${kindId}">${icon(iconName)}<span>${esc(label)}</span></button>`;
+  const body = `<form id="item-form" class="form" novalidate>
+    <label class="field">
+      <span class="field-label">Название <span class="optional">необязательно</span></span>
+      <input name="name" type="text" maxlength="120" placeholder="Например, Кальвадос 2024" value="${esc(existing?.name || "")}" autocomplete="off">
+    </label>
+    <div class="field-row">
+      <div class="field">
+        <span class="field-label">Вид</span>
+        <div class="kind-switch" role="group" aria-label="Вид позиции">
+          ${kindButton("product", S.KINDS.product.label, "bottle")}
+          ${kindButton("raw", S.KINDS.raw.label, "cube")}
+        </div>
+        <input type="hidden" name="kind" value="${esc(initialKind)}">
+      </div>
+      <label class="field">
+        <span class="field-label">Категория</span>
+        <select name="category">${categoryOptionsFor(initialKind, initialCategory)}</select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Единица измерения</span>
+        <select name="unit">${S.UNITS.map((unit) => `<option value="${esc(unit)}"${unit === initialUnit ? " selected" : ""}>${esc(unit)}</option>`).join("")}</select>
+      </label>
+      <label class="field">
+        <span class="field-label">Количество</span>
+        <input name="qty" type="number" inputmode="decimal" step="any" min="0.000001" placeholder="например, 1,5" value="${existing ? inputNumber(existing.qty) : ""}" autocomplete="off">
+      </label>
+    </div>
+    <div class="form-divider"><span>Дополнительно</span></div>
+    <div class="field-row">
+      <label class="field${isVolume ? "" : " is-hidden"}" id="abv-field">
+        <span class="field-label">Крепость, % <span class="optional">необязательно</span></span>
+        <input name="abv" type="number" inputmode="decimal" step="any" min="0.1" max="100" placeholder="например, 42" value="${esc(initialAbv)}" autocomplete="off">
+      </label>
+      <label class="field${isVolume ? "" : " is-wide"}" id="location-field">
+        <span class="field-label">Место хранения</span>
+        <select name="locationId">${locationOptionsFor(initialLocation)}</select>
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <textarea name="notes" rows="2" maxlength="600" placeholder="Партия, тара, условия хранения...">${esc(existing?.notes || "")}</textarea>
+    </label>
+    ${
+      existing
+        ? '<p class="field-hint">Если изменить количество здесь, разница попадёт в журнал как корректировка. Для обычного списания используйте «Списать часть».</p>'
+        : ""
+    }
+    <div class="form-error" id="item-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">${existing ? "Сохранить" : "Добавить позицию"}</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({
+    title: existing ? "Редактировать позицию" : "Новая позиция",
+    subtitle: existing ? "Изменения сохранятся в журнале" : "Заполните три ряда — остальное можно добавить ниже",
+    body
+  });
+  const form = sheet.body.querySelector("#item-form");
+  const errorEl = form.querySelector("#item-error");
+  const kindInput = form.elements.namedItem("kind");
+  const categorySelect = form.elements.namedItem("category");
+  const unitSelect = form.elements.namedItem("unit");
+  const abvField = form.querySelector("#abv-field");
+  const locationField = form.querySelector("#location-field");
+  const abvInput = form.elements.namedItem("abv");
+
+  form.querySelectorAll("[data-kind-option]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextKind = button.dataset.kindOption;
+      if (kindInput.value === nextKind) return;
+      kindInput.value = nextKind;
+      form.querySelectorAll("[data-kind-option]").forEach((candidate) => candidate.classList.toggle("is-active", candidate === button));
+      const entries = S.directoryEntries(state, nextKind);
+      const preferred = entries.find((entry) => entry.id === (nextKind === "product" ? "prod_other" : "raw_other")) || entries[0];
+      categorySelect.innerHTML = categoryOptionsFor(nextKind, preferred?.id || "");
+      categorySelect.value = preferred?.id || "";
+    });
+  });
+
+  unitSelect.addEventListener("change", () => {
+    const volume = S.isVolumeUnit(unitSelect.value);
+    abvField.classList.toggle("is-hidden", !volume);
+    locationField.classList.toggle("is-wide", !volume);
+    if (!volume) abvInput.value = "";
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    const unit = data.get("unit");
+    const input = {
+      name: data.get("name"),
+      kind: data.get("kind"),
+      category: data.get("category"),
+      unit,
+      qty: data.get("qty"),
+      abv: S.isVolumeUnit(unit) ? data.get("abv") : null,
+      locationId: data.get("locationId"),
+      notes: data.get("notes")
+    };
+    try {
+      const item = existing ? S.updateItem(state, existing.id, input) : S.createItem(state, input);
+      closeModal();
+      if (!existing) {
+        ui.inventoryTab = "list";
+        ui.kindFilter = "all";
+        ui.categoryFilter = "all";
+        ui.storageFilter = "all";
+        ui.search = "";
+      }
+      commit(existing ? "Позиция обновлена" : `Позиция «${item.name}» добавлена`, "check");
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось сохранить позицию.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="name"]');
+}
+
+function openOperationModal(itemId, type) {
+  const item = state.items.find((candidate) => candidate.id === itemId);
+  if (!item) {
+    toast("Позиция не найдена.", "error");
+    return;
+  }
+  if (!["in", "out", "loss"].includes(type)) return;
+  const configs = {
+    in: {
+      title: "Принять остаток",
+      subtitle: "Добавим количество к этой позиции.",
+      label: "Сколько добавить",
+      confirm: "Добавить",
+      placeholder: "Закупка, возврат, новый остаток...",
+      toast: "Остаток пополнен",
+      icon: "plus"
+    },
+    out: {
+      title: "Списать часть",
+      subtitle: "Можно списать 0,5 л, другой объём или весь остаток.",
+      label: "Сколько списать",
+      confirm: "Списать",
+      placeholder: "Дегустация, розлив, закладка браги...",
+      toast: "Списание записано",
+      icon: "minus"
+    },
+    loss: {
+      title: "Списание потерь",
+      subtitle: "Недостача, потери при перегонке или испортившийся остаток.",
+      label: "Сколько списать",
+      confirm: "Списать потери",
+      placeholder: "Потери при перегонке...",
+      toast: "Потери записаны",
+      icon: "alert"
+    }
+  };
+  const config = configs[type];
+  const unitPresets = {
+    л: [0.1, 0.25, 0.5, 1],
+    мл: [50, 100, 250, 500],
+    кг: [0.1, 0.5, 1],
+    г: [50, 100, 250, 500],
+    шт: [1, 2, 3]
+  };
+  let presetHtml = "";
+  if (type !== "in") {
+    const presets = (unitPresets[item.unit] || []).filter((preset) => preset < item.qty - 1e-9);
+    presetHtml = `<div class="preset-row" aria-label="Быстрое количество">
+      ${presets.map((preset) => `<button type="button" class="preset-chip" data-preset="${preset}">−${fmtQty(preset)} ${esc(item.unit)}</button>`).join("")}
+      <button type="button" class="preset-chip is-all" data-preset="${inputNumber(item.qty)}">Весь остаток</button>
+    </div>`;
+  }
+  const body = `<form id="operation-form" class="form" novalidate>
+    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(item.qty)} ${esc(item.unit)}</strong></div>
+    ${presetHtml}
+    <label class="field">
+      <span class="field-label">${config.label}, ${esc(item.unit)}</span>
+      <input name="amount" type="number" inputmode="decimal" step="any" min="0" ${type !== "in" ? `max="${inputNumber(item.qty)}"` : ""} placeholder="например, 0,5" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="${esc(config.placeholder)}" autocomplete="off">
+    </label>
+    <p class="calc-note">${type === "in" ? "Сумма попадёт в журнал как приход." : "Остаток уменьшится сразу. Если списать всё, позиция исчезнет из списка, а операция останется в журнале."}</p>
+    <div class="form-error" id="operation-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">${config.confirm}</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `${config.title}: ${item.name}`, subtitle: config.subtitle, body });
+  const form = sheet.body.querySelector("#operation-form");
+  const errorEl = form.querySelector("#operation-error");
+  const amountInput = form.elements.namedItem("amount");
+  form.querySelectorAll(".preset-chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      amountInput.value = button.dataset.preset;
+      form.querySelectorAll(".preset-chip").forEach((candidate) => candidate.classList.toggle("is-active", candidate === button));
+      amountInput.focus({ preventScroll: true });
+    });
+  });
+  amountInput.addEventListener("input", () => {
+    form.querySelectorAll(".preset-chip").forEach((candidate) => candidate.classList.remove("is-active"));
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      const result = S.applyOperation(state, item.id, type, data.get("amount"), data.get("note"));
+      closeModal();
+      if (result.removed) commit("Позиция списана полностью и убрана из запасов", "trash");
+      else commit(config.toast, config.icon);
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось записать операцию.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="amount"]');
+}
+
+function openProcessModal(sourceId) {
+  const source = state.items.find((candidate) => candidate.id === sourceId);
+  if (!source) {
+    toast("Позиция не найдена.", "error");
+    return;
+  }
+  if (!S.isVolumeUnit(source.unit) || !(source.abv > 0)) {
+    toast("Для перегонки нужна объёмная позиция с указанной крепостью.", "error");
+    return;
+  }
+  const productEntries = S.directoryEntries(state, "product");
+  const defaultProduct = productEntries.find((entry) => entry.id === "prod_distillate") || productEntries[0];
+  const productOptions = productEntries
+    .map(
+      (entry) =>
+        `<option value="${esc(entry.id)}"${entry.id === defaultProduct?.id ? " selected" : ""}>${esc(entry.name)}</option>`
+    )
+    .join("");
+  const body = `<form id="process-form" class="form" novalidate>
+    <div class="op-banner"><span>Исходник: ${fmtQty(source.qty)} ${esc(source.unit)} · ${fmtAbv(source.abv)}</span><strong>${fmtN(S.itemAbsoluteAlcohol(source) || 0, 2)} л АС</strong></div>
+    <div class="field-row">
+      ${numberField({ name: "amount", label: "Переработать", unit: source.unit, placeholder: "например, 10", min: "0" })}
+      <label class="field">
+        <span class="field-label">Вид продукта</span>
+        <select name="productCategory">${productOptions}</select>
+      </label>
+    </div>
+    <div class="field-row">
+      ${numberField({ name: "productQty", label: "Объём продукта", unit: source.unit, placeholder: "например, 2,5", min: "0" })}
+      ${numberField({ name: "productAbv", label: "Крепость продукта", unit: "%", placeholder: "например, 60", min: "0.1" })}
+    </div>
+    <label class="field">
+      <span class="field-label">Название продукта <span class="optional">необязательно</span></span>
+      <input name="productName" type="text" maxlength="120" placeholder="${esc(defaultProduct?.name || "Например, Кальвадос")}" autocomplete="off">
+      <span class="field-hint">Если оставить пустым, позиция получит название вида продукта.</span>
+    </label>
+    <label class="field">
+      <span class="field-label">Место хранения продукта</span>
+      <select name="productLocationId">${locationOptionsFor(source.locationId || "")}</select>
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="Вторая перегонка, дробный отбор..." autocomplete="off">
+    </label>
+    <p class="calc-note">Спирт пересчитывается по объёму и крепости; разница списывается как потери. Продукт станет отдельной позицией в списке запасов.</p>
+    <div class="form-error" id="process-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">Записать перегонку</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `Перегонка: ${source.name}`, subtitle: "Списываем исходник и принимаем продукт в запасы", body });
+  const form = sheet.body.querySelector("#process-form");
+  const errorEl = form.querySelector("#process-error");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      const result = S.processItem(state, source.id, {
+        amount: data.get("amount"),
+        productCategory: data.get("productCategory"),
+        productQty: data.get("productQty"),
+        productAbv: data.get("productAbv"),
+        productName: data.get("productName"),
+        productLocationId: data.get("productLocationId"),
+        note: data.get("note")
+      });
+      closeModal();
+      commit(`Перегонка записана: ${fmtQty(result.product.qty)} ${result.product.unit} «${result.product.name}»`, "flask");
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось записать перегонку.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="amount"]');
+}
+
+function openTransferModal(sourceId) {
+  const source = state.items.find((candidate) => candidate.id === sourceId);
+  if (!source) {
+    toast("Позиция не найдена.", "error");
+    return;
+  }
+  const initialKind = S.KINDS[source.kind] ? source.kind : "raw";
+  const initialCategory = S.findDirectoryEntry(state, initialKind, source.category)?.id || S.directoryEntries(state, initialKind)[0]?.id || "";
+  const kindOptions = S.KIND_LIST.map(
+    (kind) => `<option value="${kind.id}"${kind.id === initialKind ? " selected" : ""}>${esc(kind.label)}</option>`
+  ).join("");
+  const body = `<form id="transfer-form" class="form" novalidate>
+    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(source.qty)} ${esc(source.unit)}</strong></div>
+    <div class="field-row">
+      ${numberField({ name: "amount", label: "Сколько переместить", unit: source.unit, placeholder: "например, 0,5", min: "0" })}
+      <label class="field">
+        <span class="field-label">Новый вид</span>
+        <select name="targetKind">${kindOptions}</select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Категория</span>
+        <select name="targetCategory">${categoryOptionsFor(initialKind, initialCategory)}</select>
+      </label>
+      <label class="field">
+        <span class="field-label">Место хранения</span>
+        <select name="targetLocationId">${locationOptionsFor(source.locationId || "")}</select>
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">Название новой позиции <span class="optional">необязательно</span></span>
+      <input name="name" type="text" maxlength="120" value="${esc(source.name)}" placeholder="${esc(source.name)}" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="Например, перелито в другую тару..." autocomplete="off">
+    </label>
+    <p class="calc-note">Остаток исходной позиции уменьшится на выбранное количество. В списке появится новая отдельная позиция; крепость переносится для объёмных единиц.</p>
+    <div class="form-error" id="transfer-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">Переместить</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `Переместить: ${source.name}`, subtitle: "Остаток переезжает в новую позицию", body });
+  const form = sheet.body.querySelector("#transfer-form");
+  const errorEl = form.querySelector("#transfer-error");
+  const targetKindSelect = form.elements.namedItem("targetKind");
+  const targetCategorySelect = form.elements.namedItem("targetCategory");
+  targetKindSelect.addEventListener("change", () => {
+    const entries = S.directoryEntries(state, targetKindSelect.value);
+    const preferred = entries.find((entry) => entry.id === (targetKindSelect.value === source.kind ? source.category : "")) || entries[0];
+    targetCategorySelect.innerHTML = categoryOptionsFor(targetKindSelect.value, preferred?.id || "");
+    targetCategorySelect.value = preferred?.id || "";
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      const result = S.transferItem(state, source.id, {
+        amount: data.get("amount"),
+        targetKind: data.get("targetKind"),
+        targetCategory: data.get("targetCategory"),
+        targetLocationId: data.get("targetLocationId"),
+        name: data.get("name"),
+        note: data.get("note")
+      });
+      closeModal();
+      commit(`Перемещено: ${fmtQty(result.moved.qty)} ${result.moved.unit} → «${result.moved.name}»`, "transfer");
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось переместить остаток.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="amount"]');
+}
+
+async function deleteItemFlow(id) {
+  const item = state.items.find((candidate) => candidate.id === id);
+  if (!item) return;
+  const ok = await confirmDialog({
+    title: "Удалить позицию?",
+    text: `Позиция «${item.name}» (${fmtQty(item.qty)} ${item.unit}) будет удалена из запасов. История операций в журнале сохранится.`,
+    confirmLabel: "Удалить",
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    S.deleteItem(state, id);
+    closeModal();
+    commit("Позиция удалена", "trash");
+  } catch (error) {
+    toast(error.message || "Не удалось удалить позицию.", "error");
+  }
+}
+
+// ---------- Swipe-to-actions ----------
+
+let swipePointer = null;
+let suppressClickUntil = 0;
+
+function closeSwipes(except = null) {
+  document.querySelectorAll(".swipe-item.is-open, .swipe-item.is-dragging").forEach((row) => {
+    if (row === except) return;
+    row.classList.remove("is-open", "is-dragging");
+    row.style.removeProperty("--swipe-x");
+  });
+}
+
+function swipeWidth(row) {
+  return row.querySelector(".swipe-actions")?.offsetWidth || 168;
+}
+
+function onSwipePointerDown(event) {
+  if (event.pointerType === "mouse") return;
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+  const card = target.closest(".item-card");
+  if (!card) return;
+  if (target.closest(".item-menu-btn")) return;
+  const row = card.closest(".swipe-item");
+  if (!row) return;
+  const width = swipeWidth(row);
+  swipePointer = {
+    id: event.pointerId,
+    row,
+    startX: event.clientX,
+    startY: event.clientY,
+    startOffset: row.classList.contains("is-open") ? -width : 0,
+    width,
+    horizontal: null,
+    moved: false,
+    offset: null
+  };
+}
+
+function onSwipePointerMove(event) {
+  if (!swipePointer || event.pointerId !== swipePointer.id) return;
+  if (event.pointerType === "mouse") return;
+  const pointer = swipePointer;
+  const dx = event.clientX - pointer.startX;
+  const dy = event.clientY - pointer.startY;
+  if (pointer.horizontal === null) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    pointer.horizontal = Math.abs(dx) > Math.abs(dy);
+    if (!pointer.horizontal) {
+      swipePointer = null;
+      return;
+    }
+    closeSwipes(pointer.row);
+    pointer.row.classList.add("is-dragging");
+    pointer.moved = true;
+  }
+  if (!pointer.horizontal) return;
+  if (event.cancelable) event.preventDefault();
+  const offset = Math.max(-pointer.width, Math.min(0, pointer.startOffset + dx));
+  pointer.offset = offset;
+  pointer.row.style.setProperty("--swipe-x", `${offset}px`);
+}
+
+function onSwipePointerEnd(event) {
+  if (!swipePointer) return;
+  if (event && event.pointerId !== undefined && event.pointerId !== swipePointer.id) return;
+  const pointer = swipePointer;
+  swipePointer = null;
+  if (pointer.horizontal === null) return;
+  pointer.row.classList.remove("is-dragging");
+  pointer.row.style.removeProperty("--swipe-x");
+  if (pointer.offset !== null) {
+    pointer.row.classList.toggle("is-open", pointer.offset < -pointer.width * 0.38);
+  }
+  if (pointer.moved) suppressClickUntil = Date.now() + 320;
 }
 
 // ---------- Journal view ----------
@@ -648,8 +1635,11 @@ function describeOperation(operation) {
       return `${sign}${fmtQty(Math.abs(operation.delta))} ${unit}${abv} — ручная корректировка`;
     }
     case "transfer": {
-      const targetCategory = S.categoryById(operation.meta?.toCategory);
-      return `−${qty} ${unit} → «${operation.meta?.toName || "новая позиция"}»${targetCategory ? ` · ${targetCategory.label}` : ""}`;
+      const targetKind = operation.meta?.toKind;
+      const targetCategory = targetKind
+        ? S.findDirectoryEntry(state, targetKind, operation.meta?.toCategory)
+        : categoryByIdAny(operation.meta?.toCategory);
+      return `−${qty} ${unit} → «${operation.meta?.toName || "новая позиция"}»${targetCategory ? ` · ${targetCategory.name}` : ""}`;
     }
     case "process": {
       const loss = operation.meta?.lossAsL ? ` · потери ${fmtN(operation.meta.lossAsL, 2)} л АС` : "";
@@ -682,10 +1672,10 @@ function renderJournalView() {
     return `<div class="page">
       <section class="section">
         <div class="section-head"><div><h2>Журнал</h2><p class="section-sub">Каждое движение — с датой, комментарием и остатком.</p></div></div>
-        <div class="empty">
+        <div class="empty glass">
           <span class="empty-icon">${icon("journal")}</span>
           <h3>Журнал пока пуст</h3>
-          <p>Операции с запасами — приход, расход, перегонка и перемещение — появятся здесь.</p>
+          <p>Операции с запасами — приход, списание, перегонка и перемещение — появятся здесь.</p>
           <button class="btn btn-primary" type="button" data-action="go-tab" data-tab="inventory">${icon("archive")}<span>Перейти к запасам</span></button>
         </div>
       </section>
@@ -712,7 +1702,7 @@ function renderJournalView() {
               operation.after !== null && operation.after !== undefined
                 ? `<p class="journal-after">Остаток после операции: ${fmtQty(operation.after)} ${esc(operation.unit)}</p>`
                 : "";
-            return `<article class="journal-card type-${esc(operation.type)}">
+            return `<article class="journal-card glass type-${esc(operation.type)}">
               <span class="journal-icon">${icon(operationIcon(operation.type))}</span>
               <div class="journal-main">
                 <div class="journal-top">
@@ -734,7 +1724,7 @@ function renderJournalView() {
   const body =
     filtered.length > 0
       ? groupsHtml
-      : `<div class="empty">
+      : `<div class="empty glass">
           <span class="empty-icon">${icon("journal")}</span>
           <h3>Нет операций этого типа</h3>
           <p>Покажите все записи, чтобы увидеть остальные движения по амбару.</p>
@@ -748,400 +1738,6 @@ function renderJournalView() {
       ${body}
     </section>
   </div>`;
-}
-
-// ---------- Inventory: detail, forms, operations ----------
-
-function openItemDetail(id) {
-  const item = state.items.find((candidate) => candidate.id === id);
-  if (!item) {
-    toast("Позиция не найдена.", "error");
-    return;
-  }
-  const category = categoryOf(item);
-  const asL = S.itemAbsoluteAlcohol(item);
-  const low = S.isLowStock(item);
-  const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
-  const meterPercent = item.minQty > 0 ? Math.min(100, (item.qty / item.minQty) * 100) : 0;
-  const body = `<div class="detail-hero">
-      <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
-      ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
-      ${asL !== null ? `<div class="detail-metric"><span class="detail-label">Абс. спирт</span><strong class="detail-value">${fmtN(asL, 2)}<small>л</small></strong></div>` : ""}
-    </div>
-    ${
-      item.minQty
-        ? `<div class="stock-box${low ? " is-low" : ""}">
-            <div class="stock-box-head"><span>${low ? "Мало запаса" : "Минимальный остаток"}</span><span>${fmtQty(item.minQty)} ${esc(item.unit)}</span></div>
-            <div class="meter"><span style="width:${fmtN(meterPercent, 0)}%"></span></div>
-          </div>`
-        : ""
-    }
-    ${item.notes ? `<p class="detail-note">${esc(item.notes)}</p>` : ""}
-    <div class="op-grid">
-      <button class="op-btn" type="button" data-action="item-op" data-op="in" data-id="${esc(item.id)}">${icon("arrowDown")}<span>Приход</span></button>
-      <button class="op-btn" type="button" data-action="item-op" data-op="out" data-id="${esc(item.id)}">${icon("arrowUp")}<span>Расход</span></button>
-      <button class="op-btn" type="button" data-action="item-op" data-op="loss" data-id="${esc(item.id)}">${icon("alert")}<span>Списание</span></button>
-      <button class="op-btn" type="button" data-action="transfer-item" data-id="${esc(item.id)}">${icon("transfer")}<span>Переместить</span></button>
-      ${canProcess ? `<button class="op-btn is-accent is-wide" type="button" data-action="process-item" data-id="${esc(item.id)}">${icon("flask")}<span>Перегонка → продукт</span></button>` : ""}
-    </div>
-    <div class="detail-actions">
-      <button class="btn btn-secondary" type="button" data-action="edit-item" data-id="${esc(item.id)}">${icon("edit")}<span>Изменить</span></button>
-      <button class="btn btn-danger-ghost" type="button" data-action="delete-item" data-id="${esc(item.id)}">${icon("trash")}<span>Удалить</span></button>
-    </div>`;
-  openSheet({ title: item.name, subtitle: category.label === item.name ? "Позиция в запасах" : category.label, body });
-}
-
-function numberField({ name, label, unit = "", placeholder = "", value = "", hint = "", min = "0" }) {
-  const fullLabel = unit ? `${label}, ${unit}` : label;
-  return `<label class="field">
-    <span class="field-label">${esc(fullLabel)}</span>
-    <input name="${esc(name)}" type="number" inputmode="decimal" step="any" min="${esc(min)}" placeholder="${esc(placeholder)}" value="${esc(value)}" autocomplete="off">
-    ${hint ? `<span class="field-hint">${esc(hint)}</span>` : ""}
-  </label>`;
-}
-
-function openItemForm(existing = null) {
-  const initialCategory = existing ? categoryOf(existing) : S.categoryById("sugar");
-  const initialUnit = existing && initialCategory.units.includes(existing.unit) ? existing.unit : initialCategory.defaultUnit;
-  const initialAbv = existing && initialCategory.spirit && existing.abv ? inputNumber(existing.abv) : "";
-  const categoryOptions = S.CATEGORIES.map(
-    (category) => `<option value="${category.id}"${category.id === initialCategory.id ? " selected" : ""}>${esc(category.label)}</option>`
-  ).join("");
-  const unitOptions = initialCategory.units
-    .map((unit) => `<option value="${esc(unit)}"${unit === initialUnit ? " selected" : ""}>${esc(unit)}</option>`)
-    .join("");
-  const body = `<form id="item-form" class="form" novalidate>
-    <label class="field">
-      <span class="field-label">Название</span>
-      <input name="name" type="text" maxlength="120" placeholder="Например, Спирт-сырец" value="${esc(existing?.name || "")}" autocomplete="off">
-    </label>
-    <div class="field-row">
-      <label class="field">
-        <span class="field-label">Категория</span>
-        <select name="category">${categoryOptions}</select>
-      </label>
-      <label class="field">
-        <span class="field-label">Единица</span>
-        <select name="unit">${unitOptions}</select>
-      </label>
-    </div>
-    <div class="field-row">
-      <label class="field" id="qty-field">
-        <span class="field-label">Количество${existing ? "" : ", сейчас"}</span>
-        <input name="qty" type="number" inputmode="decimal" step="any" min="0" placeholder="например, 5" value="${existing ? inputNumber(existing.qty) : ""}" autocomplete="off">
-      </label>
-      <label class="field${initialCategory.spirit ? "" : " is-hidden"}" id="abv-field">
-        <span class="field-label">Крепость, %</span>
-        <input name="abv" type="number" inputmode="decimal" step="any" min="0.1" max="100" placeholder="например, 48" value="${esc(initialAbv)}" autocomplete="off">
-      </label>
-    </div>
-    <label class="field">
-      <span class="field-label">Минимальный остаток <span class="optional">необязательно</span></span>
-      <input name="minQty" type="number" inputmode="decimal" step="any" min="0" placeholder="для предупреждения «мало»" value="${existing?.minQty ? inputNumber(existing.minQty) : ""}" autocomplete="off">
-      <span class="field-hint">Когда остаток опустится до этого числа или ниже, позиция будет отмечена как «мало».</span>
-    </label>
-    <label class="field">
-      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
-      <textarea name="notes" rows="2" maxlength="600" placeholder="Партия, условия хранения, срок...">${esc(existing?.notes || "")}</textarea>
-    </label>
-    ${existing ? '<p class="field-hint">Если изменить количество здесь, разница попадёт в журнал как ручная корректировка. Для обычных операций используйте «Приход» и «Расход».</p>' : ""}
-    <div class="form-error" id="item-error"></div>
-    <div class="form-actions">
-      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
-      <button class="btn btn-primary" type="submit">${existing ? "Сохранить" : "Добавить позицию"}</button>
-    </div>
-  </form>`;
-  const sheet = openSheet({
-    title: existing ? "Редактировать позицию" : "Новая позиция",
-    subtitle: existing ? "Изменения сохранятся в журнале" : "Запишите, что есть в запасах — остальное добавите операциями.",
-    body
-  });
-  const form = sheet.body.querySelector("#item-form");
-  const errorEl = form.querySelector("#item-error");
-  const categorySelect = form.elements.namedItem("category");
-  const unitSelect = form.elements.namedItem("unit");
-  const abvField = form.querySelector("#abv-field");
-  const qtyField = form.querySelector("#qty-field");
-  const abvInput = form.elements.namedItem("abv");
-
-  const syncCategory = (keepValues) => {
-    const category = S.categoryById(categorySelect.value) || S.categoryById("other");
-    const previousUnit = keepValues ? unitSelect.value : "";
-    unitSelect.innerHTML = category.units
-      .map((unit) => `<option value="${esc(unit)}">${esc(unit)}</option>`)
-      .join("");
-    unitSelect.value = category.units.includes(previousUnit) ? previousUnit : category.defaultUnit;
-    abvField.classList.toggle("is-hidden", !category.spirit);
-    qtyField.classList.toggle("is-wide", !category.spirit);
-    if (!category.spirit) abvInput.value = "";
-  };
-
-  categorySelect.addEventListener("change", () => {
-    const previousUnit = unitSelect.value;
-    const category = S.categoryById(categorySelect.value) || S.categoryById("other");
-    unitSelect.innerHTML = category.units
-      .map((unit) => `<option value="${esc(unit)}">${esc(unit)}</option>`)
-      .join("");
-    unitSelect.value = category.units.includes(previousUnit) ? previousUnit : category.defaultUnit;
-    abvField.classList.toggle("is-hidden", !category.spirit);
-    qtyField.classList.toggle("is-wide", !category.spirit);
-    if (!category.spirit) abvInput.value = "";
-    else if (!abvInput.value && existing?.abv && category.spirit) abvInput.value = inputNumber(existing.abv);
-  });
-
-  // Apply initial layout (existing item might have a non-spirit category).
-  syncCategory(true);
-  if (existing && initialCategory.spirit) abvInput.value = initialAbv;
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    clearFormError(errorEl);
-    const data = new FormData(form);
-    const category = S.categoryById(data.get("category"));
-    const input = {
-      name: data.get("name"),
-      category: data.get("category"),
-      unit: data.get("unit"),
-      qty: data.get("qty"),
-      abv: category?.spirit ? data.get("abv") : null,
-      minQty: data.get("minQty"),
-      notes: data.get("notes")
-    };
-    try {
-      if (existing) {
-        S.updateItem(state, existing.id, input);
-        closeModal();
-        commit("Позиция обновлена", "check");
-      } else {
-        S.createItem(state, input);
-        closeModal();
-        commit("Позиция добавлена", "check");
-      }
-    } catch (error) {
-      showFormError(errorEl, error.message || "Не удалось сохранить позицию.");
-    }
-  });
-  focusSheetField(sheet, 'input[name="name"]');
-}
-
-function openOperationModal(itemId, type) {
-  const item = state.items.find((candidate) => candidate.id === itemId);
-  if (!item) {
-    toast("Позиция не найдена.", "error");
-    return;
-  }
-  if (!["in", "out", "loss"].includes(type)) return;
-  const configs = {
-    in: {
-      title: "Приход",
-      subtitle: "Добавляем остаток в позицию.",
-      label: "Сколько добавить",
-      confirm: "Добавить",
-      placeholder: "Закупка, перегон, возврат...",
-      toast: "Приход записан",
-      icon: "arrowDown"
-    },
-    out: {
-      title: "Расход",
-      subtitle: "Списываем использованное количество.",
-      label: "Сколько списать",
-      confirm: "Списать",
-      placeholder: "Закладка браги, розлив...",
-      toast: "Расход записан",
-      icon: "arrowUp"
-    },
-    loss: {
-      title: "Списание потерь",
-      subtitle: "Недостача, потери при перегонке или испортившийся остаток.",
-      label: "Сколько списать",
-      confirm: "Списать потери",
-      placeholder: "Потери при перегонке...",
-      toast: "Списание записано",
-      icon: "alert"
-    }
-  };
-  const config = configs[type];
-  const body = `<form id="operation-form" class="form" novalidate>
-    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(item.qty)} ${esc(item.unit)}</strong></div>
-    <label class="field">
-      <span class="field-label">${config.label}, ${esc(item.unit)}</span>
-      <input name="amount" type="number" inputmode="decimal" step="any" min="0" ${type !== "in" ? `max="${inputNumber(item.qty)}"` : ""} placeholder="например, 1" autocomplete="off">
-    </label>
-    <label class="field">
-      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
-      <input name="note" type="text" maxlength="160" placeholder="${esc(config.placeholder)}" autocomplete="off">
-    </label>
-    <div class="form-error" id="operation-error"></div>
-    <div class="form-actions">
-      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
-      <button class="btn btn-primary" type="submit">${config.confirm}</button>
-    </div>
-  </form>`;
-  const sheet = openSheet({ title: `${config.title}: ${item.name}`, subtitle: config.subtitle, body });
-  const form = sheet.body.querySelector("#operation-form");
-  const errorEl = form.querySelector("#operation-error");
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    clearFormError(errorEl);
-    const data = new FormData(form);
-    try {
-      S.applyOperation(state, item.id, type, data.get("amount"), data.get("note"));
-      closeModal();
-      commit(config.toast, config.icon);
-    } catch (error) {
-      showFormError(errorEl, error.message || "Не удалось записать операцию.");
-    }
-  });
-  focusSheetField(sheet, 'input[name="amount"]');
-}
-
-function openProcessModal(sourceId) {
-  const source = state.items.find((candidate) => candidate.id === sourceId);
-  if (!source) {
-    toast("Позиция не найдена.", "error");
-    return;
-  }
-  if (!S.isVolumeUnit(source.unit) || !(source.abv > 0)) {
-    toast("Для перегонки нужна объёмная позиция с указанной крепостью.", "error");
-    return;
-  }
-  const productOptions = S.PRODUCT_CATEGORIES
-    .map((id) => S.categoryById(id))
-    .filter(Boolean)
-    .map((category) => `<option value="${category.id}"${category.id === "distillate" ? " selected" : ""}>${esc(category.label)}</option>`)
-    .join("");
-  const body = `<form id="process-form" class="form" novalidate>
-    <div class="op-banner"><span>Исходник: ${fmtQty(source.qty)} ${esc(source.unit)} · ${fmtAbv(source.abv)}</span><strong>${fmtN(S.itemAbsoluteAlcohol(source) || 0, 2)} л АС</strong></div>
-    <div class="field-row">
-      ${numberField({ name: "amount", label: "Переработать", unit: source.unit, placeholder: "например, 10", min: "0" })}
-      <label class="field">
-        <span class="field-label">Категория продукта</span>
-        <select name="productCategory">${productOptions}</select>
-      </label>
-    </div>
-    <label class="field">
-      <span class="field-label">Название продукта <span class="optional">необязательно</span></span>
-      <input name="productName" type="text" maxlength="120" placeholder="Например, Дистиллят пшеничный" autocomplete="off">
-      <span class="field-hint">Если оставить пустым, позиция получит название по категории. Продукт с таким же названием, категорией и крепостью пополнит существующую позицию.</span>
-    </label>
-    <div class="field-row">
-      ${numberField({ name: "productQty", label: "Объём продукта", unit: source.unit, placeholder: "например, 3,5", min: "0" })}
-      ${numberField({ name: "productAbv", label: "Крепость продукта", unit: "%", placeholder: "например, 60", min: "0.1" })}
-    </div>
-    <label class="field">
-      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
-      <input name="note" type="text" maxlength="160" placeholder="Вторая перегонка, дробный отбор..." autocomplete="off">
-    </label>
-    <p class="calc-note">Спирт в исходнике и продукте пересчитывается по объёму и крепости. Разница списывается как потери по абсолютному спирту; остаток исходника уменьшится на указанный объём.</p>
-    <div class="form-error" id="process-error"></div>
-    <div class="form-actions">
-      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
-      <button class="btn btn-primary" type="submit">Записать перегонку</button>
-    </div>
-  </form>`;
-  const sheet = openSheet({ title: `Перегонка: ${source.name}`, subtitle: "Списываем исходник и принимаем продукт в запасы.", body });
-  const form = sheet.body.querySelector("#process-form");
-  const errorEl = form.querySelector("#process-error");
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    clearFormError(errorEl);
-    const data = new FormData(form);
-    try {
-      const result = S.processItem(state, source.id, {
-        amount: data.get("amount"),
-        productName: data.get("productName"),
-        productCategory: data.get("productCategory"),
-        productQty: data.get("productQty"),
-        productAbv: data.get("productAbv"),
-        note: data.get("note")
-      });
-      closeModal();
-      commit(`Перегонка записана: ${fmtQty(result.product.qty)} ${result.product.unit} «${result.product.name}»`, "flask");
-    } catch (error) {
-      showFormError(errorEl, error.message || "Не удалось записать перегонку.");
-    }
-  });
-  focusSheetField(sheet, 'input[name="amount"]');
-}
-
-function openTransferModal(sourceId) {
-  const source = state.items.find((candidate) => candidate.id === sourceId);
-  if (!source) {
-    toast("Позиция не найдена.", "error");
-    return;
-  }
-  const targets = S.compatibleTransferCategories(source);
-  if (targets.length === 0) {
-    toast(`Нет подходящей категории для единицы «${source.unit}»${source.abv ? "" : " без крепости"}.`, "error");
-    return;
-  }
-  const targetOptions = targets
-    .map((category) => `<option value="${category.id}">${esc(category.label)}</option>`)
-    .join("");
-  const body = `<form id="transfer-form" class="form" novalidate>
-    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(source.qty)} ${esc(source.unit)}</strong></div>
-    <div class="field-row">
-      ${numberField({ name: "amount", label: "Сколько переместить", unit: source.unit, placeholder: "например, 1", min: "0" })}
-      <label class="field">
-        <span class="field-label">Куда переместить</span>
-        <select name="targetCategory">${targetOptions}</select>
-      </label>
-    </div>
-    <label class="field">
-      <span class="field-label">Название новой позиции</span>
-      <input name="name" type="text" maxlength="120" value="${esc(source.name)}" autocomplete="off">
-    </label>
-    <label class="field">
-      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
-      <input name="note" type="text" maxlength="160" placeholder="Например, перелито в новую тару..." autocomplete="off">
-    </label>
-    <p class="calc-note">Остаток исходной позиции уменьшится на выбранное количество. В указанной категории появится новая позиция; крепость переносится, если она есть и новая категория — спиртовая.</p>
-    <div class="form-error" id="transfer-error"></div>
-    <div class="form-actions">
-      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
-      <button class="btn btn-primary" type="submit">Переместить</button>
-    </div>
-  </form>`;
-  const sheet = openSheet({ title: `Переместить: ${source.name}`, subtitle: "Остаток переезжает в новую категорию.", body });
-  const form = sheet.body.querySelector("#transfer-form");
-  const errorEl = form.querySelector("#transfer-error");
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    clearFormError(errorEl);
-    const data = new FormData(form);
-    try {
-      const result = S.transferItem(state, source.id, {
-        amount: data.get("amount"),
-        targetCategory: data.get("targetCategory"),
-        name: data.get("name"),
-        note: data.get("note")
-      });
-      closeModal();
-      commit(`Перемещено: ${fmtQty(result.moved.qty)} ${result.moved.unit} → «${result.moved.name}»`, "transfer");
-    } catch (error) {
-      showFormError(errorEl, error.message || "Не удалось переместить остаток.");
-    }
-  });
-  focusSheetField(sheet, 'input[name="amount"]');
-}
-
-async function deleteItemFlow(id) {
-  const item = state.items.find((candidate) => candidate.id === id);
-  if (!item) return;
-  const ok = await confirmDialog({
-    title: "Удалить позицию?",
-    text: `Позиция «${item.name}» (${fmtQty(item.qty)} ${item.unit}) будет удалена из запасов. История операций в журнале сохранится.`,
-    confirmLabel: "Удалить",
-    danger: true
-  });
-  if (!ok) return;
-  try {
-    S.deleteItem(state, id);
-    closeModal();
-    commit("Позиция удалена", "trash");
-  } catch (error) {
-    toast(error.message || "Не удалось удалить позицию.", "error");
-  }
 }
 
 // ---------- Calculators ----------
@@ -1160,7 +1756,7 @@ function calcFieldsHtml(id, mode = "mix") {
         ${numField("yeastG", "Дрожжи", "г", "", "например, 100")}
         ${numField("lossPct", "Потери", "%", "15", "15")}
       </div>
-      <p class="field-hint">Теоретический максимум — 0,683 л абсолютного спирта на 1 кг сахара. Потери задайте свои: обычно это головы, хвосты и потери при перегонке.</p>`;
+      <p class="field-hint">Теоретический максимум — 0,683 л абсолютного спирта на 1 кг сахара. Потери задайте свои: головы, хвосты и потери при перегонке.</p>`;
   }
   if (id === "dilute") {
     return `<div class="field-row">
@@ -1413,7 +2009,7 @@ function fillFormValues(container, values) {
 function openCalculator(id) {
   const definition = CALCULATORS.find((calculator) => calculator.id === id);
   if (!definition) return;
-  const initialMode = id === "blend" ? "mix" : "mix";
+  const initialMode = "mix";
   const modeSwitch =
     id === "blend"
       ? `<div class="mode-switch" id="blend-mode-switch" role="group" aria-label="Режим расчёта">
@@ -1451,7 +2047,7 @@ function openCalculator(id) {
 
 function renderCalcView() {
   const cards = CALCULATORS.map(
-    (calculator) => `<button class="calc-card" type="button" data-action="open-calc" data-calc="${calculator.id}">
+    (calculator) => `<button class="calc-card glass" type="button" data-action="open-calc" data-calc="${calculator.id}">
       <span class="calc-icon">${icon(calculator.icon)}</span>
       <span class="calc-main"><strong>${esc(calculator.title)}</strong><span>${esc(calculator.desc)}</span></span>
       <span class="chev">${icon("chevron")}</span>
@@ -1484,11 +2080,11 @@ function renderRecipesView() {
   if (state.recipes.length === 0) {
     return `<div class="page">
       <section class="section">
-        <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Браги, настойки, купажи и готовые напитки. Состав можно пересчитать на нужный объём.</p></div></div>
-        <div class="empty">
+        <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Браги, вина, бренди, кальвадос, бурбон, настойки и купажи. Состав можно пересчитать на нужный объём.</p></div></div>
+        <div class="empty glass">
           <span class="empty-icon">${icon("recipes")}</span>
           <h3>Рецептов пока нет</h3>
-          <p>Запишите проверенный рецепт браги или настойки: ингредиенты, технологию и заметки. Потом его можно будет пересчитать на другой объём.</p>
+          <p>Запишите проверенный рецепт: ингредиенты, технологию и заметки. Потом его можно будет пересчитать на другой объём.</p>
           <button class="btn btn-primary" type="button" data-action="add-recipe">${icon("plus")}<span>Новый рецепт</span></button>
         </div>
       </section>
@@ -1500,7 +2096,7 @@ function renderRecipesView() {
       const preview = recipe.ingredients.length
         ? recipe.ingredients.map((ingredient) => `${ingredient.name} ${fmtQty(ingredient.qty)} ${ingredient.unit}`).join(" · ")
         : "Ингредиенты не указаны";
-      return `<button class="recipe-card" type="button" data-action="open-recipe" data-id="${esc(recipe.id)}">
+      return `<button class="recipe-card glass" type="button" data-action="open-recipe" data-id="${esc(recipe.id)}">
         <span class="recipe-top"><span class="kind-chip">${esc(kind.label)}</span><span class="recipe-output">${recipe.outputL ? `на ${fmtQty(recipe.outputL)} л` : "объём не указан"}</span></span>
         <span class="recipe-name">${esc(recipe.name)}</span>
         <span class="recipe-ingredients">${esc(preview)}</span>
@@ -1725,8 +2321,8 @@ function renderAgingView() {
   if (entries.length === 0) {
     return `<div class="page">
       <section class="section">
-        <div class="section-head"><div><h2>Выдержка</h2><p class="section-sub">Настойки, ликёры, купажи и другие партии — с датой готовности и напоминанием.</p></div></div>
-        <div class="empty">
+        <div class="section-head"><div><h2>Выдержка</h2><p class="section-sub">Настойки, вино, бренди, кальвадос и другие партии — с датой готовности и напоминанием.</p></div></div>
+        <div class="empty glass">
           <span class="empty-icon">${icon("clock")}</span>
           <h3>Пока ничего не выдерживается</h3>
           <p>Добавьте партию, укажите дату начала и срок. «Амбар» подскажет, когда пробовать, и позволит выгрузить напоминание в календарь.</p>
@@ -1747,7 +2343,7 @@ function renderAgingView() {
           : info.daysLeft === 0
             ? "Готово сегодня"
             : `Готово ${-info.daysLeft} ${plural(-info.daysLeft, "день", "дня", "дней")} назад`;
-      return `<button class="aging-card status-${info.status}" type="button" data-action="open-aging" data-id="${esc(entry.id)}">
+      return `<button class="aging-card glass status-${info.status}" type="button" data-action="open-aging" data-id="${esc(entry.id)}">
         <span class="aging-top">
           <span class="aging-title-wrap">
             <span class="aging-name">${esc(entry.name)}</span>
@@ -1774,8 +2370,8 @@ function renderAgingView() {
     <section class="section">
       <div class="section-head"><div><h2>Выдержка</h2><p class="section-sub">Нажмите на партию, чтобы увидеть подробности, внести правки или добавить напоминание в календарь.</p></div><button class="btn btn-primary btn-small section-add" type="button" data-action="add-aging">${icon("plus")}<span>Добавить</span></button></div>
       <div class="aging-summary">
-        <div><span>На выдержке</span><strong>${waitingCount}</strong></div>
-        <div><span>Готово к дегустации</span><strong>${readyCount}</strong></div>
+        <div class="glass"><span>На выдержке</span><strong>${waitingCount}</strong></div>
+        <div class="glass"><span>Готово к дегустации</span><strong>${readyCount}</strong></div>
       </div>
       <div class="list-stack">${cards}</div>
     </section>
@@ -1798,7 +2394,7 @@ function openAgingDetail(id) {
         : `Готово ${-info.daysLeft} ${plural(-info.daysLeft, "день", "дня", "дней")} назад`;
   const body = `<div class="detail-hero">
       <div class="detail-metric"><span class="detail-label">Готовность</span><strong class="detail-value">${fmtDate(info.readyDate)}</strong></div>
-      <div class="detail-metric"><span class="detail-label">Статус</span><strong class="detail-value" style="color:${info.status === "ready" ? "var(--success)" : "var(--copper-strong)"};font-size:17px">${esc(statusText)}</strong></div>
+      <div class="detail-metric"><span class="detail-label">Статус</span><strong class="detail-value" style="color:${info.status === "ready" ? "var(--success)" : "var(--accent)"};font-size:17px">${esc(statusText)}</strong></div>
     </div>
     <div class="progress" style="margin-bottom:14px"><span style="width:${Math.round(info.progress * 100)}%"></span></div>
     <div class="detail-block">
@@ -1841,7 +2437,7 @@ function openAgingForm(existing = null, prefill = null) {
   const body = `<form id="aging-form" class="form" novalidate>
     <label class="field">
       <span class="field-label">Название партии или напитка</span>
-      <input name="name" type="text" maxlength="120" placeholder="Например, Кедровая настойка" value="${esc(base.name)}" autocomplete="off">
+      <input name="name" type="text" maxlength="120" placeholder="Например, Кальвадос в бочке" value="${esc(base.name)}" autocomplete="off">
     </label>
     <div class="field-row">
       <label class="field">
@@ -1988,6 +2584,89 @@ function exportAgingIcs(id) {
   toast("Файл .ics сохранён. Откройте его, чтобы добавить напоминание в Календарь.", "success", "calendar");
 }
 
+// ---------- Directories editor ----------
+
+function directoryEditorHtml(type) {
+  const meta = S.DIRECTORY_META[type];
+  const entries = S.directoryEntries(state, type);
+  const rows = entries
+    .map((entry) => {
+      const usage = S.directoryUsageCount(state, type, entry.id);
+      const usageLabel = `${usage} ${plural(usage, "позиция", "позиции", "позиций")}`;
+      return `<div class="dir-row">
+        <span class="dir-color" style="background:${entry.color}"></span>
+        <input class="dir-input" data-dir-input="${esc(entry.id)}" type="text" maxlength="80" value="${esc(entry.name)}" aria-label="Название пункта справочника" autocomplete="off">
+        <span class="dir-usage">${usageLabel}</span>
+        <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»" ${usage > 0 ? "disabled" : ""}>${icon("trash")}</button>
+      </div>`;
+    })
+    .join("");
+  return `<div class="dir-editor">
+    <p class="dir-intro">${type === "storage" ? "Место выбирается в карточке позиции и отображается в списке запасов." : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."}</p>
+    <form id="dir-add-form" class="dir-add" novalidate>
+      <input name="dirName" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" aria-label="Новый пункт справочника" autocomplete="off">
+      <button class="btn btn-primary btn-small" type="submit">${icon("plus")}<span>Добавить</span></button>
+    </form>
+    <div class="form-error" id="dir-error"></div>
+    <div class="dir-list">${rows}</div>
+    <p class="settings-list-note">${meta.subtitle} Удалить можно только пункт, который не используется в позициях — занятые пункты защищены от удаления.</p>
+  </div>`;
+}
+
+function openDirectoryEditor(type) {
+  const meta = S.DIRECTORY_META[type];
+  if (!meta) return;
+  const sheet = openSheet({ title: meta.title, subtitle: "Заполнение и редактирование справочника", body: directoryEditorHtml(type) });
+  sheet.body.addEventListener("submit", (event) => {
+    const form = event.target.closest("#dir-add-form");
+    if (!form) return;
+    event.preventDefault();
+    const errorEl = sheet.body.querySelector("#dir-error");
+    clearFormError(errorEl);
+    const input = form.elements.namedItem("dirName");
+    try {
+      const entry = S.addDirectoryEntry(state, type, input.value);
+      S.saveState(state);
+      requestPersistence();
+      render();
+      sheet.body.innerHTML = directoryEditorHtml(type);
+      toast(`«${entry.name}» добавлено в справочник`, "check");
+      setTimeout(() => sheet.body.querySelector('#dir-add-form input[name="dirName"]')?.focus({ preventScroll: true }), 50);
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось добавить пункт.");
+    }
+  });
+  sheet.body.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-dir-input]");
+    if (!input) return;
+    const id = input.dataset.dirInput;
+    try {
+      S.renameDirectoryEntry(state, type, id, input.value);
+      S.saveState(state);
+      render();
+      sheet.body.innerHTML = directoryEditorHtml(type);
+      toast("Название обновлено", "edit");
+    } catch (error) {
+      toast(error.message || "Не удалось переименовать пункт.", "error");
+      const entry = S.findDirectoryEntry(state, type, id);
+      input.value = entry?.name || "";
+    }
+  });
+  sheet.body.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-dir-delete]");
+    if (!button) return;
+    try {
+      S.deleteDirectoryEntry(state, type, button.dataset.dirDelete);
+      S.saveState(state);
+      render();
+      sheet.body.innerHTML = directoryEditorHtml(type);
+      toast("Пункт удалён из справочника", "trash");
+    } catch (error) {
+      toast(error.message || "Не удалось удалить пункт.", "error");
+    }
+  });
+}
+
 // ---------- Settings and backup ----------
 
 function openSettings() {
@@ -2000,9 +2679,18 @@ function openSettings() {
     <div class="settings-group">
       <h3>Оформление</h3>
       <div class="mode-switch" role="group" aria-label="Тема оформления">
-        <button type="button" class="${isDark ? "is-active" : ""}" data-action="set-theme" data-theme="dark">${icon("moon")}<span>Тёмная</span></button>
         <button type="button" class="${!isDark ? "is-active" : ""}" data-action="set-theme" data-theme="light">${icon("sun")}<span>Светлая</span></button>
+        <button type="button" class="${isDark ? "is-active" : ""}" data-action="set-theme" data-theme="dark">${icon("moon")}<span>Тёмная</span></button>
       </div>
+    </div>
+    <div class="settings-group">
+      <h3>Справочники</h3>
+      <div class="settings-actions">
+        <button class="setting-row" type="button" data-action="open-directory" data-dir="product"><span class="setting-icon">${icon("bottle")}</span><span>Виды напитков</span><span class="setting-meta">${state.directories.product.length}</span></button>
+        <button class="setting-row" type="button" data-action="open-directory" data-dir="raw"><span class="setting-icon">${icon("cube")}</span><span>Виды сырья</span><span class="setting-meta">${state.directories.raw.length}</span></button>
+        <button class="setting-row" type="button" data-action="open-directory" data-dir="storage"><span class="setting-icon">${icon("pin")}</span><span>Места хранения</span><span class="setting-meta">${state.directories.storage.length}</span></button>
+      </div>
+      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья и места хранения — они сразу появятся в форме позиции.</p>
     </div>
     <div class="settings-group">
       <h3>Данные</h3>
@@ -2028,10 +2716,10 @@ function openSettings() {
     </div>
     <div class="settings-group">
       <h3>О приложении</h3>
-      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, рецептов и сроков выдержки. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
+      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, справочников, рецептов и сроков выдержки. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
     </div>
   </div>`;
-  const sheet = openSheet({ title: "Настройки", subtitle: "Данные, резервные копии и оформление", body });
+  const sheet = openSheet({ title: "Настройки", subtitle: "Справочники, данные и оформление", body });
   const fileInput = sheet.body.querySelector("#import-file");
   if (fileInput) {
     fileInput.addEventListener("change", () => {
@@ -2116,7 +2804,7 @@ async function clearJournalFlow() {
   }
   const ok = await confirmDialog({
     title: "Очистить журнал?",
-    text: `Будут удалены все записи журнала (${state.operations.length}). Запасы, рецепты и выдержки не изменятся.`,
+    text: `Будут удалены все записи журнала (${state.operations.length}). Запасы, справочники, рецепты и выдержки не изменятся.`,
     confirmLabel: "Очистить журнал",
     danger: true
   });
@@ -2134,7 +2822,7 @@ async function clearAllFlow() {
   }
   const ok = await confirmDialog({
     title: "Очистить все данные?",
-    text: `Будут удалены позиции (${state.items.length}), операции (${state.operations.length}), рецепты (${state.recipes.length}) и записи о выдержке (${state.aging.length}). Сначала экспортируйте резервную копию, если она нужна.`,
+    text: `Будут удалены позиции (${state.items.length}), операции (${state.operations.length}), рецепты (${state.recipes.length}) и записи о выдержке (${state.aging.length}). Справочники и оформление сохранятся. Сначала экспортируйте резервную копию, если она нужна.`,
     confirmLabel: "Удалить всё",
     danger: true
   });
@@ -2148,17 +2836,47 @@ async function clearAllFlow() {
 
 const actions = {
   "go-tab": (element) => switchTab(element.dataset.tab),
-  "filter-category": (element) => {
-    ui.category = element.dataset.category || "all";
+  "inventory-tab": (element) => {
+    ui.inventoryTab = element.dataset.subtab === "list" ? "list" : "overview";
     render();
+    window.scrollTo(0, 0);
+  },
+  "chart-metric": (element) => {
+    ui.chartMetric = element.dataset.metric === "count" ? "count" : "volume";
+    render();
+  },
+  "filter-kind": (element) => {
+    ui.kindFilter = element.dataset.kind || "all";
+    ui.categoryFilter = "all";
+    render();
+  },
+  "reset-inventory-filters": () => {
+    ui.kindFilter = "all";
+    ui.categoryFilter = "all";
+    ui.storageFilter = "all";
+    ui.search = "";
+    render();
+  },
+  "open-category": (element) => {
+    ui.inventoryTab = "list";
+    ui.kindFilter = element.dataset.kind || "all";
+    ui.categoryFilter = element.dataset.category || "all";
+    ui.storageFilter = "all";
+    ui.search = "";
+    render();
+    window.scrollTo(0, 0);
+  },
+  "filter-storage": (element) => {
+    ui.inventoryTab = "list";
+    ui.kindFilter = element.dataset.scope === "product" ? "product" : "all";
+    ui.categoryFilter = "all";
+    ui.storageFilter = element.dataset.storage || "all";
+    ui.search = "";
+    render();
+    window.scrollTo(0, 0);
   },
   "filter-journal": (element) => {
     ui.journalFilter = element.dataset.filter || "all";
-    render();
-  },
-  "reset-filters": () => {
-    ui.category = "all";
-    ui.search = "";
     render();
   },
   "reset-journal-filter": () => {
@@ -2167,6 +2885,8 @@ const actions = {
   },
   "add-item": () => openItemForm(),
   "open-item": (element) => openItemDetail(element.dataset.id),
+  "item-menu": (element) => openItemMenu(element.dataset.id),
+  "quick-out": (element) => openOperationModal(element.dataset.id, "out"),
   "edit-item": (element) => {
     const item = state.items.find((candidate) => candidate.id === element.dataset.id);
     if (item) openItemForm(item);
@@ -2197,6 +2917,7 @@ const actions = {
   "delete-aging": (element) => deleteAgingFlow(element.dataset.id),
   "aging-ics": (element) => exportAgingIcs(element.dataset.id),
   "open-settings": () => openSettings(),
+  "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
   "export-backup": () => exportBackup(),
   "import-backup": () => {
     const fileInput = activeModal?.body.querySelector("#import-file");
@@ -2219,15 +2940,31 @@ function wireEvents() {
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    if (Date.now() < suppressClickUntil && target.closest(".swipe-item") && !target.closest(".swipe-actions")) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const openRow = target.closest(".swipe-item.is-open");
+    if (openRow && target.closest(".item-card")) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeSwipes();
+      return;
+    }
     const closeTrigger = target.closest("[data-close]");
     if (closeTrigger) {
       event.preventDefault();
+      closeSwipes();
       closeModal();
       return;
     }
     const actionTrigger = target.closest("[data-action]");
     if (actionTrigger) {
+      closeSwipes();
       handleAction(actionTrigger.dataset.action, actionTrigger, event);
+    } else if (!target.closest(".swipe-item")) {
+      closeSwipes();
     }
   });
 
@@ -2240,6 +2977,21 @@ function wireEvents() {
       if (results) results.innerHTML = renderInventoryList();
     }
   });
+  view.addEventListener("change", (event) => {
+    const target = event.target;
+    if (!target) return;
+    if (target.id === "filter-category") {
+      ui.categoryFilter = target.value || "all";
+      render();
+    } else if (target.id === "filter-storage") {
+      ui.storageFilter = target.value || "all";
+      render();
+    }
+  });
+  view.addEventListener("pointerdown", onSwipePointerDown, { passive: true });
+  view.addEventListener("pointermove", onSwipePointerMove, { passive: false });
+  window.addEventListener("pointerup", onSwipePointerEnd);
+  window.addEventListener("pointercancel", onSwipePointerEnd);
 
   const tabbar = document.getElementById("tabbar");
   tabbar.addEventListener("click", (event) => {
@@ -2256,9 +3008,13 @@ function wireEvents() {
   settingsButton.addEventListener("click", openSettings);
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && activeModal) {
-      event.preventDefault();
-      closeModal();
+    if (event.key === "Escape") {
+      if (activeModal) {
+        event.preventDefault();
+        closeModal();
+      } else {
+        closeSwipes();
+      }
     }
   });
 
@@ -2289,7 +3045,7 @@ function registerServiceWorker() {
 }
 
 function init() {
-  applyTheme(state.settings.theme === "light" ? "light" : "dark");
+  applyTheme(state.settings.theme === "dark" ? "dark" : "light");
   document.querySelectorAll("#tabbar [data-icon]").forEach((element) => {
     element.innerHTML = icon(element.dataset.icon);
   });
