@@ -28,6 +28,15 @@ const ICONS = {
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   bottle:
     '<path d="M10 2.5h4v4l2.3 3.2a4 4 0 0 1 .7 2.3v6.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V12a4 4 0 0 1 .7-2.3L10 6.5v-4Z"/><path d="M7 12.5h10M8.5 16h7"/>',
+  barrel:
+    '<ellipse cx="12" cy="5" rx="6" ry="2.5"/><path d="M6 5v14c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5"/><path d="M6 10c1.7 1 3.7 1.5 6 1.5s4.3-.5 6-1.5M6 15c1.7 1 3.7 1.5 6 1.5s4.3-.5 6-1.5"/>',
+  apple:
+    '<path d="M12 8c-2-2.5-6-1.5-6 3 0 4 3 8 5 8 .8 0 1.2-.4 1-.4s.2.4 1 .4c2 0 5-4 5-8 0-4.5-4-5.5-6-3Z"/><path d="M12 8c0-2 1-3.5 3-4"/>',
+  home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+  cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  reports: '<path d="M5 20V10M12 20V4M19 20v-8"/>',
   bubbles:
     '<circle cx="8" cy="15" r="3.5"/><circle cx="15.5" cy="9" r="2.5"/><circle cx="17" cy="17" r="1.5"/><circle cx="7" cy="7" r="1.2"/>',
   grain:
@@ -71,6 +80,24 @@ function icon(name, className = "") {
   return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.dot}</svg>`;
 }
 
+const ICON_LABELS = {
+  bottle: "Бутылка",
+  barrel: "Бочка",
+  glass: "Бокал",
+  flask: "Колба",
+  bubbles: "Пузырьки",
+  cube: "Кубик",
+  grain: "Зерно",
+  grapes: "Виноград",
+  apple: "Яблоко",
+  droplet: "Капля",
+  archive: "Ящик",
+  tag: "Ярлык",
+  pin: "Метка",
+  home: "Дом",
+  star: "Звезда"
+};
+
 // ---------- Text and number helpers ----------
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -102,8 +129,10 @@ function fmtAbv(value) {
 }
 
 function inputNumber(value) {
-  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "";
-  return String(value);
+  if (value === null || value === undefined || value === "") return "";
+  const number = Number(String(value).replace(/\s+/g, "").replace(",", "."));
+  if (!Number.isFinite(number)) return "";
+  return String(number).replace(".", ",");
 }
 
 function plural(count, one, few, many) {
@@ -191,6 +220,10 @@ function fmtAggregate(agg) {
   return parts.length ? parts.join(" · ") : "0";
 }
 
+function fmtMoney(value, digits = 2) {
+  return fmtN(value, digits);
+}
+
 // ---------- App state and UI state ----------
 
 let state = S.loadState();
@@ -203,11 +236,13 @@ const ui = {
   categoryFilter: "all",
   storageFilter: "all",
   search: "",
-  journalFilter: "all"
+  journalFilter: "all",
+  reportMetric: null
 };
 
 const VIEW_META = {
   inventory: { title: "Запасы", subtitle: "Амбар · продукты и сырьё" },
+  reports: { title: "Отчёты", subtitle: "Дашборды и продажи" },
   journal: { title: "Журнал", subtitle: "Движения и списания" },
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
   recipes: { title: "Рецепты", subtitle: "Браги, вина и настойки" },
@@ -282,7 +317,7 @@ function applyTheme(theme) {
   state.settings.theme = next;
   document.documentElement.dataset.theme = next;
   const meta = document.getElementById("theme-color-meta");
-  if (meta) meta.setAttribute("content", next === "dark" ? "#1a0e16" : "#f6edf1");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0c0c0e" : "#f7f7f8");
   const button = document.getElementById("theme-toggle");
   if (button) {
     button.innerHTML = next === "dark" ? icon("sun") : icon("moon");
@@ -505,6 +540,7 @@ function locationOf(item) {
 }
 
 function categoryIcon(entry, kind) {
+  if (entry?.icon && ICONS[entry.icon]) return entry.icon;
   const map = {
     prod_brandy: "bottle",
     prod_calvados: "bottle",
@@ -548,6 +584,7 @@ function render() {
   const view = document.getElementById("view");
   const renderers = {
     inventory: renderInventoryView,
+    reports: renderReportsView,
     journal: renderJournalView,
     calc: renderCalcView,
     recipes: renderRecipesView,
@@ -570,7 +607,6 @@ function switchTab(tab) {
 // ---------- Inventory view ----------
 
 function renderInventoryView() {
-  if (ui.inventoryTab !== "overview" && ui.inventoryTab !== "list") ui.inventoryTab = "overview";
   if (ui.kindFilter !== "all" && !S.KINDS[ui.kindFilter]) ui.kindFilter = "all";
   if (ui.categoryFilter !== "all") {
     const exists = ui.kindFilter === "all" ? categoryByIdAny(ui.categoryFilter) : S.findDirectoryEntry(state, ui.kindFilter, ui.categoryFilter);
@@ -579,18 +615,22 @@ function renderInventoryView() {
   if (ui.storageFilter !== "all" && ui.storageFilter !== "__none" && !S.findDirectoryEntry(state, "storage", ui.storageFilter)) {
     ui.storageFilter = "all";
   }
-  const items = state.items;
+  const productAgg = S.aggregateItems(state.items.filter((item) => item.kind === "product"));
+  const revenue = (state.sales || []).reduce((sum, sale) => sum + (sale.amount || 0), 0);
   const toolbar = `<div class="inv-toolbar">
-    <div class="segmented" role="tablist" aria-label="Раздел запасов">
-      <button type="button" class="seg-btn ${ui.inventoryTab === "overview" ? "is-active" : ""}" role="tab" aria-selected="${ui.inventoryTab === "overview"}" data-action="inventory-tab" data-subtab="overview">Обзор</button>
-      <button type="button" class="seg-btn ${ui.inventoryTab === "list" ? "is-active" : ""}" role="tab" aria-selected="${ui.inventoryTab === "list"}" data-action="inventory-tab" data-subtab="list">Позиции <span class="seg-count">${items.length}</span></button>
+    <div>
+      <h2 class="page-title">Запасы</h2>
+      <p class="section-sub">Отдельные позиции продуктов и сырья. Свайп влево или «⋯» — списать часть или удалить.</p>
     </div>
     <button type="button" class="btn btn-primary btn-small section-add" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
   </div>`;
-  if (ui.inventoryTab === "list") {
-    return `<div class="page">${toolbar}${renderInventoryListSection()}</div>`;
-  }
-  return `<div class="page">${toolbar}${renderInventoryOverview()}</div>`;
+  const summary = `<div class="inv-summary glass">
+    <div class="summary-item"><span>Позиции</span><strong>${fmtN(state.items.length, 0)}</strong><small>продукты и сырьё</small></div>
+    <div class="summary-item"><span>Напитки</span><strong>${fmtVolume(productAgg.volumeL)}</strong><small>объём остатка</small></div>
+    <div class="summary-item"><span>Стоимость запасов</span><strong>${fmtMoney(productAgg.value)} ₽</strong><small>по цене за литр</small></div>
+    <div class="summary-item"><span>Продано</span><strong>${fmtMoney(revenue)} ₽</strong><small>${(state.sales || []).length} ${plural((state.sales || []).length, "продажа", "продажи", "продаж")}</small></div>
+  </div>`;
+  return `<div class="page">${toolbar}${summary}${renderInventoryListSection()}</div>`;
 }
 
 function kpiCard({ label, value, unit, sub, iconName, tone }) {
@@ -676,6 +716,7 @@ function categoryGroupsForBalances(items) {
         category: item.category,
         name: category.name,
         color: category.color || "#a51f3f",
+        icon: category.icon || null,
         items: []
       });
     }
@@ -712,12 +753,12 @@ function renderDonut(segments, total, metric) {
       (segment) => `<div class="legend-item">
         <span class="legend-dot" style="background:${segment.color}"></span>
         <span class="legend-name">${esc(segment.label)}</span>
-        <strong>${metric === "volume" ? fmtVolume(segment.value) : `${fmtN(segment.value, 0)} поз.`}</strong>
+        <strong>${metric === "volume" ? fmtVolume(segment.value) : metric === "money" ? `${fmtMoney(segment.value)} ₽` : `${fmtN(segment.value, 0)} поз.`}</strong>
       </div>`
     )
     .join("");
-  const centerValue = metric === "volume" ? fmtN(total, 2) : fmtN(Math.round(total), 0);
-  const centerUnit = metric === "volume" ? "л" : "поз.";
+  const centerValue = metric === "volume" || metric === "money" ? fmtN(total, 2) : fmtN(Math.round(total), 0);
+  const centerUnit = metric === "volume" ? "л" : metric === "money" ? "₽" : "поз.";
   return `<div class="donut-layout">
     <div class="donut-box">
       <svg viewBox="0 0 140 140" class="donut-svg" role="img" aria-label="Диаграмма структуры запасов">
@@ -752,7 +793,7 @@ function renderStorageBars(buckets, metric) {
 function renderCategoryBalanceCard(group) {
   const countLabel = `${group.items.length} ${plural(group.items.length, "позиция", "позиции", "позиций")}`;
   const asLabel = group.agg.absoluteL > 0.0001 ? `≈ ${fmtN(group.agg.absoluteL, 2)} л АС` : "";
-  const category = { id: group.category, name: group.name, color: group.color };
+  const category = { id: group.category, name: group.name, color: group.color, icon: group.icon };
   return `<button class="cat-kpi glass" type="button" data-action="open-category" data-kind="${group.kind}" data-category="${esc(group.category)}">
     <span class="cat-kpi-top">
       <span class="cat-kpi-cat"><span class="cat-icon" style="${categoryStyle(category)}">${icon(categoryIcon(category, group.kind))}</span><span class="cat-kind">${esc(S.KINDS[group.kind]?.label || "")}</span></span>
@@ -762,6 +803,303 @@ function renderCategoryBalanceCard(group) {
     <span class="cat-value">${esc(fmtAggregate(group.agg))}</span>
     ${asLabel ? `<span class="cat-sub">${esc(asLabel)}</span>` : ""}
   </button>`;
+}
+
+// ---------- Reports ----------
+
+function buildValueSegments(items, valueOf, maxSegments = 8) {
+  const groups = new Map();
+  for (const item of items) {
+    const value = valueOf(item);
+    if (!(value > 0)) continue;
+    const category = categoryOf(item);
+    const key = `${item.kind}:${item.category}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        label: category.name,
+        color: category.color || "#1e88e5",
+        icon: category.icon || null,
+        value: 0
+      });
+    }
+    groups.get(key).value += value;
+  }
+  let segments = [...groups.values()].sort((a, b) => b.value - a.value);
+  if (segments.length > maxSegments) {
+    const rest = segments.slice(maxSegments - 1);
+    const restValue = rest.reduce((sum, segment) => sum + segment.value, 0);
+    segments = segments.slice(0, maxSegments - 1);
+    segments.push({ label: "Другое", color: "#78909c", value: restValue });
+  }
+  return segments;
+}
+
+function renderColoredBars(rows, { clickable = false } = {}) {
+  const max = Math.max(...rows.map((row) => row.value), 0);
+  return `<div class="bars-list">${rows
+    .map((row) => {
+      const width = max > 0 ? Math.max(4, (row.value / max) * 100) : 4;
+      const attrs = clickable
+        ? ` type="button" data-action="filter-storage" data-storage="${esc(row.storageKey)}" data-scope="product"`
+        : "";
+      const tag = clickable ? "button" : "div";
+      return `<${tag} class="bar-row ${clickable ? "" : "is-static"}"${attrs}>
+        <span class="bar-head">
+          <span class="bar-label">
+            <span class="bar-dot" style="background:${row.color}"></span>
+            ${row.icon ? `<span class="bar-icon" style="color:${row.color}">${icon(row.icon)}</span>` : ""}
+            <span>${esc(row.label)}</span>
+          </span>
+          <strong>${esc(row.valueLabel)}</strong>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:${width.toFixed(1)}%;background:${row.color}"></span></span>
+        ${row.sub ? `<span class="bar-sub">${esc(row.sub)}</span>` : ""}
+      </${tag}>`;
+    })
+    .join("")}</div>`;
+}
+
+function buildSalesCategoryRows() {
+  const groups = new Map();
+  const palette = S.COLOR_PALETTE;
+  for (const sale of state.sales || []) {
+    const key = sale.category || "other";
+    if (!groups.has(key)) {
+      const category = S.findDirectoryEntry(state, "product", sale.category);
+      let color = category?.color;
+      if (!color) {
+        let hash = 0;
+        for (const char of String(sale.categoryName || key)) hash = (hash + char.codePointAt(0)) % 997;
+        color = palette[hash % palette.length];
+      }
+      groups.set(key, {
+        key,
+        label: category?.name || sale.categoryName || "Другое",
+        color,
+        icon: category?.icon || null,
+        value: 0,
+        volumeL: 0,
+        count: 0
+      });
+    }
+    const group = groups.get(key);
+    group.value += sale.amount || 0;
+    group.volumeL += sale.volumeL || 0;
+    group.count += 1;
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.value - a.value)
+    .map((group) => ({
+      ...group,
+      valueLabel: `${fmtMoney(group.value)} ₽`,
+      sub: `${fmtVolume(group.volumeL)} · ${group.count} ${plural(group.count, "продажа", "продажи", "продаж")}`
+    }));
+}
+
+function buildSalesMonthSeries() {
+  const now = new Date();
+  const months = [];
+  for (let i = 5; i >= 0; i -= 1) {
+    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+      label: MONTHS_SHORT[date.getMonth()],
+      fullLabel: `${MONTHS_GEN[date.getMonth()]} ${date.getFullYear()}`,
+      value: 0,
+      color: ["#1e88e5", "#43a047", "#fbc02d", "#fb8c00", "#e53935", "#8e24aa"][months.length % 6]
+    });
+  }
+  for (const sale of state.sales || []) {
+    const date = new Date(sale.at);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const bucket = months.find((month) => month.key === key);
+    if (bucket) bucket.value += sale.amount || 0;
+  }
+  return months;
+}
+
+function renderSalesMonthChart(months) {
+  const max = Math.max(...months.map((month) => month.value), 0);
+  if (!(max > 0)) return renderChartEmpty("За последние 6 месяцев продаж нет. Отметьте проданную позицию через «Продано».");
+  return `<div class="month-chart" role="img" aria-label="Выручка по месяцам">
+    ${months
+      .map((month) => {
+        const height = max > 0 ? Math.max(month.value > 0 ? 5 : 0, (month.value / max) * 100) : 0;
+        const valueLabel = month.value > 0 ? (month.value >= 1000 ? `${fmtN(month.value / 1000, 1)}к` : fmtN(month.value, 0)) : "—";
+        return `<div class="month-col" title="${esc(month.fullLabel)}: ${fmtMoney(month.value)} ₽">
+          <span class="month-value">${esc(valueLabel)}</span>
+          <span class="month-track"><span class="month-bar" style="height:${height.toFixed(1)}%;background:${month.color}"></span></span>
+          <span class="month-label">${esc(month.label)}</span>
+        </div>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+function renderReportsView() {
+  const items = state.items;
+  const products = items.filter((item) => item.kind === "product");
+  const productAgg = S.aggregateItems(products);
+  const sales = state.sales || [];
+  const soldVolume = sales.reduce((sum, sale) => sum + (sale.volumeL || 0), 0);
+  const revenue = sales.reduce((sum, sale) => sum + (sale.amount || 0), 0);
+  const averagePrice = soldVolume > 0 ? revenue / soldVolume : 0;
+
+  const kpi = `<div class="kpi-grid">
+    ${kpiCard({
+      label: "Стоимость запасов",
+      value: fmtMoney(productAgg.value),
+      unit: "₽",
+      sub: `${products.length} ${plural(products.length, "позиция", "позиции", "позиций")} продукта`,
+      iconName: "archive",
+      tone: "rose"
+    })}
+    ${kpiCard({
+      label: "Выручка с продаж",
+      value: fmtMoney(revenue),
+      unit: "₽",
+      sub: `${sales.length} ${plural(sales.length, "продажа", "продажи", "продаж")} за всё время`,
+      iconName: "cash",
+      tone: "wine"
+    })}
+    ${kpiCard({
+      label: "Продано",
+      value: fmtN(soldVolume, 2),
+      unit: "л",
+      sub: "объём проданных напитков",
+      iconName: "bottle",
+      tone: "ruby"
+    })}
+    ${kpiCard({
+      label: "Средняя цена",
+      value: fmtMoney(averagePrice),
+      unit: "₽/л",
+      sub: "средняя цена проданного литра",
+      iconName: "tag",
+      tone: "blush"
+    })}
+  </div>`;
+
+  const metric = ui.reportMetric === "volume" ? "volume" : ui.reportMetric === "value" ? "value" : productAgg.value > 0 ? "value" : "volume";
+  const volumeProducts = products.filter((item) => (S.volumeLiters(item.qty, item.unit) || 0) > 0);
+  const valueOf = (item) => {
+    const liters = S.volumeLiters(item.qty, item.unit) || 0;
+    return metric === "value" ? liters * (item.pricePerLiter || 0) : liters;
+  };
+  const segments = buildValueSegments(volumeProducts, valueOf, 8);
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const stockTitle = metric === "value" ? "Запасы по видам" : "Запасы по видам";
+  const stockSub = metric === "value" ? "Стоимость остатков напитков по видам" : "Объём остатков напитков по видам";
+  const stockCard = `<section class="chart-card glass" aria-label="${esc(stockTitle)}">
+    <div class="chart-head">
+      <div><h3 class="chart-title">${esc(stockTitle)}</h3><p class="chart-sub">${esc(stockSub)}</p></div>
+      <div class="metric-switch" role="group" aria-label="Показатель диаграммы">
+        <button type="button" class="${metric === "value" ? "is-active" : ""}" data-action="report-metric" data-metric="value">Стоимость</button>
+        <button type="button" class="${metric === "volume" ? "is-active" : ""}" data-action="report-metric" data-metric="volume">Литры</button>
+      </div>
+    </div>
+    ${
+      segments.length > 0
+        ? renderDonut(segments, total, metric === "value" ? "money" : "volume")
+        : renderChartEmpty(metric === "value" ? "Укажите цену за литр у продуктов, чтобы увидеть стоимость запасов." : "Пока нет напитков в литрах или миллилитрах.")
+    }
+    <p class="chart-note">${metric === "value" ? "Стоимость = остаток в литрах × цена за литр. Цвет каждого вида можно изменить в справочнике." : "Учитываются продукты в литрах и миллилитрах."}</p>
+  </section>`;
+
+  const salesRows = buildSalesCategoryRows();
+  const salesCard = `<section class="chart-card glass" aria-label="Продажи по видам">
+    <div class="chart-head">
+      <div><h3 class="chart-title">Продажи по видам</h3><p class="chart-sub">Выручка по видам напитков</p></div>
+    </div>
+    ${salesRows.length > 0 ? renderColoredBars(salesRows) : renderChartEmpty("Продаж пока нет. В разделе «Запасы» нажмите «⋯» у продукта и выберите «Продано».")}
+    <p class="chart-note">Нажмите «⋯» у продукта в запасах и отметьте, что продано, чтобы пополнить статистику.</p>
+  </section>`;
+
+  const monthCard = `<section class="chart-card glass" aria-label="Выручка по месяцам">
+    <div class="chart-head">
+      <div><h3 class="chart-title">Выручка по месяцам</h3><p class="chart-sub">Последние 6 месяцев, ₽</p></div>
+    </div>
+    ${renderSalesMonthChart(buildSalesMonthSeries())}
+    <p class="chart-note">Столбцы показывают сумму продаж за календарный месяц.</p>
+  </section>`;
+
+  const storageBuckets = new Map();
+  for (const item of volumeProducts) {
+    const volume = S.volumeLiters(item.qty, item.unit) || 0;
+    if (!(volume > 0)) continue;
+    const key = item.locationId || "__none";
+    const location = item.locationId ? S.findDirectoryEntry(state, "storage", item.locationId) : null;
+    if (!storageBuckets.has(key)) {
+      storageBuckets.set(key, {
+        key,
+        storageKey: key,
+        label: location?.name || "Без места",
+        color: location?.color || "#78909c",
+        icon: location?.icon || "pin",
+        value: 0
+      });
+    }
+    storageBuckets.get(key).value += volume;
+  }
+  const storageRows = [...storageBuckets.values()]
+    .sort((a, b) => b.value - a.value)
+    .map((row) => ({ ...row, valueLabel: fmtVolume(row.value) }));
+  const storageCard = `<section class="chart-card glass" aria-label="Где хранятся напитки">
+    <div class="chart-head">
+      <div><h3 class="chart-title">Где хранятся напитки</h3><p class="chart-sub">Объём по местам хранения</p></div>
+    </div>
+    ${storageRows.length > 0 ? renderColoredBars(storageRows, { clickable: true }) : renderChartEmpty("Добавьте напитки в литрах и укажите место хранения.")}
+    <p class="chart-note">Нажмите на место хранения, чтобы открыть позиции этого места в разделе «Запасы».</p>
+  </section>`;
+
+  const categoryGroups = categoryGroupsForBalances(items);
+  const balances = `<section class="section">
+    <div class="section-head"><div><h2>Остатки по видам</h2><p class="section-sub">Нажмите на карточку, чтобы открыть позиции этой категории.</p></div></div>
+    ${
+      categoryGroups.length > 0
+        ? `<div class="cat-grid">${categoryGroups.map(renderCategoryBalanceCard).join("")}</div>`
+        : `<div class="empty glass"><span class="empty-icon">${icon("archive")}</span><h3>Запасов пока нет</h3><p>Добавьте продукты или сырьё в разделе «Запасы».</p></div>`
+    }
+  </section>`;
+
+  const sortedSales = sales.slice().sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  const salesHistory = `<section class="section">
+    <div class="section-head"><div><h2>История продаж</h2><p class="section-sub">Последние отмеченные продажи — ${sortedSales.length} ${plural(sortedSales.length, "запись", "записи", "записей")}.</p></div></div>
+    ${
+      sortedSales.length > 0
+        ? `<div class="sales-list">${sortedSales
+            .slice(0, 30)
+            .map((sale) => {
+              const date = new Date(sale.at);
+              const dateLabel = Number.isNaN(date.getTime())
+                ? ""
+                : `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}, ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+              return `<div class="sale-card glass">
+                <div class="sale-main">
+                  <strong>${esc(sale.itemName)}</strong>
+                  <span>${esc(sale.categoryName || "Без категории")} · ${esc(dateLabel)}</span>
+                  ${sale.note ? `<span class="sale-note">${esc(sale.note)}</span>` : ""}
+                </div>
+                <div class="sale-side">
+                  <strong>${fmtMoney(sale.amount)} ₽</strong>
+                  <span>${fmtQty(sale.qty)} ${esc(sale.unit)} · ${fmtMoney(sale.pricePerLiter)} ₽/л</span>
+                </div>
+              </div>`;
+            })
+            .join("")}</div>`
+        : `<div class="empty glass"><span class="empty-icon">${icon("cash")}</span><h3>Продаж пока нет</h3><p>В разделе «Запасы» нажмите «⋯» у продукта, выберите «Продано» и укажите количество и цену за литр.</p></div>`
+    }
+  </section>`;
+
+  return `<div class="page">
+    <div class="section-head"><div><h2>Отчёты</h2><p class="section-sub">Стоимость запасов, продажи и дашборды по видам напитков.</p></div></div>
+    ${kpi}
+    <div class="chart-grid">${stockCard}${salesCard}${monthCard}${storageCard}</div>
+    ${balances}
+    ${salesHistory}
+  </div>`;
 }
 
 function renderInventoryOverview() {
@@ -908,13 +1246,7 @@ function renderInventoryListSection() {
   </div>`;
   const activeFilters =
     ui.kindFilter !== "all" || ui.categoryFilter !== "all" || ui.storageFilter !== "all" || ui.search.trim() !== "";
-  return `<section class="section inventory-list-section">
-    <div class="section-head">
-      <div>
-        <h2>Позиции</h2>
-        <p class="section-sub">Свайп влево или кнопка «⋯» — списать часть, например 0,5 л, или удалить позицию целиком.</p>
-      </div>
-    </div>
+  return `<section class="inventory-list-section">
     <div class="search-box">
       <span class="search-icon">${icon("search")}</span>
       <input id="inventory-search" type="search" placeholder="Найти напиток, сырьё или место" aria-label="Поиск по запасам" autocomplete="off" enterkeyhint="search" value="${esc(ui.search)}">
@@ -996,6 +1328,7 @@ function renderItemCard(item) {
             <span class="meta-kind">${esc(category.name)}</span>
             ${location ? `<span class="meta-pin">${icon("pin")}<span>${esc(location.name)}</span></span>` : ""}
             ${item.abv ? `<span>${fmtAbv(item.abv)}</span>` : ""}
+            ${item.pricePerLiter ? `<span class="meta-price">${fmtMoney(item.pricePerLiter)} ₽/л</span>` : ""}
           </span>
         </span>
         <span class="item-side">
@@ -1026,6 +1359,7 @@ function openItemDetail(id) {
   const location = locationOf(item);
   const asL = S.itemAbsoluteAlcohol(item);
   const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
+  const canSell = item.kind === "product" && S.isVolumeUnit(item.unit);
   const body = `<div class="detail-hero">
       <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
       ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
@@ -1034,6 +1368,8 @@ function openItemDetail(id) {
     <div class="detail-tags">
       <span class="detail-tag"><span class="detail-tag-dot" style="background:${category.color}"></span>${esc(kind.label)} · ${esc(category.name)}</span>
       <span class="detail-tag">${icon("pin")}<span>${location ? esc(location.name) : "Без места"}</span></span>
+      ${item.pricePerLiter ? `<span class="detail-tag">${icon("cash")}<span>${fmtMoney(item.pricePerLiter)} ₽/л</span></span>` : ""}
+      ${canSell && item.pricePerLiter ? `<span class="detail-tag">Оценка остатка: ${fmtMoney((S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter)} ₽</span>` : ""}
     </div>
     ${item.notes ? `<p class="detail-note">${esc(item.notes)}</p>` : ""}
     <div class="op-grid">
@@ -1041,6 +1377,7 @@ function openItemDetail(id) {
       <button class="op-btn" type="button" data-action="item-op" data-op="out" data-id="${esc(item.id)}">${icon("arrowUp")}<span>Списать</span></button>
       <button class="op-btn" type="button" data-action="item-op" data-op="loss" data-id="${esc(item.id)}">${icon("alert")}<span>Потери</span></button>
       <button class="op-btn" type="button" data-action="transfer-item" data-id="${esc(item.id)}">${icon("transfer")}<span>Переместить</span></button>
+      ${canSell ? `<button class="op-btn is-accent" type="button" data-action="sale-item" data-id="${esc(item.id)}">${icon("cash")}<span>Продано</span></button>` : ""}
       ${canProcess ? `<button class="op-btn is-accent is-wide" type="button" data-action="process-item" data-id="${esc(item.id)}">${icon("flask")}<span>Перегонка → продукт</span></button>` : ""}
     </div>
     <div class="detail-actions">
@@ -1057,6 +1394,7 @@ function openItemMenu(id) {
     return;
   }
   const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
+  const canSell = item.kind === "product" && S.isVolumeUnit(item.unit);
   const asL = S.itemAbsoluteAlcohol(item);
   const body = `<div class="detail-hero">
       <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
@@ -1069,6 +1407,11 @@ function openItemMenu(id) {
         <span class="menu-main"><span class="menu-label">Списать часть</span><span class="menu-sub">0,5 л, другой объём или весь остаток</span></span>
         ${icon("chevron")}
       </button>
+      ${canSell ? `<button class="menu-row" type="button" data-action="sale-item" data-id="${esc(item.id)}">
+        <span class="menu-icon">${icon("cash")}</span>
+        <span class="menu-main"><span class="menu-label">Продано</span><span class="menu-sub">Отметить проданную часть или весь остаток</span></span>
+        ${icon("chevron")}
+      </button>` : ""}
       <button class="menu-row" type="button" data-action="item-op" data-op="in" data-id="${esc(item.id)}">
         <span class="menu-icon">${icon("plus")}</span>
         <span class="menu-main"><span class="menu-label">Принять остаток</span><span class="menu-sub">Добавить количество к позиции</span></span>
@@ -1086,7 +1429,7 @@ function openItemMenu(id) {
       </button>` : ""}
       <button class="menu-row" type="button" data-action="edit-item" data-id="${esc(item.id)}">
         <span class="menu-icon">${icon("edit")}</span>
-        <span class="menu-main"><span class="menu-label">Изменить</span><span class="menu-sub">Название, вид, категория, место, крепость</span></span>
+        <span class="menu-main"><span class="menu-label">Изменить</span><span class="menu-sub">Название, вид, категория, место, крепость, цена за литр</span></span>
         ${icon("chevron")}
       </button>
       <button class="menu-row is-danger" type="button" data-action="delete-item" data-id="${esc(item.id)}">
@@ -1100,9 +1443,10 @@ function openItemMenu(id) {
 
 function numberField({ name, label, unit = "", placeholder = "", value = "", hint = "", min = "0" }) {
   const fullLabel = unit ? `${label}, ${unit}` : label;
+  const displayValue = value === "" || value === null || value === undefined ? "" : inputNumber(value);
   return `<label class="field">
     <span class="field-label">${esc(fullLabel)}</span>
-    <input name="${esc(name)}" type="number" inputmode="decimal" step="any" min="${esc(min)}" placeholder="${esc(placeholder)}" value="${esc(value)}" autocomplete="off">
+    <input name="${esc(name)}" type="text" inputmode="decimal" enterkeyhint="done" placeholder="${esc(placeholder)}" value="${esc(displayValue)}" autocomplete="off">
     ${hint ? `<span class="field-hint">${esc(hint)}</span>` : ""}
   </label>`;
 }
@@ -1134,6 +1478,10 @@ function openItemForm(existing = null) {
       : (categoryEntries[0]?.id || "");
   const initialUnit = existing && S.UNITS.includes(existing.unit) ? existing.unit : "л";
   const initialAbv = existing && S.isVolumeUnit(initialUnit) && existing.abv ? inputNumber(existing.abv) : "";
+  const initialPrice =
+    existing && initialKind === "product" && initialUnit && S.isVolumeUnit(initialUnit) && existing.pricePerLiter
+      ? inputNumber(existing.pricePerLiter)
+      : "";
   const initialLocation = existing?.locationId || "";
   const isVolume = S.isVolumeUnit(initialUnit);
   const kindButton = (kindId, label, iconName) =>
@@ -1143,7 +1491,7 @@ function openItemForm(existing = null) {
       <span class="field-label">Название <span class="optional">необязательно</span></span>
       <input name="name" type="text" maxlength="120" placeholder="Например, Кальвадос 2024" value="${esc(existing?.name || "")}" autocomplete="off">
     </label>
-    <div class="field-row">
+    <div class="field-row kind-category-row">
       <div class="field">
         <span class="field-label">Вид</span>
         <div class="kind-switch" role="group" aria-label="Вид позиции">
@@ -1164,20 +1512,24 @@ function openItemForm(existing = null) {
       </label>
       <label class="field">
         <span class="field-label">Количество</span>
-        <input name="qty" type="number" inputmode="decimal" step="any" min="0.000001" placeholder="например, 1,5" value="${existing ? inputNumber(existing.qty) : ""}" autocomplete="off">
+        <input name="qty" type="text" inputmode="decimal" enterkeyhint="done" placeholder="например, 1,5" value="${existing ? inputNumber(existing.qty) : ""}" autocomplete="off">
       </label>
     </div>
     <div class="form-divider"><span>Дополнительно</span></div>
     <div class="field-row">
       <label class="field${isVolume ? "" : " is-hidden"}" id="abv-field">
         <span class="field-label">Крепость, % <span class="optional">необязательно</span></span>
-        <input name="abv" type="number" inputmode="decimal" step="any" min="0.1" max="100" placeholder="например, 42" value="${esc(initialAbv)}" autocomplete="off">
+        <input name="abv" type="text" inputmode="decimal" enterkeyhint="done" placeholder="например, 42" value="${esc(initialAbv)}" autocomplete="off">
       </label>
-      <label class="field${isVolume ? "" : " is-wide"}" id="location-field">
-        <span class="field-label">Место хранения</span>
-        <select name="locationId">${locationOptionsFor(initialLocation)}</select>
+      <label class="field${initialKind === "product" && isVolume ? "" : " is-hidden"}" id="price-field">
+        <span class="field-label">Цена за литр, ₽ <span class="optional">необязательно</span></span>
+        <input name="pricePerLiter" type="text" inputmode="decimal" enterkeyhint="done" placeholder="1800" value="${esc(initialPrice)}" autocomplete="off">
       </label>
     </div>
+    <label class="field" id="location-field">
+      <span class="field-label">Место хранения</span>
+      <select name="locationId">${locationOptionsFor(initialLocation)}</select>
+    </label>
     <label class="field">
       <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
       <textarea name="notes" rows="2" maxlength="600" placeholder="Партия, тара, условия хранения...">${esc(existing?.notes || "")}</textarea>
@@ -1204,8 +1556,17 @@ function openItemForm(existing = null) {
   const categorySelect = form.elements.namedItem("category");
   const unitSelect = form.elements.namedItem("unit");
   const abvField = form.querySelector("#abv-field");
-  const locationField = form.querySelector("#location-field");
+  const priceField = form.querySelector("#price-field");
   const abvInput = form.elements.namedItem("abv");
+  const syncExtras = () => {
+    const volume = S.isVolumeUnit(unitSelect.value);
+    const product = kindInput.value === "product";
+    const showPrice = product && volume;
+    abvField.classList.toggle("is-hidden", !volume);
+    abvField.classList.toggle("is-wide", volume && !showPrice);
+    priceField.classList.toggle("is-hidden", !showPrice);
+    if (!volume) abvInput.value = "";
+  };
 
   form.querySelectorAll("[data-kind-option]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -1217,15 +1578,12 @@ function openItemForm(existing = null) {
       const preferred = entries.find((entry) => entry.id === (nextKind === "product" ? "prod_other" : "raw_other")) || entries[0];
       categorySelect.innerHTML = categoryOptionsFor(nextKind, preferred?.id || "");
       categorySelect.value = preferred?.id || "";
+      syncExtras();
     });
   });
 
-  unitSelect.addEventListener("change", () => {
-    const volume = S.isVolumeUnit(unitSelect.value);
-    abvField.classList.toggle("is-hidden", !volume);
-    locationField.classList.toggle("is-wide", !volume);
-    if (!volume) abvInput.value = "";
-  });
+  unitSelect.addEventListener("change", syncExtras);
+  syncExtras();
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1239,6 +1597,7 @@ function openItemForm(existing = null) {
       unit,
       qty: data.get("qty"),
       abv: S.isVolumeUnit(unit) ? data.get("abv") : null,
+      pricePerLiter: data.get("kind") === "product" && S.isVolumeUnit(unit) ? data.get("pricePerLiter") : null,
       locationId: data.get("locationId"),
       notes: data.get("notes")
     };
@@ -1317,7 +1676,7 @@ function openOperationModal(itemId, type) {
     ${presetHtml}
     <label class="field">
       <span class="field-label">${config.label}, ${esc(item.unit)}</span>
-      <input name="amount" type="number" inputmode="decimal" step="any" min="0" ${type !== "in" ? `max="${inputNumber(item.qty)}"` : ""} placeholder="например, 0,5" autocomplete="off">
+      <input name="amount" type="text" inputmode="decimal" enterkeyhint="done" placeholder="например, 0,5" autocomplete="off">
     </label>
     <label class="field">
       <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
@@ -1336,7 +1695,7 @@ function openOperationModal(itemId, type) {
   const amountInput = form.elements.namedItem("amount");
   form.querySelectorAll(".preset-chip").forEach((button) => {
     button.addEventListener("click", () => {
-      amountInput.value = button.dataset.preset;
+      amountInput.value = inputNumber(button.dataset.preset);
       form.querySelectorAll(".preset-chip").forEach((candidate) => candidate.classList.toggle("is-active", candidate === button));
       amountInput.focus({ preventScroll: true });
     });
@@ -1355,6 +1714,101 @@ function openOperationModal(itemId, type) {
       else commit(config.toast, config.icon);
     } catch (error) {
       showFormError(errorEl, error.message || "Не удалось записать операцию.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="amount"]');
+}
+
+function openSaleModal(itemId) {
+  const item = state.items.find((candidate) => candidate.id === itemId);
+  if (!item) {
+    toast("Позиция не найдена.", "error");
+    return;
+  }
+  if (item.kind !== "product" || !S.isVolumeUnit(item.unit)) {
+    toast("Продажа по цене за литр доступна для продуктов в литрах или миллилитрах.", "error");
+    return;
+  }
+  const unitPresets = {
+    л: [0.1, 0.25, 0.5, 1],
+    мл: [50, 100, 250, 500]
+  };
+  const presets = (unitPresets[item.unit] || []).filter((preset) => preset < item.qty - 1e-9);
+  const presetHtml = `<div class="preset-row" aria-label="Быстрое количество">
+    ${presets.map((preset) => `<button type="button" class="preset-chip" data-preset="${preset}">−${fmtQty(preset)} ${esc(item.unit)}</button>`).join("")}
+    <button type="button" class="preset-chip is-all" data-preset="${inputNumber(item.qty)}">Весь остаток</button>
+  </div>`;
+  const body = `<form id="sale-form" class="form" novalidate>
+    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(item.qty)} ${esc(item.unit)} · ${item.abv ? fmtAbv(item.abv) : "крепость не указана"}</strong></div>
+    <div class="field">
+      <span class="field-label">Сколько продано</span>
+      ${presetHtml}
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Количество, ${esc(item.unit)}</span>
+        <input name="amount" type="text" inputmode="decimal" enterkeyhint="done" placeholder="например, 0,5" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field-label">Цена продажи за литр, ₽</span>
+        <input name="pricePerLiter" type="text" inputmode="decimal" enterkeyhint="done" placeholder="1800" value="${item.pricePerLiter ? inputNumber(item.pricePerLiter) : ""}" autocomplete="off">
+      </label>
+    </div>
+    <div class="sale-preview" id="sale-preview">Сумма продажи: —</div>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="Покупатель, заказ, подарок..." autocomplete="off">
+    </label>
+    <p class="calc-note">Остаток позиции уменьшится на указанное количество. Если продано всё, позиция исчезнет из запасов. Продажа сохранится в журнале и отчётах.</p>
+    <div class="form-error" id="sale-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">Отметить «Продано»</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `Продано: ${item.name}`, subtitle: "Отметьте проданную часть или всю позицию", body });
+  const form = sheet.body.querySelector("#sale-form");
+  const errorEl = form.querySelector("#sale-error");
+  const amountInput = form.elements.namedItem("amount");
+  const priceInput = form.elements.namedItem("pricePerLiter");
+  const preview = form.querySelector("#sale-preview");
+  const updatePreview = () => {
+    const amount = S.toNumber(amountInput.value);
+    const price = S.toNumber(priceInput.value);
+    if (amount === null || price === null || amount <= 0 || price < 0) {
+      preview.innerHTML = "Сумма продажи: —";
+      return;
+    }
+    const volume = S.volumeLiters(amount, item.unit) || 0;
+    preview.innerHTML = `Сумма продажи: <strong>${fmtMoney(volume * price)} ₽</strong> · ${fmtVolume(volume)} × ${fmtMoney(price)} ₽/л`;
+  };
+  form.querySelectorAll(".preset-chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      amountInput.value = inputNumber(button.dataset.preset);
+      form.querySelectorAll(".preset-chip").forEach((candidate) => candidate.classList.toggle("is-active", candidate === button));
+      amountInput.focus({ preventScroll: true });
+      updatePreview();
+    });
+  });
+  amountInput.addEventListener("input", () => {
+    form.querySelectorAll(".preset-chip").forEach((candidate) => candidate.classList.remove("is-active"));
+    updatePreview();
+  });
+  priceInput.addEventListener("input", updatePreview);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      const result = S.sellItem(state, item.id, {
+        amount: data.get("amount"),
+        pricePerLiter: data.get("pricePerLiter"),
+        note: data.get("note")
+      });
+      closeModal();
+      commit(`Продано: ${fmtQty(result.sale.qty)} ${item.unit} на ${fmtMoney(result.amount)} ₽`, "cash");
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось отметить продажу.");
     }
   });
   focusSheetField(sheet, 'input[name="amount"]');
@@ -1515,6 +1969,15 @@ function openTransferModal(sourceId) {
   focusSheetField(sheet, 'input[name="amount"]');
 }
 
+function undoOperationFlow(operationId) {
+  try {
+    S.undoOperation(state, operationId);
+    commit("Операция отменена — данные восстановлены", "undo");
+  } catch (error) {
+    toast(error.message || "Не удалось отменить операцию.", "error");
+  }
+}
+
 async function deleteItemFlow(id) {
   const item = state.items.find((candidate) => candidate.id === id);
   if (!item) return;
@@ -1615,7 +2078,7 @@ function onSwipePointerEnd(event) {
 // ---------- Journal view ----------
 
 function operationIcon(type) {
-  const map = { in: "arrowDown", out: "arrowUp", loss: "alert", process: "flask", transfer: "transfer", adjust: "edit" };
+  const map = { in: "arrowDown", out: "arrowUp", sale: "cash", loss: "alert", process: "flask", transfer: "transfer", adjust: "edit" };
   return map[type] || "journal";
 }
 
@@ -1630,6 +2093,11 @@ function describeOperation(operation) {
       return `−${qty} ${unit}${abv}`;
     case "loss":
       return `Списано ${qty} ${unit}${abv}`;
+    case "sale": {
+      const price = operation.meta?.pricePerLiter ? ` · ${fmtMoney(operation.meta.pricePerLiter)} ₽/л` : "";
+      const money = operation.meta?.amount !== undefined ? ` · ${fmtMoney(operation.meta.amount)} ₽` : "";
+      return `Продано ${qty} ${unit}${abv}${price}${money}`;
+    }
     case "adjust": {
       const sign = operation.delta >= 0 ? "+" : "−";
       return `${sign}${fmtQty(Math.abs(operation.delta))} ${unit}${abv} — ручная корректировка`;
@@ -1702,7 +2170,8 @@ function renderJournalView() {
               operation.after !== null && operation.after !== undefined
                 ? `<p class="journal-after">Остаток после операции: ${fmtQty(operation.after)} ${esc(operation.unit)}</p>`
                 : "";
-            return `<article class="journal-card glass type-${esc(operation.type)}">
+            const undone = operation.meta?.undone === true;
+            return `<article class="journal-card glass type-${esc(operation.type)}${undone ? " is-undone" : ""}">
               <span class="journal-icon">${icon(operationIcon(operation.type))}</span>
               <div class="journal-main">
                 <div class="journal-top">
@@ -1713,7 +2182,12 @@ function renderJournalView() {
                 ${operation.note ? `<p class="journal-note">${esc(operation.note)}</p>` : ""}
                 ${after}
               </div>
-              <div class="journal-side"><time>${esc(formatTime(operation.at))}</time></div>
+              <div class="journal-side">
+                <time>${esc(formatTime(operation.at))}</time>
+                ${undone
+                  ? '<span class="undone-chip">Отменена</span>'
+                  : `<button class="journal-undo" type="button" data-action="undo-operation" data-id="${esc(operation.id)}">${icon("undo")}<span>Отменить</span></button>`}
+              </div>
             </article>`;
           })
           .join("")}
@@ -2124,7 +2598,7 @@ function openRecipe(id) {
         recipe.outputL
           ? `<div class="scale-box">
               <label for="recipe-scale">Пересчитать на, л
-                <input id="recipe-scale" type="number" inputmode="decimal" step="any" min="0.01" value="${inputNumber(recipe.outputL)}" aria-label="Объём для пересчёта, л">
+                <input id="recipe-scale" type="text" inputmode="decimal" enterkeyhint="done" value="${inputNumber(recipe.outputL)}" aria-label="Объём для пересчёта, л">
               </label>
               <span class="scale-note">Базовый состав — на ${fmtQty(recipe.outputL)} л. Количество ингредиентов меняется пропорционально.</span>
             </div>`
@@ -2165,7 +2639,7 @@ function ingredientEditorRow(ingredient = { name: "", qty: "", unit: "г" }) {
   ).join("");
   return `<div class="ingredient-edit-row">
     <input name="ingredientName" type="text" maxlength="80" placeholder="Ингредиент" value="${esc(ingredient.name || "")}" aria-label="Название ингредиента" autocomplete="off">
-    <input name="ingredientQty" type="number" inputmode="decimal" step="any" min="0" placeholder="Кол-во" value="${ingredient.qty === 0 ? "0" : inputNumber(ingredient.qty)}" aria-label="Количество ингредиента">
+    <input name="ingredientQty" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Кол-во" value="${ingredient.qty === 0 ? "0" : inputNumber(ingredient.qty)}" aria-label="Количество ингредиента">
     <select name="ingredientUnit" aria-label="Единица ингредиента">${unitOptions}</select>
     <button class="ingredient-remove" type="button" aria-label="Убрать ингредиент">${icon("close")}</button>
   </div>`;
@@ -2593,8 +3067,9 @@ function directoryEditorHtml(type) {
     .map((entry) => {
       const usage = S.directoryUsageCount(state, type, entry.id);
       const usageLabel = `${usage} ${plural(usage, "позиция", "позиции", "позиций")}`;
+      const iconKey = entry.icon && ICONS[entry.icon] ? entry.icon : categoryIcon(entry, type === "storage" ? "raw" : type);
       return `<div class="dir-row">
-        <span class="dir-color" style="background:${entry.color}"></span>
+        <button type="button" class="dir-preview" data-dir-style="${esc(entry.id)}" style="${categoryStyle(entry)}" aria-label="Иконка и цвет пункта «${esc(entry.name)}»">${icon(iconKey)}</button>
         <input class="dir-input" data-dir-input="${esc(entry.id)}" type="text" maxlength="80" value="${esc(entry.name)}" aria-label="Название пункта справочника" autocomplete="off">
         <span class="dir-usage">${usageLabel}</span>
         <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»" ${usage > 0 ? "disabled" : ""}>${icon("trash")}</button>
@@ -2602,7 +3077,7 @@ function directoryEditorHtml(type) {
     })
     .join("");
   return `<div class="dir-editor">
-    <p class="dir-intro">${type === "storage" ? "Место выбирается в карточке позиции и отображается в списке запасов." : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."}</p>
+    <p class="dir-intro">${type === "storage" ? "Место выбирается в карточке позиции и отображается в списке запасов." : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."} Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
     <form id="dir-add-form" class="dir-add" novalidate>
       <input name="dirName" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" aria-label="Новый пункт справочника" autocomplete="off">
       <button class="btn btn-primary btn-small" type="submit">${icon("plus")}<span>Добавить</span></button>
@@ -2653,6 +3128,11 @@ function openDirectoryEditor(type) {
     }
   });
   sheet.body.addEventListener("click", (event) => {
+    const styleButton = event.target.closest("[data-dir-style]");
+    if (styleButton) {
+      openDirectoryStyleEditor(type, styleButton.dataset.dirStyle);
+      return;
+    }
     const button = event.target.closest("[data-dir-delete]");
     if (!button) return;
     try {
@@ -2667,10 +3147,87 @@ function openDirectoryEditor(type) {
   });
 }
 
+function openDirectoryStyleEditor(type, id) {
+  const entry = S.findDirectoryEntry(state, type, id);
+  if (!entry) {
+    toast("Пункт справочника не найден.", "error");
+    return;
+  }
+  const initialIcon = entry.icon && ICONS[entry.icon] ? entry.icon : categoryIcon(entry, type === "storage" ? "raw" : type);
+  const initialColor = entry.color || S.COLOR_PALETTE[0];
+  const selected = { icon: initialIcon, color: initialColor };
+  const body = `<div class="style-editor">
+    <div class="style-preview glass" id="style-preview" style="${categoryStyle(selected)}">
+      <span class="style-preview-icon" id="style-preview-icon">${icon(selected.icon)}</span>
+      <div><strong>${esc(entry.name)}</strong><span>${esc(S.DIRECTORY_META[type].singular)}</span></div>
+    </div>
+    <div class="field">
+      <span class="field-label">Иконка</span>
+      <div class="icon-picker" role="group" aria-label="Иконка">
+        ${S.DIRECTORY_ICON_KEYS.map(
+          (key) => `<button type="button" class="icon-choice${key === selected.icon ? " is-active" : ""}" data-style-icon="${key}" aria-label="${esc(ICON_LABELS[key] || key)}" title="${esc(ICON_LABELS[key] || key)}">${icon(key)}</button>`
+        ).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label">Цвет</span>
+      <div class="color-picker" role="group" aria-label="Цвет">
+        ${S.COLOR_PALETTE.map(
+          (color) => `<button type="button" class="color-swatch${color.toLowerCase() === selected.color.toLowerCase() ? " is-active" : ""}" data-style-color="${color}" style="background:${color}" aria-label="Цвет ${color}" title="${color}"></button>`
+        ).join("")}
+      </div>
+    </div>
+    <p class="calc-note">Иконка и цвет сразу появятся в списке запасов, в формах и на цветных диаграммах.</p>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" id="style-cancel">Назад</button>
+      <button class="btn btn-primary" type="button" id="style-save">Сохранить</button>
+    </div>
+  </div>`;
+  const sheet = openSheet({ title: "Иконка и цвет", subtitle: entry.name, body });
+  const updatePreview = () => {
+    const preview = sheet.body.querySelector("#style-preview");
+    const previewIcon = sheet.body.querySelector("#style-preview-icon");
+    if (preview) preview.setAttribute("style", categoryStyle(selected));
+    if (previewIcon) previewIcon.innerHTML = icon(selected.icon);
+  };
+  sheet.body.addEventListener("click", (event) => {
+    const iconButton = event.target.closest("[data-style-icon]");
+    if (iconButton) {
+      selected.icon = iconButton.dataset.styleIcon;
+      sheet.body.querySelectorAll("[data-style-icon]").forEach((button) => button.classList.toggle("is-active", button === iconButton));
+      updatePreview();
+      return;
+    }
+    const colorButton = event.target.closest("[data-style-color]");
+    if (colorButton) {
+      selected.color = colorButton.dataset.styleColor;
+      sheet.body.querySelectorAll("[data-style-color]").forEach((button) => button.classList.toggle("is-active", button === colorButton));
+      updatePreview();
+      return;
+    }
+    if (event.target.closest("#style-cancel")) {
+      openDirectoryEditor(type);
+      return;
+    }
+    if (event.target.closest("#style-save")) {
+      try {
+        S.updateDirectoryEntryStyle(state, type, id, selected);
+        S.saveState(state);
+        requestPersistence();
+        render();
+        openDirectoryEditor(type);
+        toast("Иконка и цвет обновлены", "check");
+      } catch (error) {
+        toast(error.message || "Не удалось сохранить оформление.", "error");
+      }
+    }
+  });
+}
+
 // ---------- Settings and backup ----------
 
 function openSettings() {
-  const total = state.items.length + state.operations.length + state.recipes.length + state.aging.length;
+  const total = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length;
   const isEmpty = total === 0;
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -2751,7 +3308,7 @@ async function handleImportFile(input) {
     openSettings();
     return;
   }
-  const hasCurrentData = state.items.length + state.operations.length + state.recipes.length + state.aging.length > 0;
+  const hasCurrentData = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length > 0;
   if (hasCurrentData) {
     const ok = await confirmDialog({
       title: "Заменить текущие данные?",
@@ -2779,7 +3336,7 @@ async function handleImportFile(input) {
 }
 
 async function loadDemoFlow() {
-  const hasData = state.items.length + state.operations.length + state.recipes.length + state.aging.length > 0;
+  const hasData = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length > 0;
   if (hasData) {
     const ok = await confirmDialog({
       title: "Заменить данные примером?",
@@ -2815,7 +3372,7 @@ async function clearJournalFlow() {
 }
 
 async function clearAllFlow() {
-  const total = state.items.length + state.operations.length + state.recipes.length + state.aging.length;
+  const total = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length;
   if (total === 0) {
     toast("Данных пока нет.", "success", "check");
     return;
@@ -2836,13 +3393,8 @@ async function clearAllFlow() {
 
 const actions = {
   "go-tab": (element) => switchTab(element.dataset.tab),
-  "inventory-tab": (element) => {
-    ui.inventoryTab = element.dataset.subtab === "list" ? "list" : "overview";
-    render();
-    window.scrollTo(0, 0);
-  },
-  "chart-metric": (element) => {
-    ui.chartMetric = element.dataset.metric === "count" ? "count" : "volume";
+  "report-metric": (element) => {
+    ui.reportMetric = element.dataset.metric === "volume" ? "volume" : "value";
     render();
   },
   "filter-kind": (element) => {
@@ -2858,21 +3410,21 @@ const actions = {
     render();
   },
   "open-category": (element) => {
-    ui.inventoryTab = "list";
     ui.kindFilter = element.dataset.kind || "all";
     ui.categoryFilter = element.dataset.category || "all";
     ui.storageFilter = "all";
     ui.search = "";
-    render();
+    if (ui.tab === "inventory") render();
+    else switchTab("inventory");
     window.scrollTo(0, 0);
   },
   "filter-storage": (element) => {
-    ui.inventoryTab = "list";
     ui.kindFilter = element.dataset.scope === "product" ? "product" : "all";
     ui.categoryFilter = "all";
     ui.storageFilter = element.dataset.storage || "all";
     ui.search = "";
-    render();
+    if (ui.tab === "inventory") render();
+    else switchTab("inventory");
     window.scrollTo(0, 0);
   },
   "filter-journal": (element) => {
@@ -2894,6 +3446,8 @@ const actions = {
   "delete-item": (element) => deleteItemFlow(element.dataset.id),
   "item-op": (element) => openOperationModal(element.dataset.id, element.dataset.op),
   "process-item": (element) => openProcessModal(element.dataset.id),
+  "sale-item": (element) => openSaleModal(element.dataset.id),
+  "undo-operation": (element) => undoOperationFlow(element.dataset.id),
   "transfer-item": (element) => openTransferModal(element.dataset.id),
   "open-calc": (element) => openCalculator(element.dataset.calc),
   "open-recipe": (element) => openRecipe(element.dataset.id),
@@ -3033,6 +3587,7 @@ function wireEvents() {
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
+  if (document.documentElement.dataset.singleFile === "true") return;
   const secure = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
   if (!secure) return;
   const register = () => {

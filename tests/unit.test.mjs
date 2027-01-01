@@ -69,10 +69,19 @@ test("калькулятор: абсолютный спирт, дробная п
 
 // ---------- State and directories ----------
 
-test("состояние v2: светлая тема и редактируемые справочники по умолчанию", () => {
+test("состояние v3: светлая тема, редактируемые справочники, иконки и цвета по умолчанию", () => {
   const state = S.defaultState();
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.settings.theme, "light");
+  assert.ok(state.directories.product.every((entry) => entry.icon && /^#[0-9a-f]{6}$/.test(entry.color)));
+  const brandy = state.directories.product.find((entry) => entry.id === "prod_brandy");
+  assert.equal(brandy.icon, "bottle");
+  assert.equal(brandy.color, "#e53935");
+  const calvados = state.directories.product.find((entry) => entry.id === "prod_calvados");
+  assert.equal(calvados.icon, "barrel");
+  assert.equal(state.directories.product.some((entry) => entry.color === "#43a047"), true);
+  assert.equal(S.COLOR_PALETTE.includes("#1e88e5"), true);
+  assert.equal(S.DIRECTORY_ICON_KEYS.includes("barrel"), true);
   const products = state.directories.product.map((entry) => entry.name);
   for (const name of ["Бренди", "Кальвадос", "Бурбон", "Вино", "Настойка", "Дистиллят", "Спирт-сырец", "Брага"]) {
     assert.ok(products.includes(name), `нет продукта ${name}`);
@@ -88,7 +97,9 @@ test("состояние v2: светлая тема и редактируемы
 test("справочники: добавление, переименование, защита от дублей и удаление", () => {
   const state = S.defaultState();
   const added = S.addDirectoryEntry(state, "product", "Персиковый бренди");
-  assert.ok(added.id && added.color);
+  assert.ok(added.id && added.color && added.icon);
+  assert.equal(added.icon, "bottle");
+  assert.ok(S.COLOR_PALETTE.includes(added.color));
   assert.equal(S.directoryUsageCount(state, "product", added.id), 0);
   assert.throws(() => S.addDirectoryEntry(state, "product", "персиковый бренди"), /уже есть/);
   assert.throws(() => S.addDirectoryEntry(state, "raw", "  "), /Введите название/);
@@ -112,6 +123,12 @@ test("справочники: добавление, переименование
   assert.throws(() => S.deleteDirectoryEntry(state, "storage", "loc_bath"), /используется в позициях/);
   assert.equal(S.deleteDirectoryEntry(state, "product", added.id), true);
 
+  const styled = S.updateDirectoryEntryStyle(state, "storage", "loc_cellar", { icon: "barrel", color: "#1e88e5" });
+  assert.equal(styled.icon, "barrel");
+  assert.equal(styled.color, "#1e88e5");
+  assert.throws(() => S.updateDirectoryEntryStyle(state, "storage", "loc_cellar", { icon: "nope", color: "#1e88e5" }), /иконку/);
+  assert.throws(() => S.updateDirectoryEntryStyle(state, "storage", "loc_cellar", { icon: "barrel", color: "red" }), /цвет/);
+
   const tiny = S.defaultState();
   tiny.directories.storage = [tiny.directories.storage[0]];
   assert.throws(() => S.deleteDirectoryEntry(tiny, "storage", tiny.directories.storage[0].id), /хотя бы один/);
@@ -126,6 +143,7 @@ test("позиция: необязательное название, вид, к�
     unit: "л",
     qty: 1.5,
     abv: 44,
+    pricePerLiter: "2200,50",
     locationId: "loc_cellar",
     notes: "Бочка"
   });
@@ -135,6 +153,7 @@ test("позиция: необязательное название, вид, к�
   assert.equal(brandy.unit, "л");
   assert.equal(brandy.qty, 1.5);
   assert.equal(brandy.abv, 44);
+  assert.equal(brandy.pricePerLiter, 2200.5);
   assert.equal(brandy.locationId, "loc_cellar");
   approx(S.itemAbsoluteAlcohol(brandy), 0.66);
   assert.equal(state.operations[0].type, "in");
@@ -150,6 +169,7 @@ test("позиция: необязательное название, вид, к�
     locationId: ""
   });
   assert.equal(sugar.abv, null);
+  assert.equal(sugar.pricePerLiter, null);
   assert.equal(sugar.locationId, null);
 
   assert.throws(
@@ -168,6 +188,18 @@ test("позиция: необязательное название, вид, к�
     () => S.createItem(state, { kind: "raw", category: "prod_brandy", unit: "л", qty: 1 }),
     /Выберите категорию/
   );
+  assert.throws(
+    () => S.createItem(state, { kind: "product", category: "prod_wine", unit: "л", qty: 1, pricePerLiter: -10 }),
+    /не может быть отрицательной/
+  );
+  const priced = S.createItem(state, {
+    kind: "product",
+    category: "prod_wine",
+    unit: "л",
+    qty: 2,
+    pricePerLiter: "0"
+  });
+  assert.equal(priced.pricePerLiter, null);
 });
 
 test("частичное списание, удаление при нуле и ручная корректировка", () => {
@@ -216,6 +248,61 @@ test("частичное списание, удаление при нуле и �
   assert.equal(state.items.length, 0);
   assert.equal(state.operations[0].after, 0);
   assert.equal(state.operations[0].meta.removed, true);
+});
+
+test("продажа: частичная и полная, выручка, цена за литр и история", () => {
+  const state = S.defaultState();
+  const brandy = S.createItem(state, {
+    name: "Бренди",
+    kind: "product",
+    category: "prod_brandy",
+    unit: "л",
+    qty: 2,
+    abv: 44,
+    pricePerLiter: 2200,
+    locationId: "loc_cellar"
+  });
+  const partial = S.sellItem(state, brandy.id, { amount: "0,5", note: "Заказ" });
+  approx(partial.sale.volumeL, 0.5);
+  approx(partial.sale.amount, 1100);
+  assert.equal(partial.sale.pricePerLiter, 2200);
+  assert.equal(partial.removed, false);
+  assert.equal(brandy.qty, 1.5);
+  assert.equal(state.sales.length, 1);
+  assert.equal(state.operations[0].type, "sale");
+  assert.equal(state.operations[0].delta, -0.5);
+  approx(state.operations[0].meta.amount, 1100);
+  assert.equal(state.operations[0].meta.removed, false);
+  approx(S.aggregateItems(state.items.filter((item) => item.kind === "product")).value, 1.5 * 2200);
+
+  const customPrice = S.sellItem(state, brandy.id, { amount: 0.5, pricePerLiter: "2000", note: "", at: "2026-12-15T10:00:00Z" });
+  approx(customPrice.sale.amount, 1000);
+  assert.equal(customPrice.sale.at, "2026-12-15T10:00:00.000Z");
+  assert.equal(customPrice.sale.note, "");
+  assert.equal(brandy.qty, 1);
+
+  const full = S.sellItem(state, brandy.id, { amount: "1", pricePerLiter: "1900", note: "Остаток" });
+  assert.equal(full.removed, true);
+  assert.equal(state.items.some((item) => item.id === brandy.id), false);
+  approx(full.amount, 1900);
+  assert.equal(state.sales.length, 3);
+  assert.equal(state.operations[0].meta.removed, true);
+  assert.equal(state.sales[0].itemName, "Бренди");
+  assert.equal(state.sales[0].categoryName, "Бренди");
+
+  const raw = S.createItem(state, { name: "Сахар", kind: "raw", category: "raw_sugar", unit: "кг", qty: 5 });
+  assert.throws(() => S.sellItem(state, raw.id, { amount: 1, pricePerLiter: 100 }), /только продукт/);
+  const wineBottle = S.createItem(state, { name: "Вино", kind: "product", category: "prod_wine", unit: "шт", qty: 3, pricePerLiter: 500 });
+  assert.equal(wineBottle.pricePerLiter, null);
+  assert.throws(() => S.sellItem(state, wineBottle.id, { amount: 1, pricePerLiter: 500 }), /в литрах или миллилитрах/);
+  const unpriced = S.createItem(state, { name: "Настойка", kind: "product", category: "prod_tincture", unit: "л", qty: 1 });
+  assert.throws(() => S.sellItem(state, unpriced.id, { amount: 0.2 }), /Укажите цену/);
+  assert.throws(() => S.sellItem(state, unpriced.id, { amount: 0.2, pricePerLiter: -5 }), /не может быть отрицательной/);
+  assert.equal(S.clearJournal(state), undefined);
+  state.operations = [];
+  assert.equal(state.sales.length, 3, "очистка журнала не удаляет историю продаж");
+  S.resetData(state);
+  assert.equal(state.sales.length, 0);
 });
 
 test("перегонка: списывает исходник, создаёт отдельную позицию продукта и считает потери", () => {
@@ -396,7 +483,7 @@ test("миграция старых данных v1: категории, вид�
     meta: { createdAt: "2026-12-01T00:00:00.000Z" }
   };
   const state = S.normalizeState(legacy);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.settings.theme, "light", "новая светлая тема применяется при миграции");
   assert.equal(state.items.length, 5, "нулевая старая позиция отбрасывается");
   const sugar = state.items.find((item) => item.id === "a");
@@ -415,42 +502,242 @@ test("миграция старых данных v1: категории, вид�
   assert.equal(state.operations.find((op) => op.id === "o2").meta.toCategory, "prod_drink");
   assert.equal(state.aging[0].itemId, "b");
   assert.equal(state.directories.product.length >= 10, true);
-  assert.equal(state.meta.uiVersion, 2);
+  assert.equal(state.meta.uiVersion, 3);
 
-  const v2Dark = S.normalizeState({ ...state, settings: { theme: "dark" } });
-  assert.equal(v2Dark.settings.theme, "dark", "явная тёмная тема в v2 сохраняется");
+  const v3Dark = S.normalizeState({ ...state, settings: { theme: "dark" } });
+  assert.equal(v3Dark.settings.theme, "dark", "явная тёмная тема в v3 сохраняется");
+
+  const v2 = {
+    ...state,
+    version: 2,
+    meta: { ...state.meta, uiVersion: 2 },
+    settings: { theme: "dark" },
+    sales: undefined,
+    directories: Object.fromEntries(
+      Object.entries(state.directories).map(([type, entries]) => [
+        type,
+        entries.map((entry) => ({ id: entry.id, name: entry.name, color: "#7e1934" }))
+      ])
+    )
+  };
+  const migratedV2 = S.normalizeState(v2);
+  assert.equal(migratedV2.version, 3);
+  assert.equal(migratedV2.settings.theme, "dark", "тёмная тема из v2 сохраняется при обновлении оформления");
+  assert.equal(migratedV2.sales.length, 0);
+  assert.equal(migratedV2.directories.product[0].color, S.COLOR_PALETTE[0]);
+  assert.equal(migratedV2.directories.product[0].icon, "bottle");
+  assert.equal(migratedV2.directories.storage.find((entry) => entry.id === "loc_cellar").icon, "pin");
 });
 
-test("резервная копия v2 сохраняет справочники и данные", () => {
+test("резервная копия v3 сохраняет справочники, стили и данные", () => {
   const state = S.createDemoState();
   S.addDirectoryEntry(state, "storage", "Теплица");
   const custom = S.addDirectoryEntry(state, "product", "Персиковый бренди");
+  S.updateDirectoryEntryStyle(state, "product", custom.id, { icon: "star", color: "#1e88e5" });
   const backup = S.makeBackup(state);
+  assert.equal(backup.version, 3);
   const restored = S.parseBackup(JSON.stringify(backup));
   assert.equal(restored.items.length, state.items.length);
+  assert.equal(restored.sales.length, 3);
   assert.equal(restored.directories.storage.some((entry) => entry.name === "Теплица"), true);
   assert.equal(restored.directories.product.some((entry) => entry.id === custom.id), true);
+  const restoredCustom = restored.directories.product.find((entry) => entry.id === custom.id);
+  assert.equal(restoredCustom.icon, "star");
+  assert.equal(restoredCustom.color, "#1e88e5");
   assert.ok(restored.operations.length >= 5);
   assert.throws(() => S.parseBackup("not json"), /не корректный JSON/);
   assert.throws(() => S.parseBackup('{"hello":"world"}'), /не резервная копия/);
   const legacyBackup = S.parseBackup(JSON.stringify({ format: "ambarn-backup", version: 1, data: { items: [], operations: [], recipes: [], aging: [] } }));
-  assert.equal(legacyBackup.version, 2);
+  assert.equal(legacyBackup.version, 3);
 });
 
 test("демо-набор показывает напитки, сырьё, диаграммы и выдержку", () => {
   const state = S.createDemoState();
   assert.equal(state.settings.theme, "light");
+  assert.equal(state.version, 3);
   assert.equal(state.items.filter((item) => item.kind === "product").length, 6);
   assert.equal(state.items.filter((item) => item.kind === "raw").length, 4);
   assert.equal(state.recipes.length, 2);
   assert.equal(state.aging.length, 3);
   const productAgg = S.aggregateItems(state.items.filter((item) => item.kind === "product"));
-  approx(productAgg.volumeL, 3.2 + 5.5 + 1.75 + 18 + 1.5 + 6);
+  approx(productAgg.volumeL, 2.45 + 4.5 + 1.75 + 18 + 1.5 + 6);
   assert.ok(productAgg.absoluteL > 8);
+  approx(productAgg.value, 2.45 * 2200 + 4.5 * 1900 + 1.75 * 1500 + 18 * 450 + 1.5 * 1200 + 6 * 400);
+  assert.equal(state.sales.length, 3);
+  approx(state.sales.reduce((sum, sale) => sum + sale.amount, 0), 3500);
+  approx(state.sales.reduce((sum, sale) => sum + sale.volumeL, 0), 1.75);
+  assert.equal(state.operations.filter((op) => op.type === "sale").length, 3);
   const rawAgg = S.aggregateItems(state.items.filter((item) => item.kind === "raw"));
   approx(rawAgg.massKg, 9 + 0.12 + 10, 1e-6);
   assert.equal(rawAgg.pieces, 24);
   assert.equal(state.aging.some((entry) => S.agingInfo(entry).status === "ready"), true);
   assert.equal(state.aging.some((entry) => S.agingInfo(entry).status === "waiting"), true);
   assert.ok(state.items.some((item) => item.locationId === "loc_cellar"));
+});
+
+test("отмена операций журнала: приход, расход, корректировка, продажа, перемещение и перегонка", () => {
+  const state = S.defaultState();
+  const brandy = S.createItem(state, {
+    name: "Бренди",
+    kind: "product",
+    category: "prod_brandy",
+    unit: "л",
+    qty: 2,
+    abv: 44,
+    pricePerLiter: 2200,
+    locationId: "loc_cellar",
+    notes: "Бочка"
+  });
+  const initialOp = state.operations[0];
+
+  S.applyOperation(state, brandy.id, "out", 1, "Дегустация");
+  const outOp = state.operations[0];
+  assert.equal(brandy.qty, 1);
+  S.undoOperation(state, outOp.id);
+  assert.equal(brandy.qty, 2);
+  assert.equal(outOp.meta.undone, true);
+  assert.throws(() => S.undoOperation(state, outOp.id), /уже отменена/);
+
+  S.applyOperation(state, brandy.id, "out", 2, "Всё списано");
+  const removeOp = state.operations[0];
+  assert.equal(state.items.length, 0);
+  S.undoOperation(state, removeOp.id);
+  const restored = state.items.find((item) => item.id === brandy.id);
+  assert.ok(restored);
+  assert.equal(restored.qty, 2);
+  assert.equal(restored.abv, 44);
+  assert.equal(restored.pricePerLiter, 2200);
+  assert.equal(restored.locationId, "loc_cellar");
+  assert.equal(restored.notes, "Бочка");
+
+  S.applyOperation(state, brandy.id, "in", 1, "Долив");
+  const inOp = state.operations[0];
+  assert.equal(state.items.find((item) => item.id === brandy.id).qty, 3);
+  S.undoOperation(state, inOp.id);
+  assert.equal(state.items.find((item) => item.id === brandy.id).qty, 2);
+
+  S.updateItem(state, brandy.id, {
+    name: "Бренди",
+    kind: "product",
+    category: "prod_brandy",
+    unit: "л",
+    qty: 4,
+    abv: 44,
+    pricePerLiter: 2200,
+    locationId: "loc_cellar",
+    notes: "Бочка"
+  });
+  const adjustOp = state.operations[0];
+  S.undoOperation(state, adjustOp.id);
+  assert.equal(state.items.find((item) => item.id === brandy.id).qty, 2);
+
+  S.sellItem(state, brandy.id, { amount: 0.5 });
+  const partialSaleOp = state.operations[0];
+  assert.equal(state.sales.length, 1);
+  S.undoOperation(state, partialSaleOp.id);
+  assert.equal(state.sales.length, 0);
+  assert.equal(state.items.find((item) => item.id === brandy.id).qty, 2);
+  assert.equal(partialSaleOp.meta.undone, true);
+
+  S.sellItem(state, brandy.id, { amount: 2 });
+  const fullSaleOp = state.operations[0];
+  assert.equal(state.items.some((item) => item.id === brandy.id), false);
+  assert.equal(state.sales.length, 1);
+  S.undoOperation(state, fullSaleOp.id);
+  assert.equal(state.sales.length, 0);
+  assert.equal(state.items.find((item) => item.id === brandy.id).qty, 2);
+
+  const wine = S.createItem(state, {
+    name: "Вино",
+    kind: "product",
+    category: "prod_wine",
+    unit: "л",
+    qty: 5,
+    abv: 12,
+    pricePerLiter: 450,
+    locationId: "loc_cellar"
+  });
+  S.transferItem(state, wine.id, {
+    amount: 2,
+    targetKind: "product",
+    targetCategory: "prod_drink",
+    targetLocationId: "loc_kitchen",
+    name: "Вино в бутылях"
+  });
+  const transferOp = state.operations[0];
+  assert.equal(state.items.find((item) => item.id === wine.id).qty, 3);
+  assert.ok(state.items.some((item) => item.name === "Вино в бутылях"));
+  S.undoOperation(state, transferOp.id);
+  assert.equal(state.items.find((item) => item.id === wine.id).qty, 5);
+  assert.equal(state.items.some((item) => item.name === "Вино в бутылях"), false);
+
+  S.transferItem(state, wine.id, {
+    amount: 5,
+    targetKind: "product",
+    targetCategory: "prod_drink",
+    targetLocationId: "loc_kitchen",
+    name: "Всё вино"
+  });
+  const transferAllOp = state.operations[0];
+  assert.equal(state.items.some((item) => item.id === wine.id), false);
+  S.undoOperation(state, transferAllOp.id);
+  assert.equal(state.items.find((item) => item.id === wine.id).qty, 5);
+  assert.equal(state.items.some((item) => item.name === "Всё вино"), false);
+
+  const mash = S.createItem(state, {
+    name: "Брага",
+    kind: "product",
+    category: "prod_mash",
+    unit: "л",
+    qty: 10,
+    abv: 50,
+    locationId: "loc_cellar"
+  });
+  S.processItem(state, mash.id, {
+    amount: 5,
+    productCategory: "prod_distillate",
+    productName: "Дистиллят",
+    productQty: 2,
+    productAbv: 60,
+    productLocationId: "loc_cellar"
+  });
+  const processSourceOp = state.operations.find((op) => op.type === "process" && op.meta.direction === "out");
+  const processProductOp = state.operations.find((op) => op.type === "process" && op.meta.direction === "in");
+  assert.equal(state.items.find((item) => item.id === mash.id).qty, 5);
+  assert.ok(state.items.some((item) => item.name === "Дистиллят"));
+  S.undoOperation(state, processProductOp.id);
+  assert.equal(state.items.find((item) => item.id === mash.id).qty, 10);
+  assert.equal(state.items.some((item) => item.name === "Дистиллят"), false);
+  assert.equal(processSourceOp.meta.undone, true);
+  assert.equal(processProductOp.meta.undone, true);
+
+  S.processItem(state, mash.id, {
+    amount: 5,
+    productCategory: "prod_distillate",
+    productName: "Дистиллят",
+    productQty: 2,
+    productAbv: 60,
+    productLocationId: "loc_cellar"
+  });
+  const productItem = state.items.find((item) => item.name === "Дистиллят");
+  S.applyOperation(state, productItem.id, "out", 1, "На дегустацию");
+  const blockedProcessOp = state.operations.find((op) => op.type === "process" && op.meta.direction === "in" && !op.meta.undone);
+  assert.throws(() => S.undoOperation(state, blockedProcessOp.id), /продукт уже израсходован/);
+  assert.equal(state.items.find((item) => item.id === mash.id).qty, 5);
+  assert.equal(state.items.find((item) => item.id === productItem.id).qty, 1);
+
+  // Повторная отмена первоначального прихода возможна, пока остаток не израсходован.
+  const fresh = S.defaultState();
+  const sugar = S.createItem(fresh, {
+    name: "Сахар",
+    kind: "raw",
+    category: "raw_sugar",
+    unit: "кг",
+    qty: 5,
+    locationId: "loc_pantry"
+  });
+  const initial = fresh.operations[0];
+  S.undoOperation(fresh, initial.id);
+  assert.equal(fresh.items.length, 0);
+  assert.equal(fresh.operations[0].meta.undone, true);
 });

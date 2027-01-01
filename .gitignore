@@ -3,6 +3,8 @@
 tests/shots/
 tests/downloads/
 ambarn-github-pages.zip
+bit-cell.zip
+polza-*.png
 __pycache__/
 *.pyc
 .DS_Store

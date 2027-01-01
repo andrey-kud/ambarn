@@ -1,15 +1,8 @@
-/* Service worker for «Амбар». Bump CACHE_VERSION when deploying new assets. */
-const CACHE_VERSION = "ambarn-v2.0.0";
+/* «Амбар» — offline-first service worker. Bump CACHE_VERSION on every deploy. */
+const CACHE_VERSION = "ambarn-v2.1.0";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./css/styles.css",
-  "./js/app.js",
-  "./js/calc.js",
-  "./js/store.js",
-  "./fonts/pixelify-sans-cyrillic.woff2",
-  "./fonts/pixelify-sans-latin-ext.woff2",
-  "./fonts/pixelify-sans-latin.woff2",
   "./manifest.webmanifest",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
@@ -44,47 +37,44 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigations: try the network first so a newly deployed version is picked up,
-  // and fall back to the cached shell when the iPhone is offline.
+  // Offline-first for the application shell: the page opens instantly from cache
+  // without waiting for the network. Updates arrive via a new CACHE_VERSION.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request, { cache: "no-cache" })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put("./index.html", copy));
-          }
+      (async () => {
+        const cache = await caches.open(CACHE_VERSION);
+        const cached = (await cache.match("./index.html")) || (await cache.match("./"));
+        if (cached) return cached;
+        try {
+          const response = await fetch(request);
+          if (response && response.ok) await cache.put("./index.html", response.clone());
           return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_VERSION);
-          return (
-            (await cache.match("./index.html")) ||
-            (await cache.match("./")) ||
-            new Response("<h1>Амбар</h1><p>Нет соединения. Откройте приложение ещё раз.</p>", {
-              status: 503,
-              headers: { "Content-Type": "text/html; charset=utf-8" }
-            })
+        } catch (error) {
+          return new Response(
+            '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Амбар</title><body style="font-family:system-ui;padding:24px;text-align:center"><h1>Амбар</h1><p>Пока нет связи. Откройте приложение ещё раз после первого запуска с интернетом.</p></body></html>',
+            { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
           );
-        })
+        }
+      })()
     );
     return;
   }
 
-  // Static assets: network first so updates apply immediately, with an offline cache fallback.
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-        }
+    (async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) await cache.put(request, response.clone());
         return response;
-      })
-      .catch(async () => (await caches.match(request)) || new Response("", { status: 504, statusText: "Offline" }))
+      } catch (error) {
+        return new Response("", { status: 504, statusText: "Offline" });
+      }
+    })()
   );
 });

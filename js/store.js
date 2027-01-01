@@ -1,9 +1,9 @@
-// Data model, validation, directories and mutations for «Амбар» v2.
+// Data model, validation, directories, sales and mutations for «Амбар» v3.
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 export const STORAGE_KEY = "ambarn.v1";
-export const APP_VERSION = "2.0.0";
-export const STATE_VERSION = 2;
+export const APP_VERSION = "2.1.0";
+export const STATE_VERSION = 3;
 
 export const UNITS = ["л", "мл", "кг", "г", "шт"];
 
@@ -54,64 +54,119 @@ export const INGREDIENT_UNITS = ["г", "кг", "мл", "л", "шт"];
 export const OPERATION_TYPES = {
   in: "Приход",
   out: "Расход",
+  sale: "Продано",
   loss: "Списание",
   process: "Перегонка",
   transfer: "Перемещение",
   adjust: "Корректировка"
 };
 
-const DIRECTORY_COLORS = [
-  "#a51f3f",
-  "#c9435f",
-  "#7e1934",
-  "#d56680",
-  "#8f2d50",
-  "#b64f6c",
-  "#e19aa9",
-  "#6d2140",
-  "#c47a90",
-  "#963455",
-  "#b58da1",
-  "#d79aab"
+export const COLOR_PALETTE = [
+  "#e53935",
+  "#fb8c00",
+  "#fbc02d",
+  "#43a047",
+  "#00897b",
+  "#1e88e5",
+  "#3949ab",
+  "#8e24aa",
+  "#d81b60",
+  "#00838f",
+  "#6d4c41",
+  "#78909c"
 ];
+
+export const DIRECTORY_ICON_KEYS = [
+  "bottle",
+  "barrel",
+  "glass",
+  "flask",
+  "bubbles",
+  "cube",
+  "grain",
+  "grapes",
+  "apple",
+  "droplet",
+  "archive",
+  "tag",
+  "pin",
+  "home",
+  "star"
+];
+
+const DEFAULT_ICON_BY_ID = {
+  prod_brandy: "bottle",
+  prod_calvados: "barrel",
+  prod_bourbon: "barrel",
+  prod_wine: "glass",
+  prod_tincture: "bottle",
+  prod_nalivka: "glass",
+  prod_liqueur: "glass",
+  prod_distillate: "flask",
+  prod_raw_spirit: "flask",
+  prod_mash: "bubbles",
+  prod_drink: "glass",
+  prod_other: "tag",
+  raw_sugar: "cube",
+  raw_yeast: "bubbles",
+  raw_grain: "grain",
+  raw_corn: "grain",
+  raw_fruit: "apple",
+  raw_grapes: "grapes",
+  raw_apples: "apple",
+  raw_water: "droplet",
+  raw_concentrate: "droplet",
+  raw_supplies: "archive",
+  raw_other: "tag",
+  loc_bath: "home",
+  loc_kitchen: "home",
+  loc_cellar: "pin",
+  loc_pantry: "archive",
+  loc_garage: "home",
+  loc_cabinet: "archive"
+};
+
+function defaultIconFor(type, id = "") {
+  return DEFAULT_ICON_BY_ID[id] || (type === "product" ? "bottle" : type === "storage" ? "pin" : "cube");
+}
 
 function defaultDirectories() {
   const product = [
-    ["prod_brandy", "Бренди", "#a51f3f"],
-    ["prod_calvados", "Кальвадос", "#c9435f"],
-    ["prod_bourbon", "Бурбон", "#7e1934"],
-    ["prod_wine", "Вино", "#d56680"],
-    ["prod_tincture", "Настойка", "#8f2d50"],
-    ["prod_nalivka", "Наливка", "#b64f6c"],
-    ["prod_liqueur", "Ликёр", "#e19aa9"],
-    ["prod_distillate", "Дистиллят", "#6d2140"],
-    ["prod_raw_spirit", "Спирт-сырец", "#963455"],
-    ["prod_mash", "Брага", "#c47a90"],
-    ["prod_drink", "Напиток", "#b64563"],
-    ["prod_other", "Другое", "#a58a95"]
+    ["prod_brandy", "Бренди", "#e53935", "bottle"],
+    ["prod_calvados", "Кальвадос", "#fb8c00", "barrel"],
+    ["prod_bourbon", "Бурбон", "#f9a825", "barrel"],
+    ["prod_wine", "Вино", "#8e24aa", "glass"],
+    ["prod_tincture", "Настойка", "#d81b60", "bottle"],
+    ["prod_nalivka", "Наливка", "#ec407a", "glass"],
+    ["prod_liqueur", "Ликёр", "#ab47bc", "glass"],
+    ["prod_distillate", "Дистиллят", "#00897b", "flask"],
+    ["prod_raw_spirit", "Спирт-сырец", "#1e88e5", "flask"],
+    ["prod_mash", "Брага", "#43a047", "bubbles"],
+    ["prod_drink", "Напиток", "#00838f", "glass"],
+    ["prod_other", "Другое", "#78909c", "tag"]
   ];
   const raw = [
-    ["raw_sugar", "Сахар", "#d68a9a"],
-    ["raw_yeast", "Дрожжи", "#b95a73"],
-    ["raw_grain", "Зерно и солод", "#e0b0ba"],
-    ["raw_corn", "Кукуруза", "#c9778b"],
-    ["raw_fruit", "Фрукты и ягоды", "#a94061"],
-    ["raw_grapes", "Виноград", "#7a2746"],
-    ["raw_apples", "Яблоки", "#cc5d72"],
-    ["raw_water", "Вода", "#b697b5"],
-    ["raw_concentrate", "Концентраты", "#9c4d6a"],
-    ["raw_supplies", "Тара и расходники", "#b9a1ab"],
-    ["raw_other", "Другое", "#a58a95"]
+    ["raw_sugar", "Сахар", "#fbc02d", "cube"],
+    ["raw_yeast", "Дрожжи", "#fb8c00", "bubbles"],
+    ["raw_grain", "Зерно и солод", "#6d4c41", "grain"],
+    ["raw_corn", "Кукуруза", "#f9a825", "grain"],
+    ["raw_fruit", "Фрукты и ягоды", "#ec407a", "apple"],
+    ["raw_grapes", "Виноград", "#8e24aa", "grapes"],
+    ["raw_apples", "Яблоки", "#e53935", "apple"],
+    ["raw_water", "Вода", "#1e88e5", "droplet"],
+    ["raw_concentrate", "Концентраты", "#00acc1", "droplet"],
+    ["raw_supplies", "Тара и расходники", "#78909c", "archive"],
+    ["raw_other", "Другое", "#90a4ae", "tag"]
   ];
   const storage = [
-    ["loc_bath", "Баня", "#8f2d50"],
-    ["loc_kitchen", "Кухня", "#c9435f"],
-    ["loc_cellar", "Подвал", "#7e1934"],
-    ["loc_pantry", "Кладовая", "#a51f3f"],
-    ["loc_garage", "Гараж", "#b64f6c"],
-    ["loc_cabinet", "Шкаф", "#6d2140"]
+    ["loc_bath", "Баня", "#fb8c00", "home"],
+    ["loc_kitchen", "Кухня", "#ff7043", "home"],
+    ["loc_cellar", "Подвал", "#5c6bc0", "pin"],
+    ["loc_pantry", "Кладовая", "#00897b", "archive"],
+    ["loc_garage", "Гараж", "#607d8b", "home"],
+    ["loc_cabinet", "Шкаф", "#ab47bc", "archive"]
   ];
-  const toEntries = (list) => list.map(([id, name, color]) => ({ id, name, color }));
+  const toEntries = (list) => list.map(([id, name, color, icon]) => ({ id, name, color, icon }));
   return { product: toEntries(product), raw: toEntries(raw), storage: toEntries(storage) };
 }
 
@@ -190,9 +245,13 @@ export function aggregateItems(items) {
   let massKgValue = 0;
   let pieces = 0;
   let absoluteL = 0;
+  let value = 0;
   for (const item of items) {
     const volume = volumeLiters(item.qty, item.unit);
-    if (volume !== null) volumeL += volume;
+    if (volume !== null) {
+      volumeL += volume;
+      if (item.kind === "product" && item.pricePerLiter > 0) value += volume * item.pricePerLiter;
+    }
     const mass = massKg(item.qty, item.unit);
     if (mass !== null) massKgValue += mass;
     if (item.unit === "шт") pieces += item.qty;
@@ -204,7 +263,8 @@ export function aggregateItems(items) {
     volumeL,
     massKg: massKgValue,
     pieces,
-    absoluteL
+    absoluteL,
+    value
   };
 }
 
@@ -244,6 +304,10 @@ function assertDirectoryType(type) {
   if (!DIRECTORY_META[type]) throw new Error("Неизвестный справочник.");
 }
 
+function isValidColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(String(value || ""));
+}
+
 export function addDirectoryEntry(state, type, nameInput) {
   assertDirectoryType(type);
   const list = directoryEntries(state, type);
@@ -256,9 +320,23 @@ export function addDirectoryEntry(state, type, nameInput) {
   const entry = {
     id: uid(type === "storage" ? "loc" : "dir"),
     name,
-    color: DIRECTORY_COLORS[list.length % DIRECTORY_COLORS.length]
+    color: COLOR_PALETTE[list.length % COLOR_PALETTE.length],
+    icon: defaultIconFor(type)
   };
   list.push(entry);
+  return entry;
+}
+
+export function updateDirectoryEntryStyle(state, type, id, input) {
+  assertDirectoryType(type);
+  const entry = directoryEntries(state, type).find((candidate) => candidate.id === id);
+  if (!entry) throw new Error("Пункт справочника не найден.");
+  const icon = cleanText(input?.icon);
+  const color = cleanText(input?.color);
+  if (!DIRECTORY_ICON_KEYS.includes(icon)) throw new Error("Выберите иконку из списка.");
+  if (!isValidColor(color)) throw new Error("Выберите цвет из палитры.");
+  entry.icon = icon;
+  entry.color = color.toLowerCase();
   return entry;
 }
 
@@ -347,6 +425,7 @@ export function defaultState() {
     version: STATE_VERSION,
     items: [],
     operations: [],
+    sales: [],
     recipes: [],
     aging: [],
     directories: defaultDirectories(),
@@ -355,7 +434,7 @@ export function defaultState() {
   };
 }
 
-function normalizeDirectoryList(rawList, fallback) {
+function normalizeDirectoryList(rawList, fallback, type, migrateStyles) {
   if (!Array.isArray(rawList) || rawList.length === 0) return fallback.map((entry) => ({ ...entry }));
   const result = [];
   const seenIds = new Set();
@@ -367,23 +446,28 @@ function normalizeDirectoryList(rawList, fallback) {
     if (seenNames.has(key)) continue;
     let id = cleanText(source?.id) || uid("dir");
     if (seenIds.has(id)) id = uid("dir");
-    const color = /^#[0-9a-f]{6}$/i.test(String(source?.color || ""))
-      ? source.color
-      : DIRECTORY_COLORS[result.length % DIRECTORY_COLORS.length];
-    result.push({ id, name: name.slice(0, 80), color });
+    const color =
+      !migrateStyles && isValidColor(source?.color)
+        ? String(source.color).toLowerCase()
+        : COLOR_PALETTE[result.length % COLOR_PALETTE.length];
+    const icon =
+      !migrateStyles && DIRECTORY_ICON_KEYS.includes(source?.icon)
+        ? source.icon
+        : defaultIconFor(type, id);
+    result.push({ id, name: name.slice(0, 80), color, icon });
     seenIds.add(id);
     seenNames.add(key);
   }
   return result.length > 0 ? result : fallback.map((entry) => ({ ...entry }));
 }
 
-function normalizeDirectories(rawDirectories, legacy) {
+function normalizeDirectories(rawDirectories, legacy, migrateStyles) {
   const defaults = defaultDirectories();
   if (legacy || !rawDirectories || typeof rawDirectories !== "object") return defaults;
   return {
-    product: normalizeDirectoryList(rawDirectories.product, defaults.product),
-    raw: normalizeDirectoryList(rawDirectories.raw, defaults.raw),
-    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage)
+    product: normalizeDirectoryList(rawDirectories.product, defaults.product, "product", migrateStyles),
+    raw: normalizeDirectoryList(rawDirectories.raw, defaults.raw, "raw", migrateStyles),
+    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage, "storage", migrateStyles)
   };
 }
 
@@ -420,8 +504,10 @@ export function normalizeState(raw) {
   if (!raw || typeof raw !== "object") return base;
 
   const rawItems = Array.isArray(raw.items) ? raw.items : [];
-  const legacy = Number(raw.version || 0) < STATE_VERSION || raw?.meta?.uiVersion !== STATE_VERSION || rawItems.some((item) => item && !KINDS[item.kind]);
-  const directories = normalizeDirectories(raw.directories, legacy);
+  const rawVersion = Number(raw.version || 0);
+  const legacy = rawVersion < 2 || rawItems.some((item) => item && !KINDS[item.kind]);
+  const migrateStyles = !legacy && rawVersion < 3;
+  const directories = normalizeDirectories(raw.directories, legacy, migrateStyles);
   const storageIds = idList(directories, "storage");
 
   const items = rawItems
@@ -442,6 +528,9 @@ export function normalizeState(raw) {
       if (abv !== null && abv <= 0) abv = null;
       const locationRaw = cleanText(source?.locationId);
       const locationId = storageIds.has(locationRaw) ? locationRaw : null;
+      const rawPrice = toNumber(source?.pricePerLiter);
+      const pricePerLiter =
+        kind === "product" && volumeLiters(qty, unit) !== null && rawPrice !== null && rawPrice > 0 ? rawPrice : null;
       return {
         id: cleanText(source?.id) || uid("item"),
         name: cleanText(source?.name) || entry?.name || "Без названия",
@@ -450,6 +539,7 @@ export function normalizeState(raw) {
         unit,
         qty,
         abv,
+        pricePerLiter,
         locationId,
         notes: typeof source?.notes === "string" ? source.notes : "",
         createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
@@ -463,7 +553,7 @@ export function normalizeState(raw) {
     const qty = Math.abs(finiteOr(source?.qty, 0));
     let delta = finiteOr(source?.delta, 0);
     if (type === "in") delta = Math.abs(delta || qty);
-    if (type === "out" || type === "loss") delta = -Math.abs(delta || qty);
+    if (type === "out" || type === "loss" || type === "sale") delta = -Math.abs(delta || qty);
     const afterRaw = toNumber(source?.after);
     const meta = source?.meta && typeof source.meta === "object" && !Array.isArray(source.meta) ? { ...source.meta } : null;
     if (meta) {
@@ -534,12 +624,43 @@ export function normalizeState(raw) {
     };
   });
 
+  const sales = (Array.isArray(raw.sales) ? raw.sales : [])
+    .map((source) => {
+      const unit = cleanText(source?.unit) || "л";
+      const qty = Math.max(0, round6(finiteOr(source?.qty, 0)));
+      const rawVolume = toNumber(source?.volumeL);
+      const volumeL = rawVolume !== null ? Math.max(0, rawVolume) : volumeLiters(qty, unit) || 0;
+      const category = normalizeCategoryRef(directories, cleanText(source?.category), "product");
+      const categoryEntry = directories.product.find((entry) => entry.id === category);
+      const priceRaw = toNumber(source?.pricePerLiter);
+      const pricePerLiter = priceRaw !== null && priceRaw >= 0 ? priceRaw : 0;
+      const rawAmount = toNumber(source?.amount);
+      const amount = rawAmount !== null ? Math.max(0, Math.round(rawAmount * 100) / 100) : Math.round(volumeL * pricePerLiter * 100) / 100;
+      return {
+        id: cleanText(source?.id) || uid("sale"),
+        at: typeof source?.at === "string" ? source.at : nowIso(),
+        itemId: cleanText(source?.itemId),
+        itemName: cleanText(source?.itemName) || "Без названия",
+        category,
+        categoryName: cleanText(source?.categoryName) || categoryEntry?.name || "Без категории",
+        unit,
+        qty,
+        volumeL: round6(volumeL),
+        pricePerLiter,
+        amount,
+        note: typeof source?.note === "string" ? source.note : "",
+        createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso()
+      };
+    })
+    .filter((sale) => sale.qty > 0);
+
   const theme = legacy ? "light" : raw?.settings?.theme === "dark" ? "dark" : "light";
   const rawMeta = raw?.meta && typeof raw.meta === "object" ? raw.meta : {};
   return {
     version: STATE_VERSION,
     items,
     operations,
+    sales,
     recipes,
     aging,
     directories,
@@ -615,6 +736,14 @@ function buildItemFields(state, input) {
       abv = parsed;
     }
   }
+  let pricePerLiter = null;
+  if (input.kind === "product" && isVolumeUnit(input.unit)) {
+    const parsedPrice = toNumber(input?.pricePerLiter);
+    if (parsedPrice !== null) {
+      if (parsedPrice < 0) throw new Error("Цена за литр не может быть отрицательной.");
+      if (parsedPrice > 0) pricePerLiter = parsedPrice;
+    }
+  }
   return {
     name: cleanText(input?.name) || category.name,
     kind: input.kind,
@@ -622,6 +751,7 @@ function buildItemFields(state, input) {
     unit: input.unit,
     qty: round6(qty),
     abv,
+    pricePerLiter,
     locationId: resolveStorageId(state, input?.locationId),
     notes: typeof input?.notes === "string" ? input.notes.trim() : ""
   };
@@ -674,8 +804,81 @@ function removeIfEmpty(state, item) {
   if (item.qty > 1e-9) return false;
   item.qty = 0;
   const index = state.items.findIndex((candidate) => candidate.id === item.id);
-  if (index !== -1) state.items.splice(index, 1);
+  if (index !== -1) {
+    state.items.splice(index, 1);
+    for (const entry of state.aging) {
+      if (entry.itemId === item.id) entry.itemId = null;
+    }
+  }
   return true;
+}
+
+function snapshotItem(item) {
+  if (!item) return null;
+  return {
+    name: item.name,
+    kind: item.kind,
+    category: item.category,
+    unit: item.unit,
+    qty: item.qty,
+    abv: item.abv ?? null,
+    pricePerLiter: item.pricePerLiter ?? null,
+    locationId: item.locationId ?? null,
+    notes: item.notes || ""
+  };
+}
+
+function restoreItemFromSnapshot(state, itemId, snapshot) {
+  const existing = state.items.find((candidate) => candidate.id === itemId);
+  if (existing) return existing;
+  if (!snapshot) throw new Error("Недостаточно данных для отмены: позиция уже удалена.");
+  const kind = KINDS[snapshot.kind] ? snapshot.kind : "raw";
+  let category = cleanText(snapshot.category);
+  if (!findDirectoryEntry(state, kind, category)) {
+    const fallback =
+      findDirectoryEntry(state, kind, kind === "product" ? "prod_other" : "raw_other") ||
+      directoryEntries(state, kind)[0];
+    category = fallback?.id;
+  }
+  if (!category) throw new Error("Не удалось восстановить позицию: справочник пуст.");
+  const unit = UNITS.includes(snapshot.unit) ? snapshot.unit : "л";
+  const qty = Math.max(0, round6(finiteOr(snapshot.qty, 0)));
+  if (!(qty > 0)) throw new Error("Не удалось восстановить позицию: в снимке нет остатка.");
+  const locationId = snapshot.locationId && findDirectoryEntry(state, "storage", snapshot.locationId) ? snapshot.locationId : null;
+  const rawAbv = toNumber(snapshot.abv);
+  const abv = volumeLiters(qty, unit) !== null && rawAbv !== null && rawAbv > 0 ? Math.min(100, rawAbv) : null;
+  const rawPrice = toNumber(snapshot.pricePerLiter);
+  const pricePerLiter = kind === "product" && volumeLiters(qty, unit) !== null && rawPrice !== null && rawPrice > 0 ? rawPrice : null;
+  const timestamp = nowIso();
+  const restored = {
+    id: itemId,
+    name: cleanText(snapshot.name) || "Без названия",
+    kind,
+    category,
+    unit,
+    qty,
+    abv,
+    pricePerLiter,
+    locationId,
+    notes: typeof snapshot.notes === "string" ? snapshot.notes : "",
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  state.items.unshift(restored);
+  return restored;
+}
+
+function addBackToItem(state, itemId, amount, beforeSnapshot, timestamp) {
+  const existing = state.items.find((candidate) => candidate.id === itemId);
+  if (existing) {
+    existing.qty = round6(existing.qty + amount);
+    existing.updatedAt = timestamp;
+    return existing;
+  }
+  if (!beforeSnapshot) throw new Error("Недостаточно данных для отмены: позиция уже удалена.");
+  const restored = restoreItemFromSnapshot(state, itemId, beforeSnapshot);
+  restored.updatedAt = timestamp;
+  return restored;
 }
 
 export function applyOperation(state, itemId, type, amountInput, note = "") {
@@ -686,6 +889,7 @@ export function applyOperation(state, itemId, type, amountInput, note = "") {
   if (type !== "in" && amount > item.qty + 1e-9) {
     throw new Error(`Недостаточно остатка: доступно ${item.qty} ${item.unit}.`);
   }
+  const before = snapshotItem(item);
   const newQty = round6(type === "in" ? item.qty + amount : item.qty - amount);
   item.qty = Math.max(0, newQty);
   item.updatedAt = nowIso();
@@ -702,9 +906,72 @@ export function applyOperation(state, itemId, type, amountInput, note = "") {
     abv: item.abv,
     after: item.qty,
     note,
-    meta: removed ? { removed: true } : null
+    meta: { before, removed }
   });
   return { item, removed };
+}
+
+export function sellItem(state, itemId, input) {
+  const item = assertItem(state, itemId);
+  if (item.kind !== "product") throw new Error("Отметить проданным можно только продукт.");
+  if (!isVolumeUnit(item.unit)) {
+    throw new Error("Продажа по цене за литр доступна для продуктов в литрах или миллилитрах.");
+  }
+  const amount = toNumber(input?.amount);
+  if (amount === null || amount <= 0) throw new Error("Введите количество больше нуля.");
+  if (amount > item.qty + 1e-9) {
+    throw new Error(`Недостаточно остатка: доступно ${item.qty} ${item.unit}.`);
+  }
+  const rawPrice = toNumber(input?.pricePerLiter);
+  const pricePerLiter = rawPrice !== null ? rawPrice : item.pricePerLiter;
+  if (pricePerLiter === null || pricePerLiter === undefined) throw new Error("Укажите цену продажи за литр.");
+  if (pricePerLiter < 0) throw new Error("Цена за литр не может быть отрицательной.");
+  const note = cleanText(input?.note);
+  const timestamp =
+    input?.at && !Number.isNaN(new Date(input.at).getTime()) ? new Date(input.at).toISOString() : nowIso();
+  const volumeL = round6(volumeLiters(amount, item.unit));
+  const money = Math.round((volumeL * pricePerLiter + Number.EPSILON) * 100) / 100;
+  const before = snapshotItem(item);
+  item.qty = round6(item.qty - amount);
+  item.updatedAt = nowIso();
+  const removed = removeIfEmpty(state, item);
+  if (removed) {
+    for (const entry of state.aging) {
+      if (entry.itemId === item.id) entry.itemId = null;
+    }
+  }
+  const category = findDirectoryEntry(state, "product", item.category);
+  const sale = {
+    id: uid("sale"),
+    at: timestamp,
+    itemId: item.id,
+    itemName: item.name,
+    category: item.category,
+    categoryName: category?.name || "Без категории",
+    unit: item.unit,
+    qty: round6(amount),
+    volumeL,
+    pricePerLiter,
+    amount: money,
+    note,
+    createdAt: nowIso()
+  };
+  state.sales.unshift(sale);
+  addLog(state, {
+    type: "sale",
+    at: timestamp,
+    itemId: item.id,
+    itemName: item.name,
+    category: item.category,
+    qty: round6(amount),
+    delta: -round6(amount),
+    unit: item.unit,
+    abv: item.abv,
+    after: item.qty,
+    note,
+    meta: { saleId: sale.id, pricePerLiter, volumeL, amount: money, removed, before }
+  });
+  return { item, sale, removed, amount: money };
 }
 
 export function transferItem(state, sourceId, input) {
@@ -724,6 +991,7 @@ export function transferItem(state, sourceId, input) {
   const name = cleanText(input?.name) || source.name;
   const note = cleanText(input?.note);
   const timestamp = nowIso();
+  const before = snapshotItem(source);
   source.qty = round6(source.qty - amount);
   source.updatedAt = timestamp;
   const sourceRemoved = removeIfEmpty(state, source);
@@ -735,6 +1003,10 @@ export function transferItem(state, sourceId, input) {
     qty: round6(amount),
     unit: source.unit,
     abv: isVolumeUnit(source.unit) ? source.abv : null,
+    pricePerLiter:
+      input.targetKind === "product" && isVolumeUnit(source.unit) && source.kind === "product"
+        ? source.pricePerLiter ?? null
+        : null,
     locationId: targetLocationId,
     notes: `Перемещено из «${source.name}»${note ? ` · ${note}` : ""}`,
     createdAt: timestamp,
@@ -758,7 +1030,8 @@ export function transferItem(state, sourceId, input) {
       toCategory: moved.category,
       toLocationId: moved.locationId,
       targetItemId: moved.id,
-      sourceRemoved
+      sourceRemoved,
+      before
     }
   });
   return { source, moved, sourceRemoved };
@@ -794,6 +1067,8 @@ export function processItem(state, sourceId, input) {
   const lossAs = Math.max(0, inputAs - outputAs);
   const note = cleanText(input?.note);
   const timestamp = nowIso();
+  const before = snapshotItem(source);
+  const undoGroup = uid("undo");
   source.qty = round6(source.qty - amount);
   source.updatedAt = timestamp;
   const sourceRemoved = removeIfEmpty(state, source);
@@ -805,6 +1080,7 @@ export function processItem(state, sourceId, input) {
     qty: round6(productQty),
     unit: source.unit,
     abv: productAbv,
+    pricePerLiter: null,
     locationId: productLocationId,
     notes: `Получено при перегонке из «${source.name}»${note ? ` · ${note}` : ""}`,
     createdAt: timestamp,
@@ -832,7 +1108,9 @@ export function processItem(state, sourceId, input) {
       producedKind: "product",
       productItemId: product.id,
       lossAsL: round6(lossAs),
-      sourceRemoved
+      sourceRemoved,
+      before,
+      undoGroup
     }
   });
   addLog(state, {
@@ -853,10 +1131,125 @@ export function processItem(state, sourceId, input) {
       fromUnit: source.unit,
       fromAbv: source.abv,
       productItemId: product.id,
-      lossAsL: round6(lossAs)
+      lossAsL: round6(lossAs),
+      undoGroup
     }
   });
   return { source, product, lossAs, sourceRemoved };
+}
+
+export function undoOperation(state, operationId) {
+  const operation = state.operations.find((candidate) => candidate.id === operationId);
+  if (!operation) throw new Error("Операция не найдена.");
+  if (operation.meta?.undone) throw new Error("Операция уже отменена.");
+  const meta = operation.meta || {};
+  const before = meta.before || null;
+  const timestamp = nowIso();
+  const markUndone = (operations) => {
+    for (const item of operations) {
+      item.meta = { ...(item.meta || {}), undone: true, undoneAt: timestamp };
+    }
+  };
+
+  if (operation.type === "in") {
+    const item = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (!item) throw new Error("Нельзя отменить приход: позиция уже удалена.");
+    const newQty = round6(item.qty - operation.qty);
+    if (newQty < -1e-9) throw new Error("Нельзя отменить приход: остатка уже недостаточно.");
+    item.qty = Math.max(0, newQty);
+    item.updatedAt = timestamp;
+    removeIfEmpty(state, item);
+    markUndone([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "out" || operation.type === "loss") {
+    const exists = state.items.some((candidate) => candidate.id === operation.itemId);
+    if (!exists && !before) throw new Error("Недостаточно данных для отмены: позиция уже удалена.");
+    addBackToItem(state, operation.itemId, operation.qty, before, timestamp);
+    markUndone([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "adjust") {
+    const item = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (!item) throw new Error("Нельзя отменить корректировку: позиция уже удалена.");
+    const newQty = round6(item.qty - operation.delta);
+    if (newQty < -1e-9) throw new Error("Нельзя отменить корректировку: остатка уже недостаточно.");
+    item.qty = Math.max(0, newQty);
+    item.updatedAt = timestamp;
+    removeIfEmpty(state, item);
+    markUndone([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "sale") {
+    const saleIndex = state.sales.findIndex((sale) => sale.id === meta.saleId);
+    if (saleIndex === -1) throw new Error("Запись о продаже не найдена — отменить её нельзя.");
+    const exists = state.items.some((candidate) => candidate.id === operation.itemId);
+    if (!exists && !before) throw new Error("Недостаточно данных для отмены продажи: позиция уже удалена.");
+    addBackToItem(state, operation.itemId, operation.qty, before, timestamp);
+    state.sales.splice(saleIndex, 1);
+    markUndone([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "transfer") {
+    const target = state.items.find((candidate) => candidate.id === meta.targetItemId);
+    if (!target) throw new Error("Нельзя отменить перемещение: новая позиция уже удалена.");
+    if (target.qty + 1e-9 < operation.qty) {
+      throw new Error("Нельзя отменить перемещение: в новой позиции уже не хватает остатка.");
+    }
+    const exists = state.items.some((candidate) => candidate.id === operation.itemId);
+    if (!exists && !before) {
+      throw new Error("Недостаточно данных для отмены перемещения: исходная позиция уже удалена.");
+    }
+    target.qty = round6(target.qty - operation.qty);
+    target.updatedAt = timestamp;
+    removeIfEmpty(state, target);
+    addBackToItem(state, operation.itemId, operation.qty, before, timestamp);
+    markUndone([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "process") {
+    let group;
+    if (meta.undoGroup) {
+      group = state.operations.filter((candidate) => candidate.type === "process" && candidate.meta?.undoGroup === meta.undoGroup);
+    } else {
+      const productId = meta.productItemId || operation.itemId;
+      group = state.operations.filter(
+        (candidate) => candidate.type === "process" && (candidate.meta?.productItemId === productId || candidate.id === operation.id)
+      );
+    }
+    if (!group.some((candidate) => candidate.id === operation.id)) group = [operation, ...group];
+    if (group.some((candidate) => candidate.meta?.undone)) throw new Error("Операция уже отменена.");
+    const sourceOp =
+      group.find((candidate) => candidate.meta?.direction === "out" || (candidate.meta?.direction === undefined && candidate.delta < 0)) ||
+      (operation.delta < 0 ? operation : null);
+    const productOp =
+      group.find((candidate) => candidate.meta?.direction === "in" || (candidate.meta?.direction === undefined && candidate.delta > 0)) ||
+      (operation.delta > 0 ? operation : null);
+    if (!sourceOp || !productOp) throw new Error("Не удалось найти связанные операции перегонки.");
+    const productId = productOp.itemId || productOp.meta?.productItemId;
+    const product = state.items.find((candidate) => candidate.id === productId);
+    if (!product) throw new Error("Нельзя отменить перегонку: позиция продукта уже удалена.");
+    if (product.qty + 1e-9 < productOp.qty) {
+      throw new Error("Нельзя отменить перегонку: продукт уже израсходован или продан.");
+    }
+    const sourceExists = state.items.some((candidate) => candidate.id === sourceOp.itemId);
+    if (!sourceExists && !sourceOp.meta?.before) {
+      throw new Error("Недостаточно данных для отмены перегонки: исходная позиция уже удалена.");
+    }
+    product.qty = round6(product.qty - productOp.qty);
+    product.updatedAt = timestamp;
+    removeIfEmpty(state, product);
+    addBackToItem(state, sourceOp.itemId, sourceOp.qty, sourceOp.meta?.before || null, timestamp);
+    markUndone(group);
+    return { operation, group };
+  }
+
+  throw new Error("Этот тип операции нельзя отменить.");
 }
 
 export function deleteItem(state, id) {
@@ -876,6 +1269,7 @@ export function clearJournal(state) {
 export function resetData(state) {
   state.items = [];
   state.operations = [];
+  state.sales = [];
   state.recipes = [];
   state.aging = [];
 }
@@ -1009,6 +1403,7 @@ export function createDemoState() {
     unit: "л",
     qty: 3.2,
     abv: 44,
+    pricePerLiter: 2200,
     locationId: "loc_cellar",
     notes: "Бочка №2, выдержка с октября"
   });
@@ -1019,6 +1414,7 @@ export function createDemoState() {
     unit: "л",
     qty: 5.5,
     abv: 42,
+    pricePerLiter: 1900,
     locationId: "loc_cellar",
     notes: "Двойная перегонка, партия №7"
   });
@@ -1029,6 +1425,7 @@ export function createDemoState() {
     unit: "л",
     qty: 1.75,
     abv: 50,
+    pricePerLiter: 1500,
     locationId: "loc_bath",
     notes: "Экспериментальная партия"
   });
@@ -1039,6 +1436,7 @@ export function createDemoState() {
     unit: "л",
     qty: 18,
     abv: 12,
+    pricePerLiter: 450,
     locationId: "loc_cellar",
     notes: "Брожение завершено"
   });
@@ -1049,6 +1447,7 @@ export function createDemoState() {
     unit: "л",
     qty: 1.5,
     abv: 36,
+    pricePerLiter: 1200,
     locationId: "loc_kitchen",
     notes: "На дистилляте 45%, сахар по вкусу"
   });
@@ -1059,6 +1458,7 @@ export function createDemoState() {
     unit: "л",
     qty: 6,
     abv: 28,
+    pricePerLiter: 400,
     locationId: "loc_cellar",
     notes: "Первая перегонка"
   });
@@ -1103,6 +1503,18 @@ export function createDemoState() {
   applyOperation(state, yeast.id, "out", 80, "Закладка яблочной браги");
   applyOperation(state, apples.id, "out", 20, "Сортировка и мойка");
 
+  const now = new Date();
+  const today = todayStr(now);
+  const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15, 12, 0, 0).toISOString();
+  sellItem(state, brandy.id, {
+    amount: 0.25,
+    pricePerLiter: 2000,
+    note: "Продажа в прошлом месяце",
+    at: previousMonth
+  });
+  sellItem(state, brandy.id, { amount: 0.5, pricePerLiter: 2200, note: "Праздничный заказ" });
+  sellItem(state, calvados.id, { amount: 1, pricePerLiter: 1900, note: "Продано соседу" });
+
   createRecipe(state, {
     name: "Яблочная брага для кальвадоса",
     kind: "mash",
@@ -1131,7 +1543,6 @@ export function createDemoState() {
     notes: "Пробовать на 14-й день; при необходимости добавить сахарный сироп."
   });
 
-  const today = todayStr();
   createAging(state, {
     name: "Вишнёвая настойка",
     startDate: addDays(today, -25),
