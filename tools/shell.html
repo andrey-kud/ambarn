@@ -6,7 +6,7 @@
     <title>Амбар — запасы, отчёты и калькуляторы</title>
     <meta
       name="description"
-      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, цена за литр, продажи, отчёты, справочники с иконками и цветами, калькуляторы, рецепты и сроки выдержки."
+      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, цена за литр, продажи, отчёты, справочники, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт запасов в PNG, PDF и таблицу."
     />
     <meta name="theme-color" content="#f7f7f8" id="theme-color-meta" />
     <meta name="color-scheme" content="light dark" />
@@ -15,6 +15,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Амбар" />
     <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Амбар" />
+    <meta property="og:title" content="Амбар — запасы, отчёты и калькуляторы" />
+    <meta
+      property="og:description"
+      content="Учёт домашних напитков и сырья: запасы, отчёты, журнал, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт в PNG, PDF и таблицу."
+    />
+    <meta property="og:url" content="https://andrey-kud.github.io/ambarn/" />
+    <meta property="og:image" content="https://andrey-kud.github.io/ambarn/docs/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Белая пиксельная буква А на фирменном фоне «Амбара»" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Амбар — запасы, отчёты и калькуляторы" />
+    <meta
+      name="twitter:description"
+      content="Учёт домашних напитков и сырья: запасы, отчёты, журнал, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт в PNG, PDF и таблицу."
+    />
+    <meta name="twitter:image" content="https://andrey-kud.github.io/ambarn/docs/social-preview.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
@@ -56,13 +76,13 @@
           <span class="tab-icon" data-icon="calc"></span>
           <span class="tab-label">Расчёт</span>
         </button>
-        <button class="tab" type="button" data-tab="recipes">
-          <span class="tab-icon" data-icon="recipes"></span>
-          <span class="tab-label">Рецепты</span>
-        </button>
         <button class="tab" type="button" data-tab="aging">
           <span class="tab-icon" data-icon="aging"></span>
           <span class="tab-label">Выдержка</span>
+        </button>
+        <button class="tab" type="button" data-tab="more">
+          <span class="tab-icon" data-icon="more"></span>
+          <span class="tab-label">Прочее</span>
         </button>
       </nav>
     </div>

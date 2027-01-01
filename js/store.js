@@ -2,7 +2,7 @@
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 export const STORAGE_KEY = "ambarn.v1";
-export const APP_VERSION = "2.2.0";
+export const APP_VERSION = "2.3.0";
 export const STATE_VERSION = 4;
 
 export const UNITS = ["л", "мл", "кг", "г", "шт"];

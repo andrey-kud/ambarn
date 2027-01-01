@@ -23,6 +23,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
+  arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   more: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
@@ -271,7 +272,9 @@ const VIEW_META = {
   journal: { title: "Журнал", subtitle: "Движения и списания" },
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
   recipes: { title: "Рецепты", subtitle: "Браги, вина и настойки" },
-  aging: { title: "Выдержка", subtitle: "Сроки и готовность" }
+  aging: { title: "Выдержка", subtitle: "Сроки и готовность" },
+  more: { title: "Прочее", subtitle: "Справочники, рецепты и цены" },
+  prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" }
 };
 
 const CALCULATORS = [
@@ -531,6 +534,10 @@ function confirmDialog({ title, text, confirmLabel = "Подтвердить", c
 
 function downloadFile(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
+  downloadBlob(filename, blob);
+}
+
+function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -607,8 +614,9 @@ function render() {
   const meta = VIEW_META[ui.tab] || VIEW_META.inventory;
   document.getElementById("view-title").textContent = meta.title;
   document.getElementById("view-subtitle").textContent = meta.subtitle;
+  const activeRootTab = ui.tab === "recipes" || ui.tab === "prices" ? "more" : ui.tab;
   document.querySelectorAll("#tabbar .tab").forEach((button) => {
-    const active = button.dataset.tab === ui.tab;
+    const active = button.dataset.tab === activeRootTab;
     button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -620,7 +628,9 @@ function render() {
     journal: renderJournalView,
     calc: renderCalcView,
     recipes: renderRecipesView,
-    aging: renderAgingView
+    aging: renderAgingView,
+    more: renderMoreView,
+    prices: renderPriceListView
   };
   view.innerHTML = (renderers[ui.tab] || renderers.inventory)();
 }
@@ -662,7 +672,15 @@ function renderInventoryView() {
     <div class="summary-item"><span>Стоимость запасов</span><strong>${fmtMoney(productAgg.value)} ₽</strong><small>по цене за литр</small></div>
     <div class="summary-item"><span>Продано</span><strong>${fmtMoney(revenue)} ₽</strong><small>${(state.sales || []).length} ${plural((state.sales || []).length, "продажа", "продажи", "продаж")}</small></div>
   </div>`;
-  return `<div class="page">${toolbar}${summary}${renderInventoryListSection()}</div>`;
+  const exportBar = exportBarHtml({
+    title: "Экспорт запасов",
+    note: state.items.length
+      ? `${state.items.length} ${plural(state.items.length, "позиция", "позиции", "позиций")} · все данные, вкусы, цены и стоимость`
+      : "Добавьте позиции, чтобы выгрузить запасы",
+    prefix: "inventory",
+    disabled: state.items.length === 0
+  });
+  return `<div class="page">${toolbar}${summary}${exportBar}${renderInventoryListSection()}</div>`;
 }
 
 function kpiCard({ label, value, unit, sub, iconName, tone }) {
@@ -2643,9 +2661,1060 @@ function ingredientRowsHtml(recipe, factor = 1) {
     .join("");
 }
 
+// ---------- More, directories hub and price list ----------
+
+function renderBackToMore() {
+  return `<div class="subpage-bar"><button class="back-link" type="button" data-action="go-tab" data-tab="more">${icon("arrowLeft")}<span>Прочее</span></button></div>`;
+}
+
+function renderMoreView() {
+  const directoryTotal = ["product", "raw", "storage", "ingredient"].reduce(
+    (total, type) => total + (state.directories[type]?.length || 0),
+    0
+  );
+  const priceOffers = buildPriceListData().rows.length;
+  return `<div class="page">
+    <section class="section">
+      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники, рецепты и автоматический прайс-лист — всё, что не вошло в основные разделы.</p></div></div>
+      <div class="more-list">
+        <button class="more-row glass" type="button" data-action="open-directories">
+          <span class="more-icon">${icon("archive")}</span>
+          <span class="more-main"><strong class="more-title">Справочники</strong><small>Виды напитков и сырья, места хранения, вкусы и фрукты</small></span>
+          <span class="more-count">${directoryTotal}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="recipes">
+          <span class="more-icon">${icon("recipes")}</span>
+          <span class="more-main"><strong class="more-title">Рецепты</strong><small>Составы браг, вин, настоек и купажей с пересчётом на объём</small></span>
+          <span class="more-count">${state.recipes.length}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="prices">
+          <span class="more-icon">${icon("cash")}</span>
+          <span class="more-main"><strong class="more-title">Прайс-лист</strong><small>Цены напитков и их вкусы. Экспорт в картинку, PDF и таблицу.</small></span>
+          <span class="more-count">${priceOffers}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="open-settings">
+          <span class="more-icon">${icon("settings")}</span>
+          <span class="more-main"><strong class="more-title">Настройки</strong><small>Оформление, резервные копии, установка и данные</small></span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+      </div>
+    </section>
+  </div>`;
+}
+
+function openDirectoriesHub() {
+  const rows = [
+    { type: "product", icon: "bottle", title: "Виды напитков", note: "Категории продуктов и их оформление" },
+    { type: "raw", icon: "cube", title: "Виды сырья", note: "Категории сырья и ингредиентов" },
+    { type: "storage", icon: "pin", title: "Места хранения", note: "Где лежат запасы" },
+    { type: "ingredient", icon: "cherry", title: "Ингредиенты и фрукты", note: "Вкусы, которые выбираются у продуктов" }
+  ];
+  const body = `<div class="settings">
+    <div class="settings-group">
+      <h3>Справочники</h3>
+      <div class="settings-actions">
+        ${rows
+          .map(
+            (row) => `<button class="setting-row" type="button" data-action="open-directory" data-dir="${row.type}">
+              <span class="setting-icon">${icon(row.icon)}</span>
+              <span class="directory-row-main"><strong>${esc(row.title)}</strong><small>${esc(row.note)}</small></span>
+              <span class="setting-meta">${state.directories[row.type].length}</span>
+            </button>`
+          )
+          .join("")}
+      </div>
+      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте пункты. Для видов, мест хранения и ингредиентов можно выбрать иконку и цвет.</p>
+    </div>
+  </div>`;
+  openSheet({ title: "Справочники", subtitle: "Категории, места и вкусы", body });
+}
+
+function buildPriceListData() {
+  const offers = new Map();
+  for (const item of state.items) {
+    if (item.kind !== "product" || !(item.pricePerLiter > 0) || !S.isVolumeUnit(item.unit)) continue;
+    const category = categoryOf(item);
+    const flavors = ingredientsOf(item);
+    const flavorIds = flavors.map((entry) => entry.id).sort().join(",");
+    const key = [item.category, item.name, flavorIds, item.abv ?? "", item.pricePerLiter].join("|");
+    if (!offers.has(key)) {
+      offers.set(key, {
+        key,
+        categoryId: item.category,
+        categoryName: category.name,
+        categoryColor: category.color,
+        categoryIcon: categoryIcon(category, "product"),
+        name: item.name,
+        flavors: flavors.map((entry) => entry.name),
+        abv: item.abv,
+        price: item.pricePerLiter,
+        priceHalf: item.pricePerLiter * 0.5,
+        lots: 0
+      });
+    }
+    offers.get(key).lots += 1;
+  }
+  const rows = [...offers.values()];
+  const categoryOrder = new Map(state.directories.product.map((entry, index) => [entry.id, index]));
+  rows.sort(
+    (a, b) =>
+      (categoryOrder.get(a.categoryId) ?? Number.MAX_SAFE_INTEGER) -
+        (categoryOrder.get(b.categoryId) ?? Number.MAX_SAFE_INTEGER) ||
+      a.name.localeCompare(b.name, "ru") ||
+      (a.abv ?? 0) - (b.abv ?? 0)
+  );
+  const groups = [];
+  for (const row of rows) {
+    let group = groups.find((candidate) => candidate.categoryId === row.categoryId);
+    if (!group) {
+      group = {
+        categoryId: row.categoryId,
+        name: row.categoryName,
+        color: row.categoryColor,
+        icon: row.categoryIcon,
+        rows: []
+      };
+      groups.push(group);
+    }
+    group.rows.push(row);
+  }
+  return { rows, groups, generatedAt: new Date() };
+}
+
+function exportBarHtml({ title, note, prefix, disabled = false }) {
+  const disabledAttr = disabled ? " disabled" : "";
+  return `<div class="export-bar glass" data-export-prefix="${esc(prefix)}">
+    <div class="export-info">
+      <span class="export-icon">${icon("download")}</span>
+      <div><strong>${esc(title)}</strong><small>${esc(note)}</small></div>
+    </div>
+    <div class="export-actions">
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-png"${disabledAttr} aria-label="Экспорт в картинку PNG">${icon("download")}<span>Картинка</span></button>
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-pdf"${disabledAttr} aria-label="Экспорт в PDF">${icon("download")}<span>PDF</span></button>
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-csv"${disabledAttr} aria-label="Экспорт в таблицу CSV">${icon("download")}<span>Таблица</span></button>
+    </div>
+  </div>`;
+}
+
+function renderPriceListView() {
+  const data = buildPriceListData();
+  const hasRows = data.rows.length > 0;
+  const head = `<div class="inv-toolbar">
+    <div>
+      <h2 class="page-title">Прайс-лист</h2>
+      <p class="section-sub">Собирается автоматически из цен продуктов и выбранных у них вкусов. Цена за 0,5 л рассчитывается как половина цены за литр.</p>
+    </div>
+  </div>`;
+  const exportBar = exportBarHtml({
+    title: "Экспорт прайс-листа",
+    note: hasRows
+      ? `${data.rows.length} ${plural(data.rows.length, "предложение", "предложения", "предложений")} · картинка, PDF или таблица CSV`
+      : "Добавьте цену за литр хотя бы одному продукту",
+    prefix: "prices",
+    disabled: !hasRows
+  });
+  if (!hasRows) {
+    return `<div class="page">${renderBackToMore()}${head}${exportBar}
+      <div class="empty glass">
+        <span class="empty-icon">${icon("cash")}</span>
+        <h3>Цен пока нет</h3>
+        <p>Откройте продукт в запасах и укажите цену за литр в блоке «Дополнительно». Прайс-лист появится здесь автоматически, вместе с выбранными вкусами и крепостью.</p>
+        <button class="btn btn-primary" type="button" data-action="go-tab" data-tab="inventory">${icon("inventory")}<span>К запасам</span></button>
+      </div>
+    </div>`;
+  }
+  const groups = data.groups
+    .map(
+      (group) => `<section class="price-group glass" data-price-category="${esc(group.categoryId)}">
+        <div class="price-group-head">
+          <span class="cat-icon" style="${categoryStyle({ color: group.color })}">${icon(group.icon)}</span>
+          <div><h3>${esc(group.name)}</h3><small>${group.rows.length} ${plural(group.rows.length, "предложение", "предложения", "предложений")}</small></div>
+        </div>
+        <div class="price-rows">
+          ${group.rows
+            .map(
+              (row) => `<div class="price-row">
+                <div class="price-main">
+                  <span class="price-name">${esc(row.name)}</span>
+                  <span class="price-flavors">${row.flavors.length ? `Вкус: ${esc(row.flavors.join(" + "))}` : "Вкус не указан"}</span>
+                  ${row.abv ? `<span class="price-abv">${fmtAbv(row.abv)}</span>` : ""}
+                </div>
+                <div class="price-side">
+                  <span class="price-liter">${fmtMoney(row.price)} ₽<small>/л</small></span>
+                  <span class="price-half">${fmtMoney(row.priceHalf)} ₽ за 0,5 л</span>
+                </div>
+              </div>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    )
+    .join("");
+  return `<div class="page">${renderBackToMore()}${head}${exportBar}
+    <div class="price-groups">${groups}</div>
+    <p class="prices-footnote">Прайс-лист сформирован по текущим запасам. Цены указаны в рублях за литр; итоговая цена за 0,5 л зависит от округления.</p>
+  </div>`;
+}
+
+// ---------- Export helpers: CSV, canvas and PDF ----------
+
+const EXPORT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+const EXPORT_PIXEL = '"Bit Cell", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+const EXPORT_COLORS = {
+  background: "#f7f7f8",
+  card: "#ffffff",
+  text: "#17181c",
+  muted: "#646b78",
+  faint: "#8d94a0",
+  line: "#e3e4e9",
+  accent: "#870047",
+  accentSoft: "rgba(135, 0, 71, 0.09)"
+};
+const EXPORT_WIDTH = 900;
+const EXPORT_MARGIN = 48;
+const EXPORT_PAGE_WIDTH = 595.28;
+const EXPORT_PAGE_HEIGHT = 841.89;
+
+function exportFont(size, weight = 400, pixel = false) {
+  return `${weight} ${size}px ${pixel ? EXPORT_PIXEL : EXPORT_SANS}`;
+}
+
+function formatExportStamp(date = new Date()) {
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${day}.${month}.${year}, ${hours}:${minutes}`;
+}
+
+function formatCsvDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return formatExportStamp(date);
+}
+
+function csvCell(value) {
+  return `"${String(value ?? "").replace(/"/g, '""')}"`;
+}
+
+function csvNumber(value, digits = 2) {
+  if (value === null || value === undefined || value === "") return "";
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "";
+  return String(Number(number.toFixed(digits))).replace(".", ",");
+}
+
+function buildCsv(rows) {
+  return `\ufeff${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
+}
+
+function stockItemsForExport() {
+  const kindOrder = { product: 0, raw: 1 };
+  const productOrder = new Map(state.directories.product.map((entry, index) => [entry.id, index]));
+  const rawOrder = new Map(state.directories.raw.map((entry, index) => [entry.id, index]));
+  return [...state.items].sort((a, b) => {
+    const kindDiff = (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9);
+    if (kindDiff) return kindDiff;
+    const order = a.kind === "product" ? productOrder : rawOrder;
+    const categoryDiff =
+      (order.get(a.category) ?? Number.MAX_SAFE_INTEGER) -
+      (order.get(b.category) ?? Number.MAX_SAFE_INTEGER);
+    return categoryDiff || String(a.name || "").localeCompare(String(b.name || ""), "ru");
+  });
+}
+
+function stockValueOf(item) {
+  if (item.kind !== "product" || !(item.pricePerLiter > 0) || !S.isVolumeUnit(item.unit)) return null;
+  return (S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter;
+}
+
+function exportInventoryCsv() {
+  if (!state.items.length) {
+    toast("В запасах пока нет позиций для экспорта.", "error");
+    return;
+  }
+  const rows = [
+    [
+      "ID",
+      "Тип",
+      "Название",
+      "Категория",
+      "Вкусы и ингредиенты",
+      "Количество",
+      "Единица",
+      "Крепость, %",
+      "Место хранения",
+      "Цена за литр, ₽",
+      "Стоимость остатка, ₽",
+      "Абсолютный спирт, л",
+      "Комментарий",
+      "Создано",
+      "Обновлено"
+    ]
+  ];
+  for (const item of stockItemsForExport()) {
+    const category = categoryOf(item);
+    const location = locationOf(item);
+    const flavors = ingredientsOf(item);
+    const asL = S.itemAbsoluteAlcohol(item);
+    const value = stockValueOf(item);
+    rows.push([
+      item.id,
+      S.KINDS[item.kind]?.label || item.kind,
+      item.name,
+      category.name,
+      flavors.map((entry) => entry.name).join(", "),
+      csvNumber(item.qty, 3),
+      item.unit,
+      csvNumber(item.abv, 1),
+      location?.name || "",
+      csvNumber(item.pricePerLiter, 2),
+      csvNumber(value, 2),
+      csvNumber(asL, 3),
+      item.notes || "",
+      formatCsvDate(item.createdAt),
+      formatCsvDate(item.updatedAt)
+    ]);
+  }
+  downloadFile(`ambarn-zapasy-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
+  toast("Таблица запасов сохранена: все позиции, вкусы, цены и стоимость.", "success", "download");
+}
+
+function exportPricesCsv() {
+  const data = buildPriceListData();
+  if (!data.rows.length) {
+    toast("В прайс-листе пока нет предложений.", "error");
+    return;
+  }
+  const rows = [["Категория", "Напиток", "Вкусы и ингредиенты", "Крепость, %", "Цена за литр, ₽", "Цена за 0,5 л, ₽"]];
+  for (const row of data.rows) {
+    rows.push([
+      row.categoryName,
+      row.name,
+      row.flavors.join(", "),
+      csvNumber(row.abv, 1),
+      csvNumber(row.price, 2),
+      csvNumber(row.priceHalf, 2)
+    ]);
+  }
+  downloadFile(`ambarn-price-list-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
+  toast("Таблица прайс-листа сохранена.", "success", "download");
+}
+
+function scratchCanvasContext() {
+  const canvas = document.createElement("canvas");
+  canvas.width = EXPORT_WIDTH;
+  canvas.height = 60;
+  return canvas.getContext("2d");
+}
+
+function wrapCanvasText(ctx, text, maxWidth, maxLines = 99) {
+  const words = String(text ?? "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = [];
+  let current = "";
+  const finishLine = () => {
+    if (current) {
+      lines.push(current);
+      current = "";
+    }
+  };
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+      continue;
+    }
+    finishLine();
+    if (ctx.measureText(word).width <= maxWidth) {
+      current = word;
+      continue;
+    }
+    let chunk = "";
+    for (const character of word) {
+      if (chunk && ctx.measureText(chunk + character).width > maxWidth) {
+        lines.push(chunk);
+        chunk = character;
+      } else {
+        chunk += character;
+      }
+    }
+    current = chunk;
+  }
+  finishLine();
+  if (lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    kept[maxLines - 1] = `${kept[maxLines - 1].replace(/[,.;:\s]+$/g, "")}…`;
+    return kept;
+  }
+  return lines.length ? lines : ["—"];
+}
+
+function roundRectPath(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
+function canvasIconUrl(name, color) {
+  const markup = icon(name)
+    .replace('stroke="currentColor"', `stroke="${color}"`)
+    .replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" ');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+}
+
+async function loadCanvasIcons(entries) {
+  const unique = new Map();
+  for (const entry of entries) {
+    if (!entry?.icon) continue;
+    unique.set(`${entry.icon}|${entry.color}`, entry);
+  }
+  const images = new Map();
+  await Promise.all(
+    [...unique.entries()].map(async ([key, entry]) => {
+      try {
+        const image = new Image();
+        image.src = canvasIconUrl(entry.icon, entry.color || EXPORT_COLORS.accent);
+        await image.decode();
+        images.set(key, image);
+      } catch (error) {
+        images.set(key, null);
+      }
+    })
+  );
+  return images;
+}
+
+function iconKey(entry) {
+  return `${entry.icon}|${entry.color}`;
+}
+
+function drawIconTile(ctx, image, x, y, size, color, radius = 12) {
+  roundRectPath(ctx, x, y, size, size, radius);
+  ctx.fillStyle = hexToRgba(color || EXPORT_COLORS.accent, 0.14);
+  ctx.fill();
+  if (image) {
+    const inner = size * 0.52;
+    ctx.drawImage(image, x + (size - inner) / 2, y + (size - inner) / 2, inner, inner);
+  }
+}
+
+function createExportCanvas(plan) {
+  const scale = Math.max(0.8, Math.min(2, 28000 / Math.max(plan.height, 1)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(plan.width * scale);
+  canvas.height = Math.ceil(plan.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  return { canvas, ctx, scale };
+}
+
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Не удалось подготовить изображение."))), type, quality);
+  });
+}
+
+async function ensureExportFonts() {
+  try {
+    await document.fonts.load(exportFont(40, 400, true), "Амбар 0123456789");
+    await document.fonts.ready;
+  } catch (error) {
+    // The canvas still falls back to the system font if loading fails.
+  }
+}
+
+async function exportInventoryPng() {
+  if (!state.items.length) {
+    toast("В запасах пока нет позиций для экспорта.", "error");
+    return;
+  }
+  try {
+    await ensureExportFonts();
+    const plan = createInventoryPlan();
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "row"));
+    const { canvas, ctx } = createExportCanvas(plan);
+    drawInventoryPlan(ctx, plan, icons);
+    const blob = await canvasToBlob(canvas, "image/png");
+    downloadBlob(`ambarn-zapasy-${S.todayStr()}.png`, blob);
+    toast("Красивая картинка с запасами сохранена.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить картинку.", "error");
+  }
+}
+
+async function exportInventoryPdf() {
+  if (!state.items.length) {
+    toast("В запасах пока нет позиций для экспорта.", "error");
+    return;
+  }
+  try {
+    await ensureExportFonts();
+    const plan = createInventoryPlan();
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "row"));
+    const { canvas, ctx, scale } = createExportCanvas(plan);
+    drawInventoryPlan(ctx, plan, icons);
+    const pages = await paginateCanvasToJpegs(canvas, plan, scale);
+    downloadBlob(`ambarn-zapasy-${S.todayStr()}.pdf`, buildPdfBlob(pages));
+    toast("PDF с запасами готов к отправке.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить PDF.", "error");
+  }
+}
+
+async function exportPricesPng() {
+  const data = buildPriceListData();
+  if (!data.rows.length) {
+    toast("В прайс-листе пока нет предложений.", "error");
+    return;
+  }
+  try {
+    await ensureExportFonts();
+    const plan = createPricePlan(data);
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "priceGroup"));
+    const { canvas, ctx } = createExportCanvas(plan);
+    drawPricePlan(ctx, plan, icons);
+    const blob = await canvasToBlob(canvas, "image/png");
+    downloadBlob(`ambarn-price-list-${S.todayStr()}.png`, blob);
+    toast("Картинка прайс-листа сохранена — её удобно отправить.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить картинку.", "error");
+  }
+}
+
+async function exportPricesPdf() {
+  const data = buildPriceListData();
+  if (!data.rows.length) {
+    toast("В прайс-листе пока нет предложений.", "error");
+    return;
+  }
+  try {
+    await ensureExportFonts();
+    const plan = createPricePlan(data);
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "priceGroup"));
+    const { canvas, ctx, scale } = createExportCanvas(plan);
+    drawPricePlan(ctx, plan, icons);
+    const pages = await paginateCanvasToJpegs(canvas, plan, scale);
+    downloadBlob(`ambarn-price-list-${S.todayStr()}.pdf`, buildPdfBlob(pages));
+    toast("PDF прайс-листа готов к отправке.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить PDF.", "error");
+  }
+}
+
+function buildPdfBlob(images) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const writeBytes = (bytes) => {
+    chunks.push(bytes);
+    offset += bytes.length;
+  };
+  const writeText = (text) => writeBytes(encoder.encode(text));
+  writeText("%PDF-1.4\n");
+  const objects = new Array(2 + images.length * 3);
+  const kids = [];
+  const pageWidth = EXPORT_PAGE_WIDTH.toFixed(2);
+  const pageHeight = EXPORT_PAGE_HEIGHT.toFixed(2);
+  objects[0] = "<< /Type /Catalog /Pages 2 0 R >>";
+  images.forEach((image, index) => {
+    const pageId = 3 + index * 3;
+    const imageId = pageId + 1;
+    const contentId = pageId + 2;
+    kids.push(`${pageId} 0 R`);
+    objects[pageId - 1] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
+      `/Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`;
+    objects[imageId - 1] = { image: image.bytes, width: image.width, height: image.height };
+    objects[contentId - 1] = { content: `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q` };
+  });
+  objects[1] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${images.length} >>`;
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(offset);
+    writeText(`${index + 1} 0 obj\n`);
+    if (typeof object === "string") {
+      writeText(`${object}\n`);
+    } else if (object.content) {
+      writeText(`${object.content}\n`);
+    } else if (object.image) {
+      writeText(
+        `<< /Type /XObject /Subtype /Image /Width ${object.width} /Height ${object.height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${object.image.length} >>\nstream\n`
+      );
+      writeBytes(object.image);
+      writeText("\nendstream\n");
+    }
+    writeText("endobj\n");
+  });
+  const xrefOffset = offset;
+  writeText(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`);
+  offsets.forEach((value) => writeText(`${String(value).padStart(10, "0")} 00000 n \n`));
+  writeText(`trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+async function paginateCanvasToJpegs(canvas, plan, scale) {
+  const logicalPageHeight = (plan.width * EXPORT_PAGE_HEIGHT) / EXPORT_PAGE_WIDTH;
+  const breakpoints = [...new Set(plan.blocks.filter((block) => block.breakable).map((block) => block.y + block.h))]
+    .filter((value) => value > 0)
+    .sort((a, b) => a - b);
+  breakpoints.push(plan.height);
+  const parts = [];
+  let start = 0;
+  let pageIndex = 0;
+  while (start < plan.height - 1) {
+    const top = pageIndex === 0 ? 0 : 24;
+    const budget = logicalPageHeight - top - 18;
+    let end = plan.height;
+    if (plan.height - start > budget) {
+      const candidates = breakpoints.filter((value) => value > start + 40 && value <= start + budget);
+      end = candidates.length ? candidates[candidates.length - 1] : Math.min(plan.height, start + budget);
+    }
+    parts.push({ start, end, top });
+    start = end;
+    pageIndex += 1;
+    if (parts.length > 200) throw new Error("Слишком много страниц для PDF.");
+  }
+  const images = [];
+  for (const part of parts) {
+    const pageCanvas = document.createElement("canvas");
+    pageCanvas.width = canvas.width;
+    pageCanvas.height = Math.round(logicalPageHeight * scale);
+    const ctx = pageCanvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+    const srcY = part.start * scale;
+    const srcHeight = Math.min((part.end - part.start) * scale, canvas.height - srcY);
+    ctx.drawImage(canvas, 0, srcY, canvas.width, srcHeight, 0, part.top * scale, canvas.width, srcHeight);
+    const blob = await canvasToBlob(pageCanvas, "image/jpeg", 0.92);
+    images.push({
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+      width: pageCanvas.width,
+      height: pageCanvas.height
+    });
+  }
+  return images;
+}
+
+function createInventoryPlan() {
+  const stamp = formatExportStamp();
+  const ctx = scratchCanvasContext();
+  const width = EXPORT_WIDTH;
+  const margin = EXPORT_MARGIN;
+  const contentWidth = width - margin * 2;
+  const padX = 20;
+  const iconSize = 44;
+  const iconGap = 14;
+  const rightWidth = 176;
+  const textWidth = contentWidth - padX * 2 - iconSize - iconGap - rightWidth;
+  const blocks = [];
+  let y = 0;
+  blocks.push({ type: "header", y, h: 150, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
+  y += 150;
+  const productAgg = S.aggregateItems(state.items.filter((item) => item.kind === "product"));
+  const revenue = (state.sales || []).reduce((sum, sale) => sum + (sale.amount || 0), 0);
+  const salesCount = (state.sales || []).length;
+  blocks.push({
+    type: "summary",
+    y,
+    h: 104,
+    breakable: true,
+    cells: [
+      { label: "Позиции", value: fmtN(state.items.length, 0), sub: "продукты и сырьё" },
+      { label: "Напитки", value: fmtVolume(productAgg.volumeL), sub: "объём остатка" },
+      { label: "Стоимость запасов", value: `${fmtMoney(productAgg.value)} ₽`, sub: "по цене за литр" },
+      {
+        label: "Продано",
+        value: `${fmtMoney(revenue)} ₽`,
+        sub: `${salesCount} ${plural(salesCount, "продажа", "продажи", "продаж")}`
+      }
+    ]
+  });
+  y += 104 + 26;
+  const kinds = [
+    { kind: "product", label: "Продукты" },
+    { kind: "raw", label: "Сырьё" }
+  ];
+  const sorted = stockItemsForExport();
+  for (const { kind, label } of kinds) {
+    const items = sorted.filter((item) => item.kind === kind);
+    if (!items.length) continue;
+    blocks.push({ type: "section", y, h: 58, breakable: false, label, count: items.length });
+    y += 58;
+    for (const item of items) {
+      const category = categoryOf(item);
+      const location = locationOf(item);
+      const flavors = ingredientsOf(item);
+      const asL = S.itemAbsoluteAlcohol(item);
+      ctx.font = exportFont(21, 400, true);
+      const nameLines = wrapCanvasText(ctx, item.name || category.name, textWidth, 2);
+      const metaParts = [
+        category.name,
+        location ? location.name : null,
+        item.abv ? fmtAbv(item.abv) : null,
+        asL !== null ? `АС ≈ ${fmtN(asL, 2)} л` : null
+      ].filter(Boolean);
+      ctx.font = exportFont(13.5);
+      const metaLines = wrapCanvasText(ctx, metaParts.join(" · "), textWidth, 2);
+      ctx.font = exportFont(13.5);
+      const flavorLines = flavors.length
+        ? wrapCanvasText(ctx, `Вкус: ${flavors.map((entry) => entry.name).join(" + ")}`, textWidth, 2)
+        : [];
+      ctx.font = exportFont(13);
+      const noteLines = item.notes ? wrapCanvasText(ctx, `Заметка: ${item.notes}`, textWidth, 3) : [];
+      const cardH = Math.max(
+        114,
+        18 +
+          nameLines.length * 25 +
+          (metaLines.length ? 8 + metaLines.length * 18 : 0) +
+          (flavorLines.length ? 6 + flavorLines.length * 18 : 0) +
+          (noteLines.length ? 6 + noteLines.length * 17 : 0) +
+          18
+      );
+      blocks.push({
+        type: "row",
+        y,
+        h: cardH + 10,
+        cardH,
+        breakable: true,
+        item,
+        icon: categoryIcon(category, item.kind),
+        color: category.color || EXPORT_COLORS.accent,
+        nameLines,
+        metaLines,
+        flavorLines,
+        noteLines,
+        stockValue: stockValueOf(item)
+      });
+      y += cardH + 10;
+    }
+  }
+  y += 12;
+  blocks.push({
+    type: "footer",
+    y,
+    h: 40,
+    breakable: false,
+    text: `Сформировано в приложении «Амбар» · ${stamp}`
+  });
+  y += 40;
+  return { width, height: y, blocks, stamp };
+}
+
+function createPricePlan(data) {
+  const stamp = formatExportStamp(data.generatedAt);
+  const ctx = scratchCanvasContext();
+  const width = EXPORT_WIDTH;
+  const margin = EXPORT_MARGIN;
+  const contentWidth = width - margin * 2;
+  const padX = 20;
+  const rightWidth = 188;
+  const textWidth = contentWidth - padX * 2 - rightWidth;
+  const blocks = [];
+  let y = 0;
+  blocks.push({
+    type: "header",
+    y,
+    h: 150,
+    title: "Прайс-лист",
+    subtitle: `Актуально на ${stamp} · ${data.rows.length} ${plural(data.rows.length, "предложение", "предложения", "предложений")}`
+  });
+  y += 150 + 12;
+  for (const group of data.groups) {
+    blocks.push({
+      type: "priceGroup",
+      y,
+      h: 66,
+      breakable: false,
+      group,
+      icon: group.icon,
+      color: group.color || EXPORT_COLORS.accent
+    });
+    y += 66;
+    for (const row of group.rows) {
+      ctx.font = exportFont(20, 400, true);
+      const nameLines = wrapCanvasText(ctx, row.name, textWidth, 2);
+      ctx.font = exportFont(13.5);
+      const flavorLines = wrapCanvasText(
+        ctx,
+        row.flavors.length ? `Вкус: ${row.flavors.join(" + ")}` : "Вкус не указан",
+        textWidth,
+        2
+      );
+      const abvText = row.abv ? `Крепость ${fmtAbv(row.abv)}` : "";
+      const cardH = Math.max(
+        88,
+        18 +
+          nameLines.length * 25 +
+          6 +
+          flavorLines.length * 18 +
+          (abvText ? 6 + 18 : 0) +
+          18
+      );
+      blocks.push({
+        type: "priceRow",
+        y,
+        h: cardH + 10,
+        cardH,
+        breakable: true,
+        row,
+        nameLines,
+        flavorLines,
+        abvText
+      });
+      y += cardH + 10;
+    }
+    y += 10;
+  }
+  y += 8;
+  blocks.push({
+    type: "footer",
+    y,
+    h: 40,
+    breakable: false,
+    text: "Цены указаны за литр · цена за 0,5 л рассчитана автоматически · Амбар"
+  });
+  y += 40;
+  return { width, height: y, blocks, stamp };
+}
+
+function drawCenteredLetter(ctx, letter, cx, cy, font, color) {
+  ctx.save();
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  const metrics = ctx.measureText(letter);
+  const ascent = metrics.actualBoundingBoxAscent || 0;
+  const descent = metrics.actualBoundingBoxDescent || 0;
+  const offsetX = ((metrics.actualBoundingBoxLeft || 0) - (metrics.actualBoundingBoxRight || 0)) / 2;
+  ctx.fillText(letter, cx + offsetX, cy + (ascent - descent) / 2);
+  ctx.restore();
+}
+
+function drawExportHeader(ctx, block) {
+  const x = EXPORT_MARGIN;
+  roundRectPath(ctx, x, 38, 64, 64, 18);
+  ctx.fillStyle = EXPORT_COLORS.accent;
+  ctx.fill();
+  drawCenteredLetter(ctx, "А", x + 32, 70, exportFont(43, 400, true), "#ffffff");
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = EXPORT_COLORS.text;
+  ctx.font = exportFont(38, 400, true);
+  ctx.fillText(block.title, 130, 76);
+  ctx.font = exportFont(14.5);
+  ctx.fillStyle = EXPORT_COLORS.muted;
+  ctx.fillText(block.subtitle, 130, 102);
+  ctx.textAlign = "right";
+  ctx.font = exportFont(11.5, 700);
+  ctx.fillStyle = EXPORT_COLORS.accent;
+  ctx.fillText("АМБАР", 852, 58);
+  ctx.textAlign = "left";
+  ctx.strokeStyle = EXPORT_COLORS.line;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(48, 132);
+  ctx.lineTo(852, 132);
+  ctx.stroke();
+  ctx.textBaseline = "alphabetic";
+}
+
+function drawExportFooter(ctx, block) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = exportFont(12);
+  ctx.fillStyle = EXPORT_COLORS.faint;
+  ctx.fillText(block.text, EXPORT_WIDTH / 2, block.y + 24);
+  ctx.textAlign = "left";
+}
+
+function drawInventoryPlan(ctx, plan, icons) {
+  ctx.fillStyle = EXPORT_COLORS.background;
+  ctx.fillRect(0, 0, plan.width, plan.height);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const margin = EXPORT_MARGIN;
+  const contentWidth = plan.width - margin * 2;
+  for (const block of plan.blocks) {
+    if (block.type === "header") {
+      drawExportHeader(ctx, block);
+    } else if (block.type === "summary") {
+      const gap = 12;
+      const cellWidth = (contentWidth - gap * 3) / 4;
+      block.cells.forEach((cell, index) => {
+        const x = margin + index * (cellWidth + gap);
+        roundRectPath(ctx, x, block.y, cellWidth, 104, 16);
+        ctx.fillStyle = EXPORT_COLORS.card;
+        ctx.fill();
+        ctx.strokeStyle = EXPORT_COLORS.line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.textAlign = "left";
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        ctx.font = exportFont(11.5, 600);
+        ctx.fillText(cell.label, x + 16, block.y + 27);
+        ctx.fillStyle = EXPORT_COLORS.text;
+        ctx.font = exportFont(22, 400, true);
+        ctx.fillText(cell.value, x + 16, block.y + 64);
+        ctx.fillStyle = EXPORT_COLORS.faint;
+        ctx.font = exportFont(11);
+        ctx.fillText(cell.sub, x + 16, block.y + 86);
+      });
+    } else if (block.type === "section") {
+      ctx.textAlign = "left";
+      ctx.font = exportFont(26, 400, true);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.fillText(block.label, margin, block.y + 36);
+      const labelWidth = ctx.measureText(block.label).width;
+      ctx.font = exportFont(13);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.fillText(`· ${block.count}`, margin + labelWidth + 14, block.y + 35);
+    } else if (block.type === "row") {
+      const x = margin;
+      const y = block.y;
+      const cardWidth = contentWidth;
+      roundRectPath(ctx, x, y, cardWidth, block.cardH, 18);
+      ctx.fillStyle = EXPORT_COLORS.card;
+      ctx.fill();
+      ctx.strokeStyle = EXPORT_COLORS.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      drawIconTile(ctx, icons.get(iconKey(block)), x + 20, y + 18, 44, block.color, 13);
+      const textX = x + 20 + 44 + 14;
+      let top = y + 18;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = exportFont(21, 400, true);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
+      top += block.nameLines.length * 25;
+      if (block.metaLines.length) {
+        top += 8;
+        ctx.font = exportFont(13.5);
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        block.metaLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
+        top += block.metaLines.length * 18;
+      }
+      if (block.flavorLines.length) {
+        top += 6;
+        ctx.font = exportFont(13.5);
+        ctx.fillStyle = EXPORT_COLORS.text;
+        block.flavorLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
+        top += block.flavorLines.length * 18;
+      }
+      if (block.noteLines.length) {
+        top += 6;
+        ctx.font = exportFont(13);
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        block.noteLines.forEach((line, index) => ctx.fillText(line, textX, top + 13 + index * 17));
+      }
+      const rx = x + cardWidth - 20;
+      ctx.textAlign = "right";
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.font = exportFont(25, 400, true);
+      ctx.fillText(fmtQty(block.item.qty), rx, y + 40);
+      ctx.font = exportFont(12.5);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.fillText(block.item.unit, rx, y + 58);
+      if (block.item.pricePerLiter > 0) {
+        ctx.font = exportFont(13.5, 600);
+        ctx.fillStyle = EXPORT_COLORS.text;
+        ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, rx, y + 84);
+      }
+      if (block.stockValue !== null) {
+        ctx.font = exportFont(16, 400, true);
+        ctx.fillStyle = EXPORT_COLORS.accent;
+        ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rx, y + 107);
+      }
+    } else if (block.type === "footer") {
+      drawExportFooter(ctx, block);
+    }
+  }
+}
+
+function drawPricePlan(ctx, plan, icons) {
+  ctx.fillStyle = EXPORT_COLORS.background;
+  ctx.fillRect(0, 0, plan.width, plan.height);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const margin = EXPORT_MARGIN;
+  const contentWidth = plan.width - margin * 2;
+  for (const block of plan.blocks) {
+    if (block.type === "header") {
+      drawExportHeader(ctx, block);
+    } else if (block.type === "priceGroup") {
+      drawIconTile(ctx, icons.get(iconKey(block)), margin, block.y + 10, 38, block.color, 12);
+      ctx.textAlign = "left";
+      ctx.font = exportFont(26, 400, true);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.fillText(block.group.name, margin + 52, block.y + 38);
+      const groupWidth = ctx.measureText(block.group.name).width;
+      ctx.font = exportFont(13);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.fillText(
+        `· ${block.group.rows.length} ${plural(block.group.rows.length, "предложение", "предложения", "предложений")}`,
+        margin + 52 + groupWidth + 12,
+        block.y + 37
+      );
+    } else if (block.type === "priceRow") {
+      const x = margin;
+      const y = block.y;
+      roundRectPath(ctx, x, y, contentWidth, block.cardH, 18);
+      ctx.fillStyle = EXPORT_COLORS.card;
+      ctx.fill();
+      ctx.strokeStyle = EXPORT_COLORS.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const textX = x + 20;
+      let top = y + 18;
+      ctx.textAlign = "left";
+      ctx.font = exportFont(20, 400, true);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
+      top += block.nameLines.length * 25;
+      top += 6;
+      ctx.font = exportFont(13.5);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      block.flavorLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
+      top += block.flavorLines.length * 18;
+      if (block.abvText) {
+        top += 6;
+        ctx.font = exportFont(12.5, 600);
+        ctx.fillStyle = EXPORT_COLORS.accent;
+        ctx.fillText(block.abvText, textX, top + 13);
+      }
+      const rx = x + contentWidth - 20;
+      ctx.textAlign = "right";
+      ctx.fillStyle = EXPORT_COLORS.accent;
+      ctx.font = exportFont(21, 400, true);
+      ctx.fillText(`${fmtMoney(block.row.price)} ₽/л`, rx, y + 38);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.font = exportFont(12.5);
+      ctx.fillText(`${fmtMoney(block.row.priceHalf)} ₽ за 0,5 л`, rx, y + 61);
+    } else if (block.type === "footer") {
+      drawExportFooter(ctx, block);
+    }
+  }
+}
+
 function renderRecipesView() {
+  const back = renderBackToMore();
   if (state.recipes.length === 0) {
-    return `<div class="page">
+    return `<div class="page">${back}
       <section class="section">
         <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Браги, вина, бренди, кальвадос, бурбон, настойки и купажи. Состав можно пересчитать на нужный объём.</p></div></div>
         <div class="empty glass">
@@ -2670,7 +3739,7 @@ function renderRecipesView() {
       </button>`;
     })
     .join("");
-  return `<div class="page">
+  return `<div class="page">${back}
     <section class="section">
       <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Нажмите на рецепт, чтобы пересчитать состав или запланировать выдержку.</p></div><button class="btn btn-primary btn-small section-add" type="button" data-action="add-recipe">${icon("plus")}<span>Новый</span></button></div>
       <div class="list-stack">${cards}</div>
@@ -3340,16 +4409,6 @@ function openSettings() {
       </div>
     </div>
     <div class="settings-group">
-      <h3>Справочники</h3>
-      <div class="settings-actions">
-        <button class="setting-row" type="button" data-action="open-directory" data-dir="product"><span class="setting-icon">${icon("bottle")}</span><span>Виды напитков</span><span class="setting-meta">${state.directories.product.length}</span></button>
-        <button class="setting-row" type="button" data-action="open-directory" data-dir="raw"><span class="setting-icon">${icon("cube")}</span><span>Виды сырья</span><span class="setting-meta">${state.directories.raw.length}</span></button>
-        <button class="setting-row" type="button" data-action="open-directory" data-dir="storage"><span class="setting-icon">${icon("pin")}</span><span>Места хранения</span><span class="setting-meta">${state.directories.storage.length}</span></button>
-        <button class="setting-row" type="button" data-action="open-directory" data-dir="ingredient"><span class="setting-icon">${icon("cherry")}</span><span>Ингредиенты и фрукты</span><span class="setting-meta">${state.directories.ingredient.length}</span></button>
-      </div>
-      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья, места хранения и ингредиенты — они сразу появятся в форме позиции. Для видов и ингредиентов можно выбрать иконку и цвет.</p>
-    </div>
-    <div class="settings-group">
       <h3>Данные</h3>
       <div class="data-summary">
         <div class="data-stat"><strong>${state.items.length}</strong><span>${plural(state.items.length, "позиция", "позиции", "позиций")}</span></div>
@@ -3373,10 +4432,10 @@ function openSettings() {
     </div>
     <div class="settings-group">
       <h3>О приложении</h3>
-      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, справочников, рецептов и сроков выдержки. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
+      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, справочников, рецептов, сроков выдержки и прайс-листа. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
     </div>
   </div>`;
-  const sheet = openSheet({ title: "Настройки", subtitle: "Справочники, данные и оформление", body });
+  const sheet = openSheet({ title: "Настройки", subtitle: "Оформление, данные и установка", body });
   const fileInput = sheet.body.querySelector("#import-file");
   if (fileInput) {
     fileInput.addEventListener("change", () => {
@@ -3572,7 +4631,14 @@ const actions = {
   "delete-aging": (element) => deleteAgingFlow(element.dataset.id),
   "aging-ics": (element) => exportAgingIcs(element.dataset.id),
   "open-settings": () => openSettings(),
+  "open-directories": () => openDirectoriesHub(),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
+  "export-inventory-png": () => exportInventoryPng(),
+  "export-inventory-pdf": () => exportInventoryPdf(),
+  "export-inventory-csv": () => exportInventoryCsv(),
+  "export-prices-png": () => exportPricesPng(),
+  "export-prices-pdf": () => exportPricesPdf(),
+  "export-prices-csv": () => exportPricesCsv(),
   "export-backup": () => exportBackup(),
   "import-backup": () => {
     const fileInput = activeModal?.body.querySelector("#import-file");

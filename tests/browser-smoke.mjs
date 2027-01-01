@@ -106,16 +106,62 @@ const clickRowAction = (name, action) =>
     `(() => { const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)}); if (!row) throw new Error("Нет строки"); row.querySelector('.swipe-btn[data-action="${action}"]').click(); return true; })()`,
     { userGesture: true }
   );
-const waitForDownload = async (prefix, timeout = 6000) => {
+const waitForDownload = async (prefix, timeout = 6000, suffix = "") => {
   const started = Date.now();
   while (Date.now() - started < timeout) {
     const entries = await fs.readdir(downloads, { withFileTypes: true });
-    const file = entries.find((entry) => entry.isFile() && entry.name.startsWith(prefix) && !entry.name.endsWith(".crdownload"));
+    const file = entries.find(
+      (entry) =>
+        entry.isFile() &&
+        entry.name.startsWith(prefix) &&
+        (!suffix || entry.name.endsWith(suffix)) &&
+        !entry.name.endsWith(".crdownload")
+    );
     if (file) return path.join(downloads, file.name);
     await sleep(100);
   }
   throw new Error(`Не дождались файла ${prefix}`);
 };
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  const source = text.replace(/^\ufeff/, "");
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index];
+    if (quoted) {
+      if (character === '"' && source[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"') {
+      quoted = true;
+    } else if (character === ";") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\r" || character === "\n") {
+      if (character === "\r" && source[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.length > 0)) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+};
+const assertPngSignature = (buffer) =>
+  assert.deepEqual([...buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const setFileInput = async (selector, filePath) => {
   const document = await send("DOM.getDocument", { depth: -1, pierce: true });
   const match = await send("DOM.querySelector", { nodeId: document.root.nodeId, selector });
@@ -137,6 +183,10 @@ await sleep(400);
 
 assert.equal(await evaluate("document.documentElement.dataset.theme"), "light");
 assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 6);
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('#tabbar .tab-label')].map((el) => el.textContent.trim())"),
+  ["Запасы", "Отчёты", "Журнал", "Расчёт", "Выдержка", "Прочее"]
+);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await evaluate("Boolean(document.querySelector('.brand-mark img')) && document.querySelector('.brand-mark img').naturalWidth > 0"), true);
 assert.equal(await evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(247, 247, 248)");
@@ -145,13 +195,50 @@ assert.ok((await evaluate("getComputedStyle(document.querySelector('.brand-text 
 assert.ok((await evaluate("getComputedStyle(document.querySelector('.summary-item strong')).fontFamily")).includes("Bit Cell"));
 assert.equal((await evaluate("getComputedStyle(document.querySelector('.summary-item span')).fontFamily")).includes("Bit Cell"), false);
 assert.equal(await evaluate("document.fonts.ready.then(() => document.fonts.check('24px \"Bit Cell\"'))"), true);
-log("1. v3 shell: neutral background, accent #870047, Bit Cell headings only, provided barn icon");
+const glyphInk = await evaluate(`(() => {
+  const sample = (char) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 120;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '80px "Bit Cell"';
+    ctx.fillStyle = '#000';
+    ctx.fillText(char, 16, 95);
+    const data = ctx.getImageData(0, 0, 160, 120).data;
+    let ink = 0;
+    let hash = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] > 0) {
+        ink += 1;
+        hash = (hash * 31 + i + data[i]) >>> 0;
+      }
+    }
+    return { ink, hash };
+  };
+  return { i: sample('и'), y: sample('й') };
+})()`);
+assert.ok(glyphInk.y.ink > glyphInk.i.ink, "строчная «й» должна иметь бриф сверху и отличаться от «и»");
+assert.notEqual(glyphInk.y.hash, glyphInk.i.hash);
+assert.ok(
+  await evaluate(`Boolean([...document.querySelectorAll('meta[property="og:image"]')].find((meta) => meta.content.endsWith('/docs/social-preview.png')))`)
+);
+const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
+assert.equal(socialPreview, "image/png");
+log("1. v2.3 shell: six-item bottom navigation, accent #870047, Bit Cell, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
 
-await click("#settings-btn");
-await waitFor("document.querySelector('#settings-modal')");
+await switchTab("more");
+await waitFor("document.querySelectorAll('.more-row').length === 4");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('.more-title')].map((el) => el.textContent.trim())"),
+  ["Справочники", "Рецепты", "Прайс-лист", "Настройки"]
+);
+assert.ok((await evaluate("getComputedStyle(document.querySelector('.more-title')).fontFamily")).includes("Bit Cell"));
+await prepareScreenshot("02-more.png");
+await click('[data-action="open-directories"]');
+await waitFor("document.querySelector('.settings')");
 await click('[data-action="open-directory"][data-dir="product"]');
 await waitFor("document.querySelector('.dir-editor')");
 await setValue('#dir-add-form [name="dirName"]', "Тестовый бренди");
@@ -181,6 +268,7 @@ await waitFor(`!document.querySelector('[data-dir-input="${addedDir.id}"]')`);
 log("2. Directory editor: add, rename, icon/color picker, save and delete work");
 await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
+await switchTab("inventory");
 
 // ---------- Demo data and inventory summary ----------
 
@@ -207,6 +295,113 @@ assert.ok(brandyCard.includes("5 390 ₽"));
 log("3. Demo stocks and compact stock summary show positions, litres, value and sold revenue");
 await sleep(2600);
 await prepareScreenshot("03-inventory-demo.png");
+
+// ---------- More → price list automatic data and exports ----------
+
+await switchTab("more");
+await click('[data-action="go-tab"][data-tab="prices"]');
+await waitFor("document.querySelectorAll('.price-row').length === 6");
+const priceListText = await textOf(".price-groups");
+assert.ok(priceListText.includes("Яблочный бренди"));
+assert.ok(priceListText.includes("Вкус: Яблоки"));
+assert.ok(priceListText.includes("2 200 ₽/л"));
+assert.ok(priceListText.includes("1 100 ₽ за 0,5 л"));
+assert.ok(priceListText.includes("Яблоки + Груша"));
+assert.ok(priceListText.includes("Вишня + Шпанка"));
+assert.ok((await evaluate("getComputedStyle(document.querySelector('.price-name')).fontFamily")).includes("Bit Cell"));
+assert.ok((await evaluate("getComputedStyle(document.querySelector('.price-liter')).fontFamily")).includes("Bit Cell"));
+await prepareScreenshot("04-prices.png");
+
+await click('[data-action="export-prices-png"]');
+const pricesPngPath = await waitForDownload("ambarn-price-list-", 20000, ".png");
+const pricesPng = await fs.readFile(pricesPngPath);
+assertPngSignature(pricesPng);
+assert.ok(pricesPng.length > 10000);
+
+await click('[data-action="export-prices-pdf"]');
+const pricesPdfPath = await waitForDownload("ambarn-price-list-", 20000, ".pdf");
+const pricesPdf = await fs.readFile(pricesPdfPath);
+assert.equal(pricesPdf.subarray(0, 5).toString(), "%PDF-");
+assert.ok(pricesPdf.length > 50000);
+
+await click('[data-action="export-prices-csv"]');
+const pricesCsvPath = await waitForDownload("ambarn-price-list-", 20000, ".csv");
+const pricesCsvRaw = await fs.readFile(pricesCsvPath, "utf8");
+assert.ok(pricesCsvRaw.startsWith("\ufeff"));
+const priceRows = parseCsv(pricesCsvRaw);
+assert.deepEqual(priceRows[0], [
+  "Категория",
+  "Напиток",
+  "Вкусы и ингредиенты",
+  "Крепость, %",
+  "Цена за литр, ₽",
+  "Цена за 0,5 л, ₽"
+]);
+const brandyPriceRow = priceRows.find((row) => row[1] === "Яблочный бренди");
+assert.ok(brandyPriceRow);
+assert.equal(brandyPriceRow[0], "Бренди");
+assert.equal(brandyPriceRow[2], "Яблоки");
+assert.equal(brandyPriceRow[3], "44");
+assert.equal(brandyPriceRow[4], "2200");
+assert.equal(brandyPriceRow[5], "1100");
+assert.equal(priceRows.length, 7);
+log("3b. More → Прайс-лист is built from prices and flavors; PNG, PDF and CSV export work");
+
+// ---------- Inventory exports ----------
+
+await switchTab("inventory");
+await waitFor("document.querySelector('.inv-summary')");
+await click('[data-action="export-inventory-png"]');
+const stockPngPath = await waitForDownload("ambarn-zapasy-", 30000, ".png");
+const stockPng = await fs.readFile(stockPngPath);
+assertPngSignature(stockPng);
+assert.ok(stockPng.length > 15000);
+
+await click('[data-action="export-inventory-pdf"]');
+const stockPdfPath = await waitForDownload("ambarn-zapasy-", 30000, ".pdf");
+const stockPdf = await fs.readFile(stockPdfPath);
+assert.equal(stockPdf.subarray(0, 5).toString(), "%PDF-");
+assert.ok(stockPdf.length > 50000);
+
+await click('[data-action="export-inventory-csv"]');
+const stockCsvPath = await waitForDownload("ambarn-zapasy-", 20000, ".csv");
+const stockCsvRaw = await fs.readFile(stockCsvPath, "utf8");
+assert.ok(stockCsvRaw.startsWith("\ufeff"));
+const stockRows = parseCsv(stockCsvRaw);
+assert.deepEqual(stockRows[0], [
+  "ID",
+  "Тип",
+  "Название",
+  "Категория",
+  "Вкусы и ингредиенты",
+  "Количество",
+  "Единица",
+  "Крепость, %",
+  "Место хранения",
+  "Цена за литр, ₽",
+  "Стоимость остатка, ₽",
+  "Абсолютный спирт, л",
+  "Комментарий",
+  "Создано",
+  "Обновлено"
+]);
+assert.equal(stockRows.length, 11);
+const brandyStockRow = stockRows.find((row) => row[2] === "Яблочный бренди");
+assert.ok(brandyStockRow);
+assert.equal(brandyStockRow[1], "Продукт");
+assert.equal(brandyStockRow[3], "Бренди");
+assert.equal(brandyStockRow[4], "Яблоки");
+assert.equal(brandyStockRow[5], "2,45");
+assert.equal(brandyStockRow[6], "л");
+assert.equal(brandyStockRow[7], "44");
+assert.equal(brandyStockRow[9], "2200");
+assert.equal(brandyStockRow[10], "5390");
+assert.equal(brandyStockRow[11], "1,078");
+const rawStockRow = stockRows.find((row) => row[1] === "Сырьё");
+assert.ok(rawStockRow);
+assert.equal(rawStockRow[9], "");
+assert.equal(rawStockRow[10], "");
+log("3c. Export запасов: exhaustive CSV, PNG image and PDF with summary, flavors, prices and values");
 
 // ---------- Reports page ----------
 
@@ -410,7 +605,8 @@ assert.equal(await evaluate("document.querySelectorAll('.journal-card.is-undone'
 log("6b. Undo and redo/return of an operation work from the journal interface");
 await sleep(160);
 await prepareScreenshot("09-journal.png");
-await switchTab("recipes");
+await switchTab("more");
+await click('[data-action="go-tab"][data-tab="recipes"]');
 await waitFor("document.querySelectorAll('.recipe-card').length === 2");
 await switchTab("aging");
 await waitFor("document.querySelectorAll('.aging-card').length === 3");
@@ -428,8 +624,10 @@ await click("#theme-toggle");
 await waitFor("document.documentElement.dataset.theme === 'light'");
 
 // Directories used-protection + backup / clear / import.
-await click("#settings-btn");
-await waitFor("document.querySelector('#settings-modal')");
+await switchTab("more");
+await waitFor("document.querySelectorAll('.more-row').length === 4");
+await click('[data-action="open-directories"]');
+await waitFor("document.querySelector('.settings')");
 await click('[data-action="open-directory"][data-dir="storage"]');
 await waitFor("document.querySelector('.dir-editor')");
 assert.equal(await evaluate("document.querySelector('[data-dir-delete=\"loc_cellar\"]').disabled"), true);
@@ -437,6 +635,7 @@ await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
+assert.equal(await evaluate("document.querySelectorAll('#settings-modal [data-action=\"open-directory\"]').length"), 0);
 await click('[data-action="export-backup"]');
 const backupPath = await waitForDownload("ambarn-backup-");
 const backup = JSON.parse(await fs.readFile(backupPath, "utf8"));
@@ -464,7 +663,7 @@ await waitClosed();
 await sleep(220);
 state = await stored();
 assert.equal(state.sales.length, 5);
-log("8. Backup v3 with prices, sales and styled directories: export, clear and import work");
+log("8. Directories live in «Прочее»; backup v4 with prices, sales and styled directories exports, clears and imports");
 
 // ---------- Offline and single-file PC ----------
 
@@ -505,6 +704,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v3 BROWSER CHECKS PASSED");
+log("ALL v2.3 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);
