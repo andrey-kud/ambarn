@@ -1,5 +1,5 @@
 /* «Амбар» — offline-first service worker. Bump CACHE_VERSION on every deploy. */
-const CACHE_VERSION = "ambarn-v2.1.0";
+const CACHE_VERSION = "ambarn-v2.2.0";
 const APP_SHELL = [
   "./",
   "./index.html",

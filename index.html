@@ -6,7 +6,7 @@
     <title>Амбар — запасы, отчёты и калькуляторы</title>
     <meta
       name="description"
-      content="Офлайн-учёт продуктов и сырья для домашней винокурни: цена за литр, продажи, отчёты, справочники с иконками и цветами, калькуляторы, рецепты и сроки выдержки."
+      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, цена за литр, продажи, отчёты, справочники с иконками и цветами, калькуляторы, рецепты и сроки выдержки."
     />
     <meta name="theme-color" content="#f7f7f8" id="theme-color-meta" />
     <meta name="color-scheme" content="light dark" />
@@ -3194,102 +3194,6 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   font-size: 25px;
 }
 
-.brand-mark {
-  padding: 0;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-soft);
-}
-
-.brand-mark img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.journal-card.is-undone {
-  opacity: 0.62;
-}
-
-.journal-card.is-undone .journal-desc,
-.journal-card.is-undone .journal-top strong {
-  text-decoration: line-through;
-  text-decoration-color: var(--muted-2);
-}
-
-.journal-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 7px;
-}
-
-.journal-undo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--button-2-bg);
-  color: var(--accent);
-  font-size: 10.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.journal-undo svg {
-  width: 13px;
-  height: 13px;
-}
-
-.journal-undo:active {
-  transform: scale(0.95);
-}
-
-.journal-undo:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.undone-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .topbar,
-  .tabbar,
-  .sheet,
-  .toast {
-    background: var(--bg-elev);
-  }
-}
-
 /* ---------- v3: neutral theme, clear type, sales and reports ---------- */
 
 .brand-mark svg {
@@ -3880,13 +3784,284 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   font-size: 25px;
 }
 
+/* Large numbers and card titles use the pixel face too; small captions stay sans. */
+.kpi-value,
+.summary-item strong,
+.item-qty,
+.detail-value,
+.donut-center strong,
+.result-main strong,
+.aging-summary strong,
+.data-stat strong,
+.cat-name,
+.cat-value,
+.recipe-name,
+.aging-name,
+.sale-side strong {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+.kpi-value {
+  font-size: 34px;
+}
+
+.summary-item strong {
+  font-size: 24px;
+}
+
+.item-qty {
+  font-size: 26px;
+}
+
+.detail-value {
+  font-size: 27px;
+}
+
+.donut-center strong {
+  font-size: 26px;
+}
+
+.result-main strong {
+  font-size: 42px;
+}
+
+.aging-summary strong {
+  font-size: 28px;
+}
+
+.data-stat strong {
+  font-size: 25px;
+}
+
+.cat-name {
+  font-size: 18px;
+}
+
+.cat-value {
+  font-size: 17px;
+}
+
+.recipe-name {
+  font-size: 21px;
+}
+
+.aging-name {
+  font-size: 20px;
+}
+
+.sale-side strong {
+  font-size: 17px;
+}
+
+@media (max-width: 420px) {
+  .kpi-value {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 370px) {
+  .kpi-value {
+    font-size: 25px;
+  }
+
+  .summary-item strong {
+    font-size: 21px;
+  }
+
+  .item-qty {
+    font-size: 23px;
+  }
+}
+
+.ingredient-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--button-2-bg);
+}
+
+.ingredient-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 178px;
+  padding: 2px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ingredient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ingredient-chip:active {
+  transform: scale(0.96);
+}
+
+.ingredient-chip-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--cat-soft);
+  color: var(--cat);
+}
+
+.ingredient-chip-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ingredient-chip.is-active {
+  border-color: transparent;
+  background: var(--accent-grad);
+  box-shadow: 0 4px 10px rgba(135, 0, 71, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ingredient-chip.is-active .ingredient-chip-icon {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.meta-flavor {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.journal-undo.journal-redo {
+  border-color: var(--success-soft);
+  color: var(--success);
+}
+
+.journal-undo.journal-redo:hover {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.brand-mark {
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.journal-card.is-undone {
+  opacity: 0.62;
+}
+
+.journal-card.is-undone .journal-desc,
+.journal-card.is-undone .journal-top strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--muted-2);
+}
+
+.journal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.journal-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button-2-bg);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.journal-undo svg {
+  width: 13px;
+  height: 13px;
+}
+
+.journal-undo:active {
+  transform: scale(0.95);
+}
+
+.journal-undo:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.undone-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .topbar,
+  .tabbar,
+  .sheet,
+  .toast {
+    background: var(--bg-elev);
+  }
+}
+
     </style>
   </head>
   <body>
     <div class="app-shell" id="app">
       <header class="topbar">
         <div class="brand" aria-label="Амбар">
-          <span class="brand-mark" aria-hidden="true"><img src="data:image/png;base64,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" alt=""></span>
+          <span class="brand-mark" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADMklEQVR42u2av4tUVxTHv+fcN79nMrtrEA0obAwEEYMpLCJCSotASJFGMUWqFJZi2ErYQqytIghJZZHKJpDCvyBVgkFFEX/BQmKErOzszM7MO+dr8XZhdndcZlZ3dh/eWwwMzD3czzvne865541cxRnkeSlyviJABIgAESACvN8AyTuxIiISxnsWNCe5JwAEkrLfT1fG2lVAOaAAcJcBRCX13szsocNfHicpIiM8fELk2e0/Fxf+CVJ4Sz+8PYD2fOXQ6WNf/XJxrI0/fz3XXXha0xLN9kAIdfuempvrCEqguQRd6rW5p0SsSYDISAAiEjSI5juNEruaRglfiwchnD72eehOOM3XTIlCuOMAAhAQfHtrvjl7gE5RIa0y9QEAVQWQ5aIb311+fud+KVQAdGz56Bcnz1+fo7uoZhXj3E9z6VJbJWSSeHH36a1zVwpSwJhJaZse2P/5kebh/UPwVj/w4u8n6Z1nRdQIOFpozm747YcffzT4ta3pIjoHUDRMBKC/3KV75oFVGeu6ClCslqtaq4QaATEWq6VNIcRMCFnu6re7E9WAqIgqwA3nHjyfu7s4AfchIhGVzFtCiOqb7MRuNAJEgAgQASJABHgPphJDr5oSVhtPgYpqzgC6rXbXWmog0EWrv9zJGcCRU591p2aKoQygZ52DJz/ND4AIgLPXfxwaV7nxAMl1NxPBSCOjPSRiEQiQ3yxE98HLrQh2KBHtZBrNaR3IphK/Xrq28PBRUcsAVrzzyYnj38z/MOrwdHcBsgM++P2PV3fvVVAH0MHSvpcJ5lfHuvkIoWqzrmEmm0qUrVBv1HMmYjc3M4MRMDN3j81cBIgAEeAdZiE399QGhrsb3+FtnJKTnhrdRbnZFEg3nyhAZbqhSdjKs4VkoB2lFhNNAjBkS2anOtWYCAABQCi/Xbi21IQQQyorScG/D59Po0QngQSl//56fPP7K8vshU0uIKkiiy//DwggifG6WNnef+Y6aK2gv1UlRr2M4poTxJG20Erh8kYthgYaOn4Lvs0QqoVmY8uuxs0G+mmqJNNhZosrAkk34wRFPKboSEsNMY1GgAgQASJABIgA69drdUVaSN676QYAAAAASUVORK5CYII=" alt=""></span>
           <div class="brand-text">
             <h1 id="view-title">Запасы</h1>
             <p id="view-subtitle">Учёт в одном месте</p>
@@ -4147,8 +4322,8 @@ const S = (() => {
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 const STORAGE_KEY = "ambarn.v1";
-const APP_VERSION = "2.1.0";
-const STATE_VERSION = 3;
+const APP_VERSION = "2.2.0";
+const STATE_VERSION = 4;
 
 const UNITS = ["л", "мл", "кг", "г", "шт"];
 
@@ -4179,6 +4354,13 @@ const DIRECTORY_META = {
     singular: "место хранения",
     addPlaceholder: "Например, Теплица",
     empty: "Мест хранения пока нет"
+  },
+  ingredient: {
+    title: "Ингредиенты и фрукты",
+    subtitle: "Яблоки, вишня, ягоды, виноград, зерно и другие основы вкуса напитков.",
+    singular: "ингредиент / вкус",
+    addPlaceholder: "Например, Груша дичка",
+    empty: "Ингредиентов пока нет"
   }
 };
 
@@ -4236,7 +4418,19 @@ const DIRECTORY_ICON_KEYS = [
   "tag",
   "pin",
   "home",
-  "star"
+  "star",
+  "cocktail",
+  "tumbler",
+  "champagne",
+  "mug",
+  "decanter",
+  "cherry",
+  "strawberry",
+  "berry",
+  "pear",
+  "plum",
+  "honey",
+  "leaf"
 ];
 
 const DEFAULT_ICON_BY_ID = {
@@ -4246,11 +4440,11 @@ const DEFAULT_ICON_BY_ID = {
   prod_wine: "glass",
   prod_tincture: "bottle",
   prod_nalivka: "glass",
-  prod_liqueur: "glass",
+  prod_liqueur: "cocktail",
   prod_distillate: "flask",
   prod_raw_spirit: "flask",
   prod_mash: "bubbles",
-  prod_drink: "glass",
+  prod_drink: "tumbler",
   prod_other: "tag",
   raw_sugar: "cube",
   raw_yeast: "bubbles",
@@ -4268,11 +4462,36 @@ const DEFAULT_ICON_BY_ID = {
   loc_cellar: "pin",
   loc_pantry: "archive",
   loc_garage: "home",
-  loc_cabinet: "archive"
+  loc_cabinet: "archive",
+  ing_apple: "apple",
+  ing_pear: "pear",
+  ing_cherry: "cherry",
+  ing_sweet_cherry: "cherry",
+  ing_shpanka: "cherry",
+  ing_raspberry: "berry",
+  ing_strawberry: "strawberry",
+  ing_gooseberry: "berry",
+  ing_mulberry: "berry",
+  ing_grapes: "grapes",
+  ing_plum: "plum",
+  ing_alyche: "plum",
+  ing_wheat: "grain",
+  ing_rye: "grain",
+  ing_barley: "grain",
+  ing_corn: "grain",
+  ing_apricot: "apple",
+  ing_peach: "apple",
+  ing_currant: "berry",
+  ing_blackberry: "berry",
+  ing_blueberry: "berry",
+  ing_cranberry: "berry",
+  ing_honey: "honey",
+  ing_oak: "leaf",
+  ing_other: "tag"
 };
 
 function defaultIconFor(type, id = "") {
-  return DEFAULT_ICON_BY_ID[id] || (type === "product" ? "bottle" : type === "storage" ? "pin" : "cube");
+  return DEFAULT_ICON_BY_ID[id] || (type === "product" ? "bottle" : type === "storage" ? "pin" : type === "ingredient" ? "apple" : "cube");
 }
 
 function defaultDirectories() {
@@ -4283,11 +4502,11 @@ function defaultDirectories() {
     ["prod_wine", "Вино", "#8e24aa", "glass"],
     ["prod_tincture", "Настойка", "#d81b60", "bottle"],
     ["prod_nalivka", "Наливка", "#ec407a", "glass"],
-    ["prod_liqueur", "Ликёр", "#ab47bc", "glass"],
+    ["prod_liqueur", "Ликёр", "#ab47bc", "cocktail"],
     ["prod_distillate", "Дистиллят", "#00897b", "flask"],
     ["prod_raw_spirit", "Спирт-сырец", "#1e88e5", "flask"],
     ["prod_mash", "Брага", "#43a047", "bubbles"],
-    ["prod_drink", "Напиток", "#00838f", "glass"],
+    ["prod_drink", "Напиток", "#00838f", "tumbler"],
     ["prod_other", "Другое", "#78909c", "tag"]
   ];
   const raw = [
@@ -4311,8 +4530,40 @@ function defaultDirectories() {
     ["loc_garage", "Гараж", "#607d8b", "home"],
     ["loc_cabinet", "Шкаф", "#ab47bc", "archive"]
   ];
+  const ingredient = [
+    ["ing_apple", "Яблоки", "#e53935", "apple"],
+    ["ing_pear", "Груша", "#8bc34a", "pear"],
+    ["ing_cherry", "Вишня", "#c62828", "cherry"],
+    ["ing_sweet_cherry", "Черешня", "#ad1457", "cherry"],
+    ["ing_shpanka", "Шпанка", "#e91e63", "cherry"],
+    ["ing_raspberry", "Малина", "#d81b60", "berry"],
+    ["ing_strawberry", "Клубника", "#ec407a", "strawberry"],
+    ["ing_gooseberry", "Крыжовник", "#7cb342", "berry"],
+    ["ing_mulberry", "Шелковица", "#6a1b9a", "berry"],
+    ["ing_grapes", "Виноград", "#8e24aa", "grapes"],
+    ["ing_plum", "Слива", "#7b1fa2", "plum"],
+    ["ing_alyche", "Алыча", "#f4511e", "plum"],
+    ["ing_apricot", "Абрикос", "#fb8c00", "apple"],
+    ["ing_peach", "Персик", "#ff8a65", "apple"],
+    ["ing_currant", "Смородина", "#c2185b", "berry"],
+    ["ing_blackberry", "Ежевика", "#4a148c", "berry"],
+    ["ing_blueberry", "Черника", "#3949ab", "berry"],
+    ["ing_cranberry", "Клюква", "#b71c1c", "berry"],
+    ["ing_wheat", "Пшеница", "#fbc02d", "grain"],
+    ["ing_rye", "Рожь", "#8d6e63", "grain"],
+    ["ing_barley", "Ячмень", "#a1887f", "grain"],
+    ["ing_corn", "Кукуруза", "#f9a825", "grain"],
+    ["ing_honey", "Мёд", "#f9a825", "honey"],
+    ["ing_oak", "Дубовая щепа", "#795548", "leaf"],
+    ["ing_other", "Другое", "#78909c", "tag"]
+  ];
   const toEntries = (list) => list.map(([id, name, color, icon]) => ({ id, name, color, icon }));
-  return { product: toEntries(product), raw: toEntries(raw), storage: toEntries(storage) };
+  return {
+    product: toEntries(product),
+    raw: toEntries(raw),
+    storage: toEntries(storage),
+    ingredient: toEntries(ingredient)
+  };
 }
 
 const LEGACY_CATEGORY_MAP = {
@@ -4442,6 +4693,9 @@ function locationName(state, id) {
 
 function directoryUsageCount(state, type, id) {
   if (type === "storage") return state.items.filter((item) => item.locationId === id).length;
+  if (type === "ingredient") {
+    return state.items.filter((item) => Array.isArray(item.ingredientIds) && item.ingredientIds.includes(id)).length;
+  }
   return state.items.filter((item) => item.kind === type && item.category === id).length;
 }
 
@@ -4612,7 +4866,8 @@ function normalizeDirectories(rawDirectories, legacy, migrateStyles) {
   return {
     product: normalizeDirectoryList(rawDirectories.product, defaults.product, "product", migrateStyles),
     raw: normalizeDirectoryList(rawDirectories.raw, defaults.raw, "raw", migrateStyles),
-    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage, "storage", migrateStyles)
+    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage, "storage", migrateStyles),
+    ingredient: normalizeDirectoryList(rawDirectories.ingredient, defaults.ingredient, "ingredient", migrateStyles)
   };
 }
 
@@ -4654,6 +4909,7 @@ function normalizeState(raw) {
   const migrateStyles = !legacy && rawVersion < 3;
   const directories = normalizeDirectories(raw.directories, legacy, migrateStyles);
   const storageIds = idList(directories, "storage");
+  const ingredientIdsSet = idList(directories, "ingredient");
 
   const items = rawItems
     .map((source) => {
@@ -4676,6 +4932,15 @@ function normalizeState(raw) {
       const rawPrice = toNumber(source?.pricePerLiter);
       const pricePerLiter =
         kind === "product" && volumeLiters(qty, unit) !== null && rawPrice !== null && rawPrice > 0 ? rawPrice : null;
+      const ingredientSource = Array.isArray(source?.ingredientIds)
+        ? source.ingredientIds
+        : source?.ingredientId
+          ? [source.ingredientId]
+          : [];
+      const ingredientIds =
+        kind === "product"
+          ? [...new Set(ingredientSource.map(cleanText).filter((id) => ingredientIdsSet.has(id)))]
+          : [];
       return {
         id: cleanText(source?.id) || uid("item"),
         name: cleanText(source?.name) || entry?.name || "Без названия",
@@ -4685,6 +4950,7 @@ function normalizeState(raw) {
         qty,
         abv,
         pricePerLiter,
+        ingredientIds,
         locationId,
         notes: typeof source?.notes === "string" ? source.notes : "",
         createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
@@ -4889,6 +5155,18 @@ function buildItemFields(state, input) {
       if (parsedPrice > 0) pricePerLiter = parsedPrice;
     }
   }
+  const ingredientIds = [];
+  if (input.kind === "product") {
+    const rawIds = Array.isArray(input?.ingredientIds) ? input.ingredientIds : [];
+    for (const rawId of rawIds) {
+      const id = cleanText(rawId);
+      if (!id || ingredientIds.includes(id)) continue;
+      if (!findDirectoryEntry(state, "ingredient", id)) {
+        throw new Error("Выбранный ингредиент не найден в справочнике вкусов.");
+      }
+      ingredientIds.push(id);
+    }
+  }
   return {
     name: cleanText(input?.name) || category.name,
     kind: input.kind,
@@ -4897,6 +5175,7 @@ function buildItemFields(state, input) {
     qty: round6(qty),
     abv,
     pricePerLiter,
+    ingredientIds,
     locationId: resolveStorageId(state, input?.locationId),
     notes: typeof input?.notes === "string" ? input.notes.trim() : ""
   };
@@ -4917,7 +5196,8 @@ function createItem(state, input) {
     unit: item.unit,
     abv: item.abv,
     after: item.qty,
-    note: "Начальный остаток"
+    note: "Начальный остаток",
+    meta: { before: null, afterItem: snapshotItem(item), removed: false }
   });
   return item;
 }
@@ -4968,6 +5248,7 @@ function snapshotItem(item) {
     qty: item.qty,
     abv: item.abv ?? null,
     pricePerLiter: item.pricePerLiter ?? null,
+    ingredientIds: Array.isArray(item.ingredientIds) ? [...item.ingredientIds] : [],
     locationId: item.locationId ?? null,
     notes: item.notes || ""
   };
@@ -4994,6 +5275,10 @@ function restoreItemFromSnapshot(state, itemId, snapshot) {
   const abv = volumeLiters(qty, unit) !== null && rawAbv !== null && rawAbv > 0 ? Math.min(100, rawAbv) : null;
   const rawPrice = toNumber(snapshot.pricePerLiter);
   const pricePerLiter = kind === "product" && volumeLiters(qty, unit) !== null && rawPrice !== null && rawPrice > 0 ? rawPrice : null;
+  const ingredientIds =
+    kind === "product" && Array.isArray(snapshot.ingredientIds)
+      ? [...new Set(snapshot.ingredientIds.map(cleanText).filter((id) => findDirectoryEntry(state, "ingredient", id)))]
+      : [];
   const timestamp = nowIso();
   const restored = {
     id: itemId,
@@ -5004,6 +5289,7 @@ function restoreItemFromSnapshot(state, itemId, snapshot) {
     qty,
     abv,
     pricePerLiter,
+    ingredientIds,
     locationId,
     notes: typeof snapshot.notes === "string" ? snapshot.notes : "",
     createdAt: timestamp,
@@ -5040,6 +5326,7 @@ function applyOperation(state, itemId, type, amountInput, note = "") {
   item.updatedAt = nowIso();
   let removed = false;
   if (type !== "in") removed = removeIfEmpty(state, item);
+  const afterItem = snapshotItem(item);
   addLog(state, {
     type,
     itemId: item.id,
@@ -5051,7 +5338,7 @@ function applyOperation(state, itemId, type, amountInput, note = "") {
     abv: item.abv,
     after: item.qty,
     note,
-    meta: { before, removed }
+    meta: { before, afterItem, removed }
   });
   return { item, removed };
 }
@@ -5086,6 +5373,7 @@ function sellItem(state, itemId, input) {
     }
   }
   const category = findDirectoryEntry(state, "product", item.category);
+  const afterItem = snapshotItem(item);
   const sale = {
     id: uid("sale"),
     at: timestamp,
@@ -5114,7 +5402,7 @@ function sellItem(state, itemId, input) {
     abv: item.abv,
     after: item.qty,
     note,
-    meta: { saleId: sale.id, pricePerLiter, volumeL, amount: money, removed, before }
+    meta: { saleId: sale.id, pricePerLiter, volumeL, amount: money, removed, before, afterItem, saleSnapshot: { ...sale } }
   });
   return { item, sale, removed, amount: money };
 }
@@ -5152,12 +5440,17 @@ function transferItem(state, sourceId, input) {
       input.targetKind === "product" && isVolumeUnit(source.unit) && source.kind === "product"
         ? source.pricePerLiter ?? null
         : null,
+    ingredientIds:
+      input.targetKind === "product" && source.kind === "product" && Array.isArray(source.ingredientIds)
+        ? source.ingredientIds.filter((id) => findDirectoryEntry(state, "ingredient", id))
+        : [],
     locationId: targetLocationId,
     notes: `Перемещено из «${source.name}»${note ? ` · ${note}` : ""}`,
     createdAt: timestamp,
     updatedAt: timestamp
   };
   state.items.unshift(moved);
+  const sourceAfter = snapshotItem(source);
   addLog(state, {
     type: "transfer",
     itemId: source.id,
@@ -5176,7 +5469,9 @@ function transferItem(state, sourceId, input) {
       toLocationId: moved.locationId,
       targetItemId: moved.id,
       sourceRemoved,
-      before
+      before,
+      afterItem: sourceAfter,
+      toSnapshot: snapshotItem(moved)
     }
   });
   return { source, moved, sourceRemoved };
@@ -5226,12 +5521,18 @@ function processItem(state, sourceId, input) {
     unit: source.unit,
     abv: productAbv,
     pricePerLiter: null,
+    ingredientIds:
+      source.kind === "product" && Array.isArray(source.ingredientIds)
+        ? source.ingredientIds.filter((id) => findDirectoryEntry(state, "ingredient", id))
+        : [],
     locationId: productLocationId,
     notes: `Получено при перегонке из «${source.name}»${note ? ` · ${note}` : ""}`,
     createdAt: timestamp,
     updatedAt: timestamp
   };
   state.items.unshift(product);
+  const sourceAfter = snapshotItem(source);
+  const productAfter = snapshotItem(product);
   addLog(state, {
     type: "process",
     itemId: source.id,
@@ -5255,7 +5556,9 @@ function processItem(state, sourceId, input) {
       lossAsL: round6(lossAs),
       sourceRemoved,
       before,
-      undoGroup
+      undoGroup,
+      afterItem: sourceAfter,
+      productSnapshot: productAfter
     }
   });
   addLog(state, {
@@ -5277,7 +5580,9 @@ function processItem(state, sourceId, input) {
       fromAbv: source.abv,
       productItemId: product.id,
       lossAsL: round6(lossAs),
-      undoGroup
+      undoGroup,
+      afterItem: productAfter,
+      productSnapshot: productAfter
     }
   });
   return { source, product, lossAs, sourceRemoved };
@@ -5395,6 +5700,250 @@ function undoOperation(state, operationId) {
   }
 
   throw new Error("Этот тип операции нельзя отменить.");
+}
+
+function redoOperation(state, operationId) {
+  const operation = state.operations.find((candidate) => candidate.id === operationId);
+  if (!operation) throw new Error("Операция не найдена.");
+  if (!operation.meta?.undone) throw new Error("Операция уже активна.");
+  const meta = operation.meta || {};
+  const before = meta.before || null;
+  const afterItem = meta.afterItem || null;
+  const timestamp = nowIso();
+  const markActive = (operations) => {
+    for (const item of operations) {
+      item.meta = { ...(item.meta || {}) };
+      delete item.meta.undone;
+      delete item.meta.undoneAt;
+    }
+  };
+
+  if (operation.type === "in") {
+    const existing = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (existing) {
+      existing.qty = round6(existing.qty + operation.qty);
+      existing.updatedAt = timestamp;
+    } else if (afterItem && afterItem.qty > 0) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, afterItem);
+      restored.updatedAt = timestamp;
+    } else if (before && before.qty > 0) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, before);
+      restored.qty = round6(restored.qty + operation.qty);
+      restored.updatedAt = timestamp;
+    } else {
+      throw new Error("Недостаточно данных для повтора старой операции прихода.");
+    }
+    markActive([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "out" || operation.type === "loss") {
+    const existing = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (existing) {
+      if (existing.qty + 1e-9 < operation.qty) {
+        throw new Error("Нельзя повторить операцию: остатка уже недостаточно.");
+      }
+      existing.qty = round6(existing.qty - operation.qty);
+      existing.updatedAt = timestamp;
+      removeIfEmpty(state, existing);
+    } else if (afterItem && afterItem.qty > 0) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, afterItem);
+      restored.updatedAt = timestamp;
+    } else if (before) {
+      if (before.qty + 1e-9 < operation.qty) {
+        throw new Error("Нельзя повторить операцию: остатка уже недостаточно.");
+      }
+      const restored = restoreItemFromSnapshot(state, operation.itemId, before);
+      restored.qty = round6(restored.qty - operation.qty);
+      restored.updatedAt = timestamp;
+      removeIfEmpty(state, restored);
+    } else {
+      throw new Error("Недостаточно данных для повтора старой операции.");
+    }
+    markActive([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "adjust") {
+    const existing = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (existing) {
+      const newQty = round6(existing.qty + operation.delta);
+      if (newQty < -1e-9) throw new Error("Нельзя повторить корректировку: остатка уже недостаточно.");
+      existing.qty = Math.max(0, newQty);
+      existing.updatedAt = timestamp;
+      removeIfEmpty(state, existing);
+    } else if (afterItem && afterItem.qty > 0) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, afterItem);
+      restored.updatedAt = timestamp;
+    } else if (before) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, before);
+      const newQty = round6(restored.qty + operation.delta);
+      if (newQty < -1e-9) throw new Error("Нельзя повторить корректировку: остатка уже недостаточно.");
+      restored.qty = Math.max(0, newQty);
+      restored.updatedAt = timestamp;
+      removeIfEmpty(state, restored);
+    } else {
+      throw new Error("Недостаточно данных для повтора старой корректировки.");
+    }
+    markActive([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "sale") {
+    const saleId = meta.saleSnapshot?.id || meta.saleId || uid("sale");
+    if (state.sales.some((sale) => sale.id === saleId)) {
+      throw new Error("Запись о продаже уже восстановлена.");
+    }
+    const existing = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (existing) {
+      if (existing.qty + 1e-9 < operation.qty) {
+        throw new Error("Нельзя повторить продажу: остатка уже недостаточно.");
+      }
+    } else if (afterItem && afterItem.qty > 0) {
+      // The item existed after the sale: restoring the post-sale snapshot is enough.
+    } else if (before && before.qty + 1e-9 >= operation.qty) {
+      // The item will be restored and the sale quantity subtracted.
+    } else {
+      throw new Error("Недостаточно данных для повтора старой продажи.");
+    }
+    if (existing) {
+      existing.qty = round6(existing.qty - operation.qty);
+      existing.updatedAt = timestamp;
+      removeIfEmpty(state, existing);
+    } else if (afterItem && afterItem.qty > 0) {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, afterItem);
+      restored.updatedAt = timestamp;
+    } else {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, before);
+      restored.qty = round6(restored.qty - operation.qty);
+      restored.updatedAt = timestamp;
+      removeIfEmpty(state, restored);
+    }
+    const categoryEntry = findDirectoryEntry(state, "product", operation.category);
+    const saleSnapshot = meta.saleSnapshot
+      ? { ...meta.saleSnapshot }
+      : {
+          id: saleId,
+          at: operation.at,
+          itemId: operation.itemId,
+          itemName: operation.itemName,
+          category: operation.category,
+          categoryName: categoryEntry?.name || "Без категории",
+          unit: operation.unit,
+          qty: operation.qty,
+          volumeL: meta.volumeL ?? volumeLiters(operation.qty, operation.unit) ?? 0,
+          pricePerLiter: meta.pricePerLiter ?? 0,
+          amount: meta.amount ?? 0,
+          note: operation.note || "",
+          createdAt: nowIso()
+        };
+    saleSnapshot.id = saleId;
+    state.sales.unshift(saleSnapshot);
+    meta.saleId = saleId;
+    markActive([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "transfer") {
+    const targetId = meta.targetItemId;
+    if (!targetId) throw new Error("Не удалось найти цель перемещения.");
+    const existingSource = state.items.find((candidate) => candidate.id === operation.itemId);
+    if (existingSource) {
+      if (existingSource.qty + 1e-9 < operation.qty) {
+        throw new Error("Нельзя повторить перемещение: остатка уже недостаточно.");
+      }
+    } else if (!before || before.qty + 1e-9 < operation.qty) {
+      throw new Error("Недостаточно данных для повтора старого перемещения.");
+    }
+    const targetSnapshot = meta.toSnapshot || {
+      name: meta.toName || operation.itemName,
+      kind: meta.toKind || "product",
+      category: meta.toCategory || "prod_other",
+      unit: operation.unit,
+      qty: operation.qty,
+      abv: operation.abv ?? null,
+      pricePerLiter: before?.pricePerLiter ?? null,
+      locationId: meta.toLocationId ?? null,
+      notes: `Перемещено из «${operation.itemName}»${operation.note ? ` · ${operation.note}` : ""}`
+    };
+    if (existingSource) {
+      existingSource.qty = round6(existingSource.qty - operation.qty);
+      existingSource.updatedAt = timestamp;
+      removeIfEmpty(state, existingSource);
+    } else {
+      const restored = restoreItemFromSnapshot(state, operation.itemId, before);
+      restored.qty = round6(restored.qty - operation.qty);
+      restored.updatedAt = timestamp;
+      removeIfEmpty(state, restored);
+    }
+    const existingTarget = state.items.find((candidate) => candidate.id === targetId);
+    if (existingTarget) {
+      existingTarget.qty = round6(existingTarget.qty + operation.qty);
+      existingTarget.updatedAt = timestamp;
+    } else {
+      const restoredTarget = restoreItemFromSnapshot(state, targetId, targetSnapshot);
+      restoredTarget.updatedAt = timestamp;
+    }
+    markActive([operation]);
+    return { operation };
+  }
+
+  if (operation.type === "process") {
+    let group;
+    if (meta.undoGroup) {
+      group = state.operations.filter((candidate) => candidate.type === "process" && candidate.meta?.undoGroup === meta.undoGroup);
+    } else {
+      const productId = meta.productItemId || operation.itemId;
+      group = state.operations.filter(
+        (candidate) => candidate.type === "process" && (candidate.meta?.productItemId === productId || candidate.id === operation.id)
+      );
+    }
+    if (!group.some((candidate) => candidate.id === operation.id)) group = [operation, ...group];
+    if (!group.every((candidate) => candidate.meta?.undone)) throw new Error("Операция уже активна.");
+    const sourceOp =
+      group.find((candidate) => candidate.meta?.direction === "out" || (candidate.meta?.direction === undefined && candidate.delta < 0)) ||
+      (operation.delta < 0 ? operation : null);
+    const productOp =
+      group.find((candidate) => candidate.meta?.direction === "in" || (candidate.meta?.direction === undefined && candidate.delta > 0)) ||
+      (operation.delta > 0 ? operation : null);
+    if (!sourceOp || !productOp) throw new Error("Не удалось найти связанные операции перегонки.");
+    const sourceBefore = sourceOp.meta?.before || null;
+    const existingSource = state.items.find((candidate) => candidate.id === sourceOp.itemId);
+    if (existingSource) {
+      if (existingSource.qty + 1e-9 < sourceOp.qty) {
+        throw new Error("Нельзя повторить перегонку: исходника уже недостаточно.");
+      }
+    } else if (!sourceBefore || sourceBefore.qty + 1e-9 < sourceOp.qty) {
+      throw new Error("Недостаточно данных для повтора старой перегонки.");
+    }
+    const productId = productOp.itemId || productOp.meta?.productItemId;
+    const productSnapshot = sourceOp.meta?.productSnapshot || productOp.meta?.productSnapshot || null;
+    const existingProduct = state.items.find((candidate) => candidate.id === productId);
+    if (!existingProduct && !productSnapshot) {
+      throw new Error("Недостаточно данных для повтора старой перегонки: нет снимка продукта.");
+    }
+    if (existingSource) {
+      existingSource.qty = round6(existingSource.qty - sourceOp.qty);
+      existingSource.updatedAt = timestamp;
+      removeIfEmpty(state, existingSource);
+    } else {
+      const restored = restoreItemFromSnapshot(state, sourceOp.itemId, sourceBefore);
+      restored.qty = round6(restored.qty - sourceOp.qty);
+      restored.updatedAt = timestamp;
+      removeIfEmpty(state, restored);
+    }
+    if (existingProduct) {
+      existingProduct.qty = round6(existingProduct.qty + productOp.qty);
+      existingProduct.updatedAt = timestamp;
+    } else {
+      const restoredProduct = restoreItemFromSnapshot(state, productId, productSnapshot);
+      restoredProduct.updatedAt = timestamp;
+    }
+    markActive(group);
+    return { operation, group };
+  }
+
+  throw new Error("Этот тип операции нельзя вернуть.");
 }
 
 function deleteItem(state, id) {
@@ -5549,6 +6098,7 @@ function createDemoState() {
     qty: 3.2,
     abv: 44,
     pricePerLiter: 2200,
+    ingredientIds: ["ing_apple"],
     locationId: "loc_cellar",
     notes: "Бочка №2, выдержка с октября"
   });
@@ -5560,6 +6110,7 @@ function createDemoState() {
     qty: 5.5,
     abv: 42,
     pricePerLiter: 1900,
+    ingredientIds: ["ing_apple", "ing_pear"],
     locationId: "loc_cellar",
     notes: "Двойная перегонка, партия №7"
   });
@@ -5571,6 +6122,7 @@ function createDemoState() {
     qty: 1.75,
     abv: 50,
     pricePerLiter: 1500,
+    ingredientIds: ["ing_corn", "ing_rye"],
     locationId: "loc_bath",
     notes: "Экспериментальная партия"
   });
@@ -5582,6 +6134,7 @@ function createDemoState() {
     qty: 18,
     abv: 12,
     pricePerLiter: 450,
+    ingredientIds: ["ing_grapes"],
     locationId: "loc_cellar",
     notes: "Брожение завершено"
   });
@@ -5593,6 +6146,7 @@ function createDemoState() {
     qty: 1.5,
     abv: 36,
     pricePerLiter: 1200,
+    ingredientIds: ["ing_cherry", "ing_shpanka"],
     locationId: "loc_kitchen",
     notes: "На дистилляте 45%, сахар по вкусу"
   });
@@ -5604,6 +6158,7 @@ function createDemoState() {
     qty: 6,
     abv: 28,
     pricePerLiter: 400,
+    ingredientIds: ["ing_apple"],
     locationId: "loc_cellar",
     notes: "Первая перегонка"
   });
@@ -5712,7 +6267,7 @@ function createDemoState() {
   return state;
 }
 
-return { STORAGE_KEY, APP_VERSION, STATE_VERSION, UNITS, KINDS, KIND_LIST, DIRECTORY_META, RECIPE_KINDS, INGREDIENT_UNITS, OPERATION_TYPES, COLOR_PALETTE, DIRECTORY_ICON_KEYS, uid, nowIso, toNumber, round6, isVolumeUnit, volumeLiters, massKg, itemAbsoluteAlcohol, totalAbsoluteAlcohol, aggregateItems, directoryEntries, findDirectoryEntry, findCategory, categoryName, locationName, directoryUsageCount, addDirectoryEntry, updateDirectoryEntryStyle, renameDirectoryEntry, deleteDirectoryEntry, todayStr, isValidDateStr, parseLocalDate, addDays, daysBetween, agingInfo, defaultState, normalizeState, loadState, saveState, createItem, updateItem, applyOperation, sellItem, transferItem, processItem, undoOperation, deleteItem, clearJournal, resetData, recipeKindById, createRecipe, updateRecipe, deleteRecipe, createAging, updateAging, deleteAging, makeBackup, parseBackup, createDemoState };
+return { STORAGE_KEY, APP_VERSION, STATE_VERSION, UNITS, KINDS, KIND_LIST, DIRECTORY_META, RECIPE_KINDS, INGREDIENT_UNITS, OPERATION_TYPES, COLOR_PALETTE, DIRECTORY_ICON_KEYS, uid, nowIso, toNumber, round6, isVolumeUnit, volumeLiters, massKg, itemAbsoluteAlcohol, totalAbsoluteAlcohol, aggregateItems, directoryEntries, findDirectoryEntry, findCategory, categoryName, locationName, directoryUsageCount, addDirectoryEntry, updateDirectoryEntryStyle, renameDirectoryEntry, deleteDirectoryEntry, todayStr, isValidDateStr, parseLocalDate, addDays, daysBetween, agingInfo, defaultState, normalizeState, loadState, saveState, createItem, updateItem, applyOperation, sellItem, transferItem, processItem, undoOperation, redoOperation, deleteItem, clearJournal, resetData, recipeKindById, createRecipe, updateRecipe, deleteRecipe, createAging, updateAging, deleteAging, makeBackup, parseBackup, createDemoState };
 })();
 
 
@@ -5752,6 +6307,19 @@ const ICONS = {
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
   cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  cocktail: '<path d="M4 4h16l-8 9-8-9Z"/><path d="M12 13v6M8 21h8"/><path d="M16 4l4-2"/>',
+  tumbler: '<path d="M6 4h12l-1 16H7L6 4Z"/><path d="M7 10h10"/>',
+  champagne: '<path d="M8 3h8l-1 9a3 3 0 0 1-6 0L8 3Z"/><path d="M12 15v5M9 21h6"/>',
+  mug: '<path d="M5 6h12v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6Z"/><path d="M17 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M8 10h6"/>',
+  decanter: '<path d="M10 3h4v4l4 6a6 6 0 0 1-5 9h-2a6 6 0 0 1-5-9l4-6V3Z"/><path d="M8 14h8"/>',
+  cherry: '<circle cx="8" cy="16" r="3.2"/><circle cx="16" cy="16" r="3.2"/><path d="M8 13c0-4 2-7 7-10M16 13c0-3 1-6 4-8"/>',
+  strawberry: '<path d="M12 21c-4-3-7-6-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4-3 7-7 10Z"/><path d="M9 4h6M12 4V2"/><path d="M10 11h.01M14 11h.01M11 15h.01M15 15h.01M12 8h.01"/>',
+  berry: '<circle cx="12" cy="8" r="2"/><circle cx="8" cy="11.5" r="2"/><circle cx="16" cy="11.5" r="2"/><circle cx="10" cy="15.5" r="2"/><circle cx="14" cy="15.5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M12 6c1-2 3-3 5-3"/>',
+  pear: '<path d="M12 3c0 3-2 4-3 6-3 4-4 8-2 10 2 2 6 2 8 0 2-2 1-6-2-10-1-2-3-3-3-6Z"/><path d="M12 3c1-1 3-1 4 1"/>',
+  plum: '<circle cx="12" cy="15" r="6"/><path d="M12 9c0-3 2-5 5-6"/><path d="M9 13c0-1 1-2 2-2"/>',
+  honey: '<path d="M7 9h10l1 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 9Z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/><path d="M9 13h6"/>',
+  leaf: '<path d="M5 21c5-2 9-6 12-12"/><path d="M9 13c-2-1-3-3-3-5 2 0 4 1 5 3M13 9c-1-2 0-4 2-6 1 2 1 4-1 6M15 17c2 0 4-1 5-3-2-1-4-1-6 1"/>',
   reports: '<path d="M5 20V10M12 20V4M19 20v-8"/>',
   bubbles:
     '<circle cx="8" cy="15" r="3.5"/><circle cx="15.5" cy="9" r="2.5"/><circle cx="17" cy="17" r="1.5"/><circle cx="7" cy="7" r="1.2"/>',
@@ -5811,7 +6379,19 @@ const ICON_LABELS = {
   tag: "Ярлык",
   pin: "Метка",
   home: "Дом",
-  star: "Звезда"
+  star: "Звезда",
+  cocktail: "Коктейль",
+  tumbler: "Стакан",
+  champagne: "Шампанское",
+  mug: "Кружка",
+  decanter: "Графин",
+  cherry: "Вишня",
+  strawberry: "Клубника",
+  berry: "Ягоды",
+  pear: "Груша",
+  plum: "Слива",
+  honey: "Мёд",
+  leaf: "Лист"
 };
 
 // ---------- Text and number helpers ----------
@@ -6255,6 +6835,13 @@ function locationOf(item) {
   return S.findDirectoryEntry(state, "storage", item.locationId);
 }
 
+function ingredientsOf(item) {
+  if (!Array.isArray(item.ingredientIds)) return [];
+  return item.ingredientIds
+    .map((id) => S.findDirectoryEntry(state, "ingredient", id))
+    .filter(Boolean);
+}
+
 function categoryIcon(entry, kind) {
   if (entry?.icon && ICONS[entry.icon]) return entry.icon;
   const map = {
@@ -6264,11 +6851,11 @@ function categoryIcon(entry, kind) {
     prod_wine: "glass",
     prod_tincture: "bottle",
     prod_nalivka: "glass",
-    prod_liqueur: "glass",
+    prod_liqueur: "cocktail",
     prod_distillate: "flask",
     prod_raw_spirit: "flask",
     prod_mash: "bubbles",
-    prod_drink: "glass",
+    prod_drink: "tumbler",
     prod_other: "tag",
     raw_sugar: "cube",
     raw_yeast: "bubbles",
@@ -7030,6 +7617,7 @@ function renderItemCard(item) {
   const category = categoryOf(item);
   const location = locationOf(item);
   const asL = S.itemAbsoluteAlcohol(item);
+  const flavors = ingredientsOf(item);
   return `<div class="swipe-item" data-swipe-item data-id="${esc(item.id)}">
     <div class="swipe-actions">
       <button type="button" class="swipe-btn is-out" data-action="quick-out" data-id="${esc(item.id)}">${icon("minus")}<span>Списать</span></button>
@@ -7045,6 +7633,7 @@ function renderItemCard(item) {
             ${location ? `<span class="meta-pin">${icon("pin")}<span>${esc(location.name)}</span></span>` : ""}
             ${item.abv ? `<span>${fmtAbv(item.abv)}</span>` : ""}
             ${item.pricePerLiter ? `<span class="meta-price">${fmtMoney(item.pricePerLiter)} ₽/л</span>` : ""}
+            ${flavors.length ? `<span class="meta-flavor">Вкус: ${esc(flavors.map((entry) => entry.name).join(", "))}</span>` : ""}
           </span>
         </span>
         <span class="item-side">
@@ -7076,6 +7665,7 @@ function openItemDetail(id) {
   const asL = S.itemAbsoluteAlcohol(item);
   const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
   const canSell = item.kind === "product" && S.isVolumeUnit(item.unit);
+  const flavors = ingredientsOf(item);
   const body = `<div class="detail-hero">
       <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
       ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
@@ -7086,6 +7676,7 @@ function openItemDetail(id) {
       <span class="detail-tag">${icon("pin")}<span>${location ? esc(location.name) : "Без места"}</span></span>
       ${item.pricePerLiter ? `<span class="detail-tag">${icon("cash")}<span>${fmtMoney(item.pricePerLiter)} ₽/л</span></span>` : ""}
       ${canSell && item.pricePerLiter ? `<span class="detail-tag">Оценка остатка: ${fmtMoney((S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter)} ₽</span>` : ""}
+      ${flavors.map((entry) => `<span class="detail-tag">${icon(entry.icon && ICONS[entry.icon] ? entry.icon : "apple")}<span>${esc(entry.name)}</span></span>`).join("")}
     </div>
     ${item.notes ? `<p class="detail-note">${esc(item.notes)}</p>` : ""}
     <div class="op-grid">
@@ -7200,6 +7791,15 @@ function openItemForm(existing = null) {
       : "";
   const initialLocation = existing?.locationId || "";
   const isVolume = S.isVolumeUnit(initialUnit);
+  const selectedIngredientIds = new Set(Array.isArray(existing?.ingredientIds) ? existing.ingredientIds : []);
+  const ingredientEntries = S.directoryEntries(state, "ingredient");
+  const selectedIngredientNames = ingredientEntries.filter((entry) => selectedIngredientIds.has(entry.id)).map((entry) => entry.name);
+  const ingredientChips = ingredientEntries
+    .map(
+      (entry) =>
+        `<button type="button" class="ingredient-chip${selectedIngredientIds.has(entry.id) ? " is-active" : ""}" data-ingredient-id="${esc(entry.id)}" aria-pressed="${selectedIngredientIds.has(entry.id)}"><span class="ingredient-chip-icon" style="${categoryStyle(entry)}">${icon(entry.icon && ICONS[entry.icon] ? entry.icon : "apple")}</span><span>${esc(entry.name)}</span></button>`
+    )
+    .join("");
   const kindButton = (kindId, label, iconName) =>
     `<button type="button" class="kind-option ${initialKind === kindId ? "is-active" : ""}" data-kind-option="${kindId}">${icon(iconName)}<span>${esc(label)}</span></button>`;
   const body = `<form id="item-form" class="form" novalidate>
@@ -7242,6 +7842,15 @@ function openItemForm(existing = null) {
         <input name="pricePerLiter" type="text" inputmode="decimal" enterkeyhint="done" placeholder="1800" value="${esc(initialPrice)}" autocomplete="off">
       </label>
     </div>
+    <div class="field${initialKind === "product" ? "" : " is-hidden"}" id="ingredients-field">
+      <span class="field-label">Основные ингредиенты и вкусы <span class="optional">можно несколько</span></span>
+      <div class="ingredient-picker" id="ingredient-picker">
+        <div class="ingredient-chips" role="group" aria-label="Основные ингредиенты и вкусы">
+          ${ingredientChips || '<span class="field-hint">Справочник ингредиентов пуст — добавьте вкусы в настройках.</span>'}
+        </div>
+        <p class="field-hint" id="ingredient-picker-hint">${selectedIngredientNames.length ? `Выбрано: ${esc(selectedIngredientNames.join(", "))}` : "Необязательно. Нажмите на один или несколько вкусов."}</p>
+      </div>
+    </div>
     <label class="field" id="location-field">
       <span class="field-label">Место хранения</span>
       <select name="locationId">${locationOptionsFor(initialLocation)}</select>
@@ -7273,6 +7882,7 @@ function openItemForm(existing = null) {
   const unitSelect = form.elements.namedItem("unit");
   const abvField = form.querySelector("#abv-field");
   const priceField = form.querySelector("#price-field");
+  const ingredientsField = form.querySelector("#ingredients-field");
   const abvInput = form.elements.namedItem("abv");
   const syncExtras = () => {
     const volume = S.isVolumeUnit(unitSelect.value);
@@ -7281,8 +7891,29 @@ function openItemForm(existing = null) {
     abvField.classList.toggle("is-hidden", !volume);
     abvField.classList.toggle("is-wide", volume && !showPrice);
     priceField.classList.toggle("is-hidden", !showPrice);
+    ingredientsField.classList.toggle("is-hidden", !product);
     if (!volume) abvInput.value = "";
   };
+
+  form.querySelector("#ingredient-picker")?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-ingredient-id]");
+    if (!chip) return;
+    const id = chip.dataset.ingredientId;
+    if (selectedIngredientIds.has(id)) {
+      selectedIngredientIds.delete(id);
+      chip.classList.remove("is-active");
+      chip.setAttribute("aria-pressed", "false");
+    } else {
+      selectedIngredientIds.add(id);
+      chip.classList.add("is-active");
+      chip.setAttribute("aria-pressed", "true");
+    }
+    const names = S.directoryEntries(state, "ingredient").filter((entry) => selectedIngredientIds.has(entry.id)).map((entry) => entry.name);
+    const hint = form.querySelector("#ingredient-picker-hint");
+    if (hint) {
+      hint.textContent = names.length ? `Выбрано: ${names.join(", ")}` : "Необязательно. Нажмите на один или несколько вкусов.";
+    }
+  });
 
   form.querySelectorAll("[data-kind-option]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -7314,6 +7945,7 @@ function openItemForm(existing = null) {
       qty: data.get("qty"),
       abv: S.isVolumeUnit(unit) ? data.get("abv") : null,
       pricePerLiter: data.get("kind") === "product" && S.isVolumeUnit(unit) ? data.get("pricePerLiter") : null,
+      ingredientIds: data.get("kind") === "product" ? [...selectedIngredientIds] : [],
       locationId: data.get("locationId"),
       notes: data.get("notes")
     };
@@ -7694,6 +8326,15 @@ function undoOperationFlow(operationId) {
   }
 }
 
+function redoOperationFlow(operationId) {
+  try {
+    S.redoOperation(state, operationId);
+    commit("Операция снова активна — действие применено повторно", "redo");
+  } catch (error) {
+    toast(error.message || "Не удалось вернуть операцию.", "error");
+  }
+}
+
 async function deleteItemFlow(id) {
   const item = state.items.find((candidate) => candidate.id === id);
   if (!item) return;
@@ -7901,7 +8542,7 @@ function renderJournalView() {
               <div class="journal-side">
                 <time>${esc(formatTime(operation.at))}</time>
                 ${undone
-                  ? '<span class="undone-chip">Отменена</span>'
+                  ? `<button class="journal-undo journal-redo" type="button" data-action="redo-operation" data-id="${esc(operation.id)}">${icon("redo")}<span>Вернуть</span></button>`
                   : `<button class="journal-undo" type="button" data-action="undo-operation" data-id="${esc(operation.id)}">${icon("undo")}<span>Отменить</span></button>`}
               </div>
             </article>`;
@@ -8793,7 +9434,13 @@ function directoryEditorHtml(type) {
     })
     .join("");
   return `<div class="dir-editor">
-    <p class="dir-intro">${type === "storage" ? "Место выбирается в карточке позиции и отображается в списке запасов." : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."} Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
+    <p class="dir-intro">${
+      type === "storage"
+        ? "Место выбирается в карточке позиции и отображается в списке запасов."
+        : type === "ingredient"
+          ? "Ингредиент выбирается в форме продукта; можно отметить несколько вкусов. Переименование сразу обновляет названия во всех карточках."
+          : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."
+    } Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
     <form id="dir-add-form" class="dir-add" novalidate>
       <input name="dirName" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" aria-label="Новый пункт справочника" autocomplete="off">
       <button class="btn btn-primary btn-small" type="submit">${icon("plus")}<span>Добавить</span></button>
@@ -8962,8 +9609,9 @@ function openSettings() {
         <button class="setting-row" type="button" data-action="open-directory" data-dir="product"><span class="setting-icon">${icon("bottle")}</span><span>Виды напитков</span><span class="setting-meta">${state.directories.product.length}</span></button>
         <button class="setting-row" type="button" data-action="open-directory" data-dir="raw"><span class="setting-icon">${icon("cube")}</span><span>Виды сырья</span><span class="setting-meta">${state.directories.raw.length}</span></button>
         <button class="setting-row" type="button" data-action="open-directory" data-dir="storage"><span class="setting-icon">${icon("pin")}</span><span>Места хранения</span><span class="setting-meta">${state.directories.storage.length}</span></button>
+        <button class="setting-row" type="button" data-action="open-directory" data-dir="ingredient"><span class="setting-icon">${icon("cherry")}</span><span>Ингредиенты и фрукты</span><span class="setting-meta">${state.directories.ingredient.length}</span></button>
       </div>
-      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья и места хранения — они сразу появятся в форме позиции.</p>
+      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья, места хранения и ингредиенты — они сразу появятся в форме позиции. Для видов и ингредиентов можно выбрать иконку и цвет.</p>
     </div>
     <div class="settings-group">
       <h3>Данные</h3>
@@ -9164,6 +9812,7 @@ const actions = {
   "process-item": (element) => openProcessModal(element.dataset.id),
   "sale-item": (element) => openSaleModal(element.dataset.id),
   "undo-operation": (element) => undoOperationFlow(element.dataset.id),
+  "redo-operation": (element) => redoOperationFlow(element.dataset.id),
   "transfer-item": (element) => openTransferModal(element.dataset.id),
   "open-calc": (element) => openCalculator(element.dataset.calc),
   "open-recipe": (element) => openRecipe(element.dataset.id),

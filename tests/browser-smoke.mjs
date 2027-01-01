@@ -142,7 +142,8 @@ assert.equal(await evaluate("Boolean(document.querySelector('.brand-mark img')) 
 assert.equal(await evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(247, 247, 248)");
 assert.equal(await evaluate("getComputedStyle(document.querySelector('.btn-primary')).backgroundColor"), "rgb(135, 0, 71)");
 assert.ok((await evaluate("getComputedStyle(document.querySelector('.brand-text h1')).fontFamily")).includes("Bit Cell"));
-assert.equal((await evaluate("getComputedStyle(document.querySelector('.summary-item strong')).fontFamily")).includes("Bit Cell"), false);
+assert.ok((await evaluate("getComputedStyle(document.querySelector('.summary-item strong')).fontFamily")).includes("Bit Cell"));
+assert.equal((await evaluate("getComputedStyle(document.querySelector('.summary-item span')).fontFamily")).includes("Bit Cell"), false);
 assert.equal(await evaluate("document.fonts.ready.then(() => document.fonts.check('24px \"Bit Cell\"'))"), true);
 log("1. v3 shell: neutral background, accent #870047, Bit Cell headings only, provided barn icon");
 await prepareScreenshot("01-inventory-empty.png");
@@ -161,7 +162,7 @@ const addedDir = state.directories.product.find((entry) => entry.name === "Те�
 assert.ok(addedDir?.icon && addedDir.color);
 await click(`[data-dir-style="${addedDir.id}"]`);
 await waitFor("document.querySelector('.style-editor')");
-assert.equal(await evaluate("document.querySelectorAll('.icon-choice').length"), 15);
+assert.equal(await evaluate("document.querySelectorAll('.icon-choice').length"), 27);
 assert.equal(await evaluate("document.querySelectorAll('.color-swatch').length"), 12);
 await click('[data-style-icon="star"]');
 await click('[data-style-color="#1e88e5"]');
@@ -190,7 +191,7 @@ await waitClosed();
 await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
 await sleep(450);
 state = await stored();
-assert.equal(state.version, 3);
+assert.equal(state.version, 4);
 assert.equal(state.sales.length, 3);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await textOf(".summary-item:nth-child(1) strong"), "10");
@@ -297,6 +298,7 @@ const structure = await evaluate(`(() => {
     row2: Boolean(rows[0]?.querySelector('[data-kind-option]') && rows[0]?.querySelector('select[name="category"]')),
     row3: Boolean(rows[1]?.querySelector('select[name="unit"]') && rows[1]?.querySelector('input[name="qty"]')),
     priceVisible: !document.querySelector('#price-field').classList.contains('is-hidden'),
+    ingredientsVisible: !document.querySelector('#ingredients-field').classList.contains('is-hidden'),
     nameRequired: direct[0].querySelector('input[name="name"]').required,
     qtyType: rows[1].querySelector('input[name="qty"]').type,
     qtyInputMode: rows[1].querySelector('input[name="qty"]').getAttribute('inputmode')
@@ -306,6 +308,7 @@ assert.equal(structure.nameFirst, true);
 assert.equal(structure.row2, true);
 assert.equal(structure.row3, true);
 assert.equal(structure.priceVisible, true);
+assert.equal(structure.ingredientsVisible, true);
 assert.equal(structure.nameRequired, false);
 assert.equal(structure.qtyType, "text");
 assert.equal(structure.qtyInputMode, "decimal");
@@ -324,6 +327,10 @@ await setValue('#item-form [name="qty"]', "1,5");
 await setValue('#item-form [name="abv"]', "42,5");
 await setValue('#item-form [name="pricePerLiter"]', "1 800,50");
 await setValue('#item-form [name="locationId"]', "loc_pantry");
+await clickByText(".ingredient-chip", "Яблоки");
+await clickByText(".ingredient-chip", "Шпанка");
+assert.ok((await textOf("#ingredient-picker-hint")).includes("Яблоки"));
+assert.ok((await textOf("#ingredient-picker-hint")).includes("Шпанка"));
 await submit("#item-form");
 await waitClosed();
 await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 11");
@@ -333,6 +340,7 @@ assert.ok(addedProduct);
 assert.equal(addedProduct.name, "Бренди");
 assert.equal(addedProduct.abv, 42.5);
 assert.equal(addedProduct.locationId, "loc_pantry");
+assert.deepEqual(addedProduct.ingredientIds, ["ing_apple", "ing_shpanka"]);
 
 await clickItemMenu("Бренди");
 await clickByText(".menu-row", "Изменить");
@@ -340,6 +348,7 @@ await waitFor("document.querySelector('#item-form')");
 assert.equal(await evaluate("document.querySelector('#item-form [name=\"qty\"]').value"), "1,5");
 assert.equal(await evaluate("document.querySelector('#item-form [name=\"abv\"]').value"), "42,5");
 assert.equal(await evaluate("document.querySelector('#item-form [name=\"pricePerLiter\"]').value"), "1800,5");
+assert.equal(await evaluate("document.querySelectorAll('#item-form .ingredient-chip.is-active').length"), 2);
 await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
 
@@ -348,6 +357,7 @@ await waitFor("document.querySelector('#item-form')");
 await click('#item-form [data-kind-option="raw"]');
 await sleep(100);
 assert.equal(await evaluate("document.querySelector('#price-field').classList.contains('is-hidden')"), true);
+assert.equal(await evaluate("document.querySelector('#ingredients-field').classList.contains('is-hidden')"), true);
 await setValue('#item-form [name="category"]', "raw_apples");
 await setValue('#item-form [name="unit"]', "кг");
 await setValue('#item-form [name="qty"]', "2,5");
@@ -361,6 +371,7 @@ const addedRaw = state.items.find((item) => item.kind === "raw" && item.category
 assert.ok(addedRaw);
 assert.equal(addedRaw.name, "Яблоки");
 assert.equal(addedRaw.pricePerLiter, null);
+assert.deepEqual(addedRaw.ingredientIds, []);
 log("7. Form: three rows, optional name, price per litre, comma decimals and narrow-screen kind switch work");
 
 // ---------- Calculator with comma decimals, other sections ----------
@@ -387,8 +398,13 @@ await click(`[data-action="undo-operation"][data-id="${undoId}"]`);
 await sleep(250);
 state = await stored();
 assert.equal(state.operations.find((op) => op.id === undoId).meta.undone, true);
-assert.ok((await evaluate("document.querySelectorAll('.journal-card.is-undone .undone-chip').length")) >= 1);
-log("6b. Undo from the journal works in the interface");
+assert.ok((await evaluate("document.querySelectorAll('.journal-card.is-undone .journal-redo').length")) >= 1);
+await click(`[data-action="redo-operation"][data-id="${undoId}"]`);
+await sleep(250);
+state = await stored();
+assert.equal(state.operations.find((op) => op.id === undoId).meta.undone, undefined);
+assert.equal(await evaluate("document.querySelectorAll('.journal-card.is-undone').length"), 0);
+log("6b. Undo and redo/return of an operation work from the journal interface");
 await sleep(160);
 await prepareScreenshot("09-journal.png");
 await switchTab("recipes");
@@ -421,7 +437,7 @@ await waitFor("document.querySelector('#settings-modal')");
 await click('[data-action="export-backup"]');
 const backupPath = await waitForDownload("ambarn-backup-");
 const backup = JSON.parse(await fs.readFile(backupPath, "utf8"));
-assert.equal(backup.version, 3);
+assert.equal(backup.version, 4);
 assert.equal(backup.data.items.length, 12);
 assert.equal(backup.data.sales.length, 5);
 assert.equal(backup.data.directories.product.some((entry) => entry.icon && entry.color), true);

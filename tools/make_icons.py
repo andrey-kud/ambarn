@@ -1,37 +1,46 @@
-"""Build app icons from the provided pixel barn artwork (tools/source-icon.png)."""
+"""Generate app icons: pixel letter «А» in Bit Cell on the #870047 accent background."""
 from pathlib import Path
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "icons"
-SOURCE = ROOT / "tools" / "source-icon.png"
-BACKGROUND = (247, 247, 248, 255)
+ACCENT = (135, 0, 71)
+FONT_PATH = ROOT / "fonts" / "bitcell_memesbruh03.ttf"
 
 
 def make_master() -> Image.Image:
-    source = Image.open(SOURCE).convert("RGBA")
-    bbox = source.getchannel("A").getbbox()
-    cropped = source.crop(bbox)
-    canvas = Image.new("RGBA", (1024, 1024), BACKGROUND)
-    # Keep comfortable breathing room on all sides while making the barn prominent.
-    max_side = 880
-    scale = min(max_side / cropped.width, max_side / cropped.height)
-    resized = cropped.resize(
-        (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale))),
+    size = 1024
+    font = ImageFont.truetype(str(FONT_PATH), 1200)
+    probe = Image.new("L", (2048, 2048), 0)
+    ImageDraw.Draw(probe).text((1024, 1024), "А", font=font, fill=255, anchor="mm")
+    bbox = probe.getbbox()
+    glyph = probe.crop(bbox)
+    # Scale the glyph itself into a fixed box, then center its actual bounding box.
+    max_side = 620
+    scale = min(max_side / glyph.width, max_side / glyph.height)
+    glyph = glyph.resize(
+        (max(1, round(glyph.width * scale)), max(1, round(glyph.height * scale))),
         Image.Resampling.LANCZOS,
     )
-    x = (1024 - resized.width) // 2
-    y = (1024 - resized.height) // 2
-    canvas.alpha_composite(resized, (x, y))
-    return canvas.convert("RGB")
+    x = (size - glyph.width) // 2
+    y = (size - glyph.height) // 2
+    img = Image.new("RGB", (size, size), ACCENT)
+    # Soft pixel shadow under the exactly centered glyph.
+    shadow_mask = Image.new("L", (size, size), 0)
+    shadow_mask.paste(glyph, (x + 10, y + 12))
+    img.paste((95, 0, 51), (0, 0), shadow_mask)
+    white_mask = Image.new("L", (size, size), 0)
+    white_mask.paste(glyph, (x, y))
+    img.paste((255, 255, 255), (0, 0), white_mask)
+    return img
 
 
 def main() -> int:
-    if not SOURCE.exists():
-        raise SystemExit(f"Source icon not found: {SOURCE}")
+    if not FONT_PATH.exists():
+        raise SystemExit(f"Bit Cell font not found: {FONT_PATH}")
     OUT.mkdir(parents=True, exist_ok=True)
     master = make_master()
     master.save(OUT / "icon-1024.png", optimize=True)
@@ -43,7 +52,7 @@ def main() -> int:
         (32, "icon-32.png"),
     ):
         master.resize((size, size), Image.Resampling.LANCZOS).save(OUT / name, optimize=True)
-    print("icons from provided barn artwork written to", OUT)
+    print("pixel letter A icons written to", OUT)
     return 0
 
 

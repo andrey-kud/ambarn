@@ -36,6 +36,19 @@ const ICONS = {
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
   cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  cocktail: '<path d="M4 4h16l-8 9-8-9Z"/><path d="M12 13v6M8 21h8"/><path d="M16 4l4-2"/>',
+  tumbler: '<path d="M6 4h12l-1 16H7L6 4Z"/><path d="M7 10h10"/>',
+  champagne: '<path d="M8 3h8l-1 9a3 3 0 0 1-6 0L8 3Z"/><path d="M12 15v5M9 21h6"/>',
+  mug: '<path d="M5 6h12v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6Z"/><path d="M17 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M8 10h6"/>',
+  decanter: '<path d="M10 3h4v4l4 6a6 6 0 0 1-5 9h-2a6 6 0 0 1-5-9l4-6V3Z"/><path d="M8 14h8"/>',
+  cherry: '<circle cx="8" cy="16" r="3.2"/><circle cx="16" cy="16" r="3.2"/><path d="M8 13c0-4 2-7 7-10M16 13c0-3 1-6 4-8"/>',
+  strawberry: '<path d="M12 21c-4-3-7-6-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4-3 7-7 10Z"/><path d="M9 4h6M12 4V2"/><path d="M10 11h.01M14 11h.01M11 15h.01M15 15h.01M12 8h.01"/>',
+  berry: '<circle cx="12" cy="8" r="2"/><circle cx="8" cy="11.5" r="2"/><circle cx="16" cy="11.5" r="2"/><circle cx="10" cy="15.5" r="2"/><circle cx="14" cy="15.5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M12 6c1-2 3-3 5-3"/>',
+  pear: '<path d="M12 3c0 3-2 4-3 6-3 4-4 8-2 10 2 2 6 2 8 0 2-2 1-6-2-10-1-2-3-3-3-6Z"/><path d="M12 3c1-1 3-1 4 1"/>',
+  plum: '<circle cx="12" cy="15" r="6"/><path d="M12 9c0-3 2-5 5-6"/><path d="M9 13c0-1 1-2 2-2"/>',
+  honey: '<path d="M7 9h10l1 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 9Z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/><path d="M9 13h6"/>',
+  leaf: '<path d="M5 21c5-2 9-6 12-12"/><path d="M9 13c-2-1-3-3-3-5 2 0 4 1 5 3M13 9c-1-2 0-4 2-6 1 2 1 4-1 6M15 17c2 0 4-1 5-3-2-1-4-1-6 1"/>',
   reports: '<path d="M5 20V10M12 20V4M19 20v-8"/>',
   bubbles:
     '<circle cx="8" cy="15" r="3.5"/><circle cx="15.5" cy="9" r="2.5"/><circle cx="17" cy="17" r="1.5"/><circle cx="7" cy="7" r="1.2"/>',
@@ -95,7 +108,19 @@ const ICON_LABELS = {
   tag: "Ярлык",
   pin: "Метка",
   home: "Дом",
-  star: "Звезда"
+  star: "Звезда",
+  cocktail: "Коктейль",
+  tumbler: "Стакан",
+  champagne: "Шампанское",
+  mug: "Кружка",
+  decanter: "Графин",
+  cherry: "Вишня",
+  strawberry: "Клубника",
+  berry: "Ягоды",
+  pear: "Груша",
+  plum: "Слива",
+  honey: "Мёд",
+  leaf: "Лист"
 };
 
 // ---------- Text and number helpers ----------
@@ -539,6 +564,13 @@ function locationOf(item) {
   return S.findDirectoryEntry(state, "storage", item.locationId);
 }
 
+function ingredientsOf(item) {
+  if (!Array.isArray(item.ingredientIds)) return [];
+  return item.ingredientIds
+    .map((id) => S.findDirectoryEntry(state, "ingredient", id))
+    .filter(Boolean);
+}
+
 function categoryIcon(entry, kind) {
   if (entry?.icon && ICONS[entry.icon]) return entry.icon;
   const map = {
@@ -548,11 +580,11 @@ function categoryIcon(entry, kind) {
     prod_wine: "glass",
     prod_tincture: "bottle",
     prod_nalivka: "glass",
-    prod_liqueur: "glass",
+    prod_liqueur: "cocktail",
     prod_distillate: "flask",
     prod_raw_spirit: "flask",
     prod_mash: "bubbles",
-    prod_drink: "glass",
+    prod_drink: "tumbler",
     prod_other: "tag",
     raw_sugar: "cube",
     raw_yeast: "bubbles",
@@ -1314,6 +1346,7 @@ function renderItemCard(item) {
   const category = categoryOf(item);
   const location = locationOf(item);
   const asL = S.itemAbsoluteAlcohol(item);
+  const flavors = ingredientsOf(item);
   return `<div class="swipe-item" data-swipe-item data-id="${esc(item.id)}">
     <div class="swipe-actions">
       <button type="button" class="swipe-btn is-out" data-action="quick-out" data-id="${esc(item.id)}">${icon("minus")}<span>Списать</span></button>
@@ -1329,6 +1362,7 @@ function renderItemCard(item) {
             ${location ? `<span class="meta-pin">${icon("pin")}<span>${esc(location.name)}</span></span>` : ""}
             ${item.abv ? `<span>${fmtAbv(item.abv)}</span>` : ""}
             ${item.pricePerLiter ? `<span class="meta-price">${fmtMoney(item.pricePerLiter)} ₽/л</span>` : ""}
+            ${flavors.length ? `<span class="meta-flavor">Вкус: ${esc(flavors.map((entry) => entry.name).join(", "))}</span>` : ""}
           </span>
         </span>
         <span class="item-side">
@@ -1360,6 +1394,7 @@ function openItemDetail(id) {
   const asL = S.itemAbsoluteAlcohol(item);
   const canProcess = S.isVolumeUnit(item.unit) && item.abv > 0;
   const canSell = item.kind === "product" && S.isVolumeUnit(item.unit);
+  const flavors = ingredientsOf(item);
   const body = `<div class="detail-hero">
       <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></strong></div>
       ${item.abv ? `<div class="detail-metric"><span class="detail-label">Крепость</span><strong class="detail-value">${fmtN(item.abv, 1)}<small>%</small></strong></div>` : ""}
@@ -1370,6 +1405,7 @@ function openItemDetail(id) {
       <span class="detail-tag">${icon("pin")}<span>${location ? esc(location.name) : "Без места"}</span></span>
       ${item.pricePerLiter ? `<span class="detail-tag">${icon("cash")}<span>${fmtMoney(item.pricePerLiter)} ₽/л</span></span>` : ""}
       ${canSell && item.pricePerLiter ? `<span class="detail-tag">Оценка остатка: ${fmtMoney((S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter)} ₽</span>` : ""}
+      ${flavors.map((entry) => `<span class="detail-tag">${icon(entry.icon && ICONS[entry.icon] ? entry.icon : "apple")}<span>${esc(entry.name)}</span></span>`).join("")}
     </div>
     ${item.notes ? `<p class="detail-note">${esc(item.notes)}</p>` : ""}
     <div class="op-grid">
@@ -1484,6 +1520,15 @@ function openItemForm(existing = null) {
       : "";
   const initialLocation = existing?.locationId || "";
   const isVolume = S.isVolumeUnit(initialUnit);
+  const selectedIngredientIds = new Set(Array.isArray(existing?.ingredientIds) ? existing.ingredientIds : []);
+  const ingredientEntries = S.directoryEntries(state, "ingredient");
+  const selectedIngredientNames = ingredientEntries.filter((entry) => selectedIngredientIds.has(entry.id)).map((entry) => entry.name);
+  const ingredientChips = ingredientEntries
+    .map(
+      (entry) =>
+        `<button type="button" class="ingredient-chip${selectedIngredientIds.has(entry.id) ? " is-active" : ""}" data-ingredient-id="${esc(entry.id)}" aria-pressed="${selectedIngredientIds.has(entry.id)}"><span class="ingredient-chip-icon" style="${categoryStyle(entry)}">${icon(entry.icon && ICONS[entry.icon] ? entry.icon : "apple")}</span><span>${esc(entry.name)}</span></button>`
+    )
+    .join("");
   const kindButton = (kindId, label, iconName) =>
     `<button type="button" class="kind-option ${initialKind === kindId ? "is-active" : ""}" data-kind-option="${kindId}">${icon(iconName)}<span>${esc(label)}</span></button>`;
   const body = `<form id="item-form" class="form" novalidate>
@@ -1526,6 +1571,15 @@ function openItemForm(existing = null) {
         <input name="pricePerLiter" type="text" inputmode="decimal" enterkeyhint="done" placeholder="1800" value="${esc(initialPrice)}" autocomplete="off">
       </label>
     </div>
+    <div class="field${initialKind === "product" ? "" : " is-hidden"}" id="ingredients-field">
+      <span class="field-label">Основные ингредиенты и вкусы <span class="optional">можно несколько</span></span>
+      <div class="ingredient-picker" id="ingredient-picker">
+        <div class="ingredient-chips" role="group" aria-label="Основные ингредиенты и вкусы">
+          ${ingredientChips || '<span class="field-hint">Справочник ингредиентов пуст — добавьте вкусы в настройках.</span>'}
+        </div>
+        <p class="field-hint" id="ingredient-picker-hint">${selectedIngredientNames.length ? `Выбрано: ${esc(selectedIngredientNames.join(", "))}` : "Необязательно. Нажмите на один или несколько вкусов."}</p>
+      </div>
+    </div>
     <label class="field" id="location-field">
       <span class="field-label">Место хранения</span>
       <select name="locationId">${locationOptionsFor(initialLocation)}</select>
@@ -1557,6 +1611,7 @@ function openItemForm(existing = null) {
   const unitSelect = form.elements.namedItem("unit");
   const abvField = form.querySelector("#abv-field");
   const priceField = form.querySelector("#price-field");
+  const ingredientsField = form.querySelector("#ingredients-field");
   const abvInput = form.elements.namedItem("abv");
   const syncExtras = () => {
     const volume = S.isVolumeUnit(unitSelect.value);
@@ -1565,8 +1620,29 @@ function openItemForm(existing = null) {
     abvField.classList.toggle("is-hidden", !volume);
     abvField.classList.toggle("is-wide", volume && !showPrice);
     priceField.classList.toggle("is-hidden", !showPrice);
+    ingredientsField.classList.toggle("is-hidden", !product);
     if (!volume) abvInput.value = "";
   };
+
+  form.querySelector("#ingredient-picker")?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-ingredient-id]");
+    if (!chip) return;
+    const id = chip.dataset.ingredientId;
+    if (selectedIngredientIds.has(id)) {
+      selectedIngredientIds.delete(id);
+      chip.classList.remove("is-active");
+      chip.setAttribute("aria-pressed", "false");
+    } else {
+      selectedIngredientIds.add(id);
+      chip.classList.add("is-active");
+      chip.setAttribute("aria-pressed", "true");
+    }
+    const names = S.directoryEntries(state, "ingredient").filter((entry) => selectedIngredientIds.has(entry.id)).map((entry) => entry.name);
+    const hint = form.querySelector("#ingredient-picker-hint");
+    if (hint) {
+      hint.textContent = names.length ? `Выбрано: ${names.join(", ")}` : "Необязательно. Нажмите на один или несколько вкусов.";
+    }
+  });
 
   form.querySelectorAll("[data-kind-option]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -1598,6 +1674,7 @@ function openItemForm(existing = null) {
       qty: data.get("qty"),
       abv: S.isVolumeUnit(unit) ? data.get("abv") : null,
       pricePerLiter: data.get("kind") === "product" && S.isVolumeUnit(unit) ? data.get("pricePerLiter") : null,
+      ingredientIds: data.get("kind") === "product" ? [...selectedIngredientIds] : [],
       locationId: data.get("locationId"),
       notes: data.get("notes")
     };
@@ -1978,6 +2055,15 @@ function undoOperationFlow(operationId) {
   }
 }
 
+function redoOperationFlow(operationId) {
+  try {
+    S.redoOperation(state, operationId);
+    commit("Операция снова активна — действие применено повторно", "redo");
+  } catch (error) {
+    toast(error.message || "Не удалось вернуть операцию.", "error");
+  }
+}
+
 async function deleteItemFlow(id) {
   const item = state.items.find((candidate) => candidate.id === id);
   if (!item) return;
@@ -2185,7 +2271,7 @@ function renderJournalView() {
               <div class="journal-side">
                 <time>${esc(formatTime(operation.at))}</time>
                 ${undone
-                  ? '<span class="undone-chip">Отменена</span>'
+                  ? `<button class="journal-undo journal-redo" type="button" data-action="redo-operation" data-id="${esc(operation.id)}">${icon("redo")}<span>Вернуть</span></button>`
                   : `<button class="journal-undo" type="button" data-action="undo-operation" data-id="${esc(operation.id)}">${icon("undo")}<span>Отменить</span></button>`}
               </div>
             </article>`;
@@ -3077,7 +3163,13 @@ function directoryEditorHtml(type) {
     })
     .join("");
   return `<div class="dir-editor">
-    <p class="dir-intro">${type === "storage" ? "Место выбирается в карточке позиции и отображается в списке запасов." : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."} Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
+    <p class="dir-intro">${
+      type === "storage"
+        ? "Место выбирается в карточке позиции и отображается в списке запасов."
+        : type === "ingredient"
+          ? "Ингредиент выбирается в форме продукта; можно отметить несколько вкусов. Переименование сразу обновляет названия во всех карточках."
+          : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."
+    } Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
     <form id="dir-add-form" class="dir-add" novalidate>
       <input name="dirName" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" aria-label="Новый пункт справочника" autocomplete="off">
       <button class="btn btn-primary btn-small" type="submit">${icon("plus")}<span>Добавить</span></button>
@@ -3246,8 +3338,9 @@ function openSettings() {
         <button class="setting-row" type="button" data-action="open-directory" data-dir="product"><span class="setting-icon">${icon("bottle")}</span><span>Виды напитков</span><span class="setting-meta">${state.directories.product.length}</span></button>
         <button class="setting-row" type="button" data-action="open-directory" data-dir="raw"><span class="setting-icon">${icon("cube")}</span><span>Виды сырья</span><span class="setting-meta">${state.directories.raw.length}</span></button>
         <button class="setting-row" type="button" data-action="open-directory" data-dir="storage"><span class="setting-icon">${icon("pin")}</span><span>Места хранения</span><span class="setting-meta">${state.directories.storage.length}</span></button>
+        <button class="setting-row" type="button" data-action="open-directory" data-dir="ingredient"><span class="setting-icon">${icon("cherry")}</span><span>Ингредиенты и фрукты</span><span class="setting-meta">${state.directories.ingredient.length}</span></button>
       </div>
-      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья и места хранения — они сразу появятся в форме позиции.</p>
+      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте виды напитков, сырья, места хранения и ингредиенты — они сразу появятся в форме позиции. Для видов и ингредиентов можно выбрать иконку и цвет.</p>
     </div>
     <div class="settings-group">
       <h3>Данные</h3>
@@ -3448,6 +3541,7 @@ const actions = {
   "process-item": (element) => openProcessModal(element.dataset.id),
   "sale-item": (element) => openSaleModal(element.dataset.id),
   "undo-operation": (element) => undoOperationFlow(element.dataset.id),
+  "redo-operation": (element) => redoOperationFlow(element.dataset.id),
   "transfer-item": (element) => openTransferModal(element.dataset.id),
   "open-calc": (element) => openCalculator(element.dataset.calc),
   "open-recipe": (element) => openRecipe(element.dataset.id),
