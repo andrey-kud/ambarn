@@ -5157,7 +5157,7 @@ const S = (() => {
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 const STORAGE_KEY = "ambarn.v1";
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.4.1";
 const STATE_VERSION = 5;
 
 const UNITS = ["л", "мл", "кг", "г", "шт"];
@@ -7210,8 +7210,8 @@ const ICONS = {
   arrowDown: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12l4 4 4-4"/>',
   arrowUp: '<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 12l4-4 4 4"/>',
   alert: '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
-  download: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
-  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  export: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  import: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
   sparkles:
     '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
   calendar:
@@ -7800,7 +7800,7 @@ function renderInventoryView() {
       <p class="section-sub">Отдельные позиции продуктов и сырья. Свайп влево или «⋯» — списать часть или удалить.</p>
     </div>
     <div class="inv-toolbar-actions">
-      <button type="button" class="btn btn-secondary btn-small" data-action="open-inventory-export">${icon("download")}<span>Экспорт</span></button>
+      <button type="button" class="btn btn-secondary btn-small" data-action="open-inventory-export">${icon("export")}<span>Экспорт</span></button>
       <button type="button" class="btn btn-primary btn-small section-add" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
     </div>
   </div>`;
@@ -9938,13 +9938,13 @@ function exportBarHtml({ title, note, prefix, disabled = false }) {
   const disabledAttr = disabled ? " disabled" : "";
   return `<div class="export-bar glass" data-export-prefix="${esc(prefix)}">
     <div class="export-info">
-      <span class="export-icon">${icon("download")}</span>
+      <span class="export-icon">${icon("export")}</span>
       <div><strong>${esc(title)}</strong><small>${esc(note)}</small></div>
     </div>
     <div class="export-actions">
-      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-png"${disabledAttr} aria-label="Экспорт в картинку PNG">${icon("download")}<span>Картинка</span></button>
-      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-pdf"${disabledAttr} aria-label="Экспорт в PDF">${icon("download")}<span>PDF</span></button>
-      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-csv"${disabledAttr} aria-label="Экспорт в таблицу CSV">${icon("download")}<span>Таблица</span></button>
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-png"${disabledAttr} aria-label="Экспорт в картинку PNG">${icon("export")}<span>Картинка</span></button>
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-pdf"${disabledAttr} aria-label="Экспорт в PDF">${icon("export")}<span>PDF</span></button>
+      <button class="btn btn-secondary btn-small" type="button" data-action="export-${prefix}-csv"${disabledAttr} aria-label="Экспорт в таблицу CSV">${icon("export")}<span>Таблица</span></button>
     </div>
   </div>`;
 }
@@ -10028,17 +10028,17 @@ function openInventoryExport() {
     </div>
     <div class="export-choices">
       <button class="export-choice" type="button" data-action="export-inventory-png"${disabledAttr}>
-        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-icon">${icon("export")}</span>
         <span class="export-choice-main"><strong>Картинка PNG</strong><small>Красивая карточка с запасами для отправки</small></span>
         <span class="export-choice-chevron">${icon("chevron")}</span>
       </button>
       <button class="export-choice" type="button" data-action="export-inventory-pdf"${disabledAttr}>
-        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-icon">${icon("export")}</span>
         <span class="export-choice-main"><strong>PDF</strong><small>Многостраничный документ для печати и отправки</small></span>
         <span class="export-choice-chevron">${icon("chevron")}</span>
       </button>
       <button class="export-choice" type="button" data-action="export-inventory-csv"${disabledAttr}>
-        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-icon">${icon("export")}</span>
         <span class="export-choice-main"><strong>Таблица CSV</strong><small>Исчерпывающие данные для Excel и других таблиц</small></span>
         <span class="export-choice-chevron">${icon("chevron")}</span>
       </button>
@@ -10067,7 +10067,9 @@ const EXPORT_COLORS = {
   accentSoft: "rgba(135, 0, 71, 0.09)"
 };
 const EXPORT_WIDTH = 900;
-const EXPORT_MARGIN = 48;
+const EXPORT_MARGIN = 44;
+const EXPORT_HEADER_HEIGHT = 116;
+const EXPORT_FOOTER_HEIGHT = 28;
 const EXPORT_PAGE_WIDTH = 595.28;
 const EXPORT_PAGE_HEIGHT = 841.89;
 
@@ -10494,28 +10496,28 @@ function createInventoryPlan(items, filterParts = []) {
   const width = EXPORT_WIDTH;
   const margin = EXPORT_MARGIN;
   const contentWidth = width - margin * 2;
-  const padX = 20;
-  const iconSize = 44;
-  const iconGap = 14;
-  const rightWidth = 176;
+  const padX = 16;
+  const iconSize = 38;
+  const iconGap = 12;
+  const rightWidth = 150;
   const textWidth = contentWidth - padX * 2 - iconSize - iconGap - rightWidth;
   const blocks = [];
   let y = 0;
-  blocks.push({ type: "header", y, h: 150, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
-  y += 150;
+  blocks.push({ type: "header", y, h: EXPORT_HEADER_HEIGHT, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
+  y += EXPORT_HEADER_HEIGHT;
   if (filterParts.length) {
-    ctx.font = exportFont(13, 600);
-    const filterLines = wrapCanvasText(ctx, `Фильтр: ${filterParts.join(" · ")}`, contentWidth - 32, 2);
-    const filterHeight = 20 + filterLines.length * 19;
+    ctx.font = exportFont(12, 600);
+    const filterLines = wrapCanvasText(ctx, `Фильтр: ${filterParts.join(" · ")}`, contentWidth - 28, 2);
+    const filterHeight = 16 + filterLines.length * 16;
     blocks.push({ type: "filter", y, h: filterHeight, breakable: true, lines: filterLines });
-    y += filterHeight + 14;
+    y += filterHeight + 10;
   }
   const productAgg = S.aggregateItems(items.filter((item) => item.kind === "product"));
   const totalAs = items.reduce((sum, item) => sum + (S.itemAbsoluteAlcohol(item) || 0), 0);
   blocks.push({
     type: "summary",
     y,
-    h: 104,
+    h: 86,
     breakable: true,
     cells: [
       { label: "Позиции", value: fmtN(items.length, 0), sub: "в выгрузке" },
@@ -10524,7 +10526,7 @@ function createInventoryPlan(items, filterParts = []) {
       { label: "Абсолютный спирт", value: totalAs > 0.0001 ? `${fmtN(totalAs, 2)} л` : "—", sub: "по крепости" }
     ]
   });
-  y += 104 + 26;
+  y += 86 + 14;
   const kinds = [
     { kind: "product", label: "Продукты" },
     { kind: "raw", label: "Сырьё" }
@@ -10533,14 +10535,14 @@ function createInventoryPlan(items, filterParts = []) {
   for (const { kind, label } of kinds) {
     const items = sorted.filter((item) => item.kind === kind);
     if (!items.length) continue;
-    blocks.push({ type: "section", y, h: 58, breakable: false, label, count: items.length });
-    y += 58;
+    blocks.push({ type: "section", y, h: 42, breakable: false, label, count: items.length });
+    y += 42;
     for (const item of items) {
       const category = categoryOf(item);
       const location = locationOf(item);
       const flavors = ingredientsOf(item);
       const asL = S.itemAbsoluteAlcohol(item);
-      ctx.font = exportFont(16.5, 700);
+      ctx.font = exportFont(15.5, 700);
       const nameLines = wrapCanvasText(ctx, item.name || category.name, textWidth, 2);
       const metaParts = [
         category.name,
@@ -10548,27 +10550,26 @@ function createInventoryPlan(items, filterParts = []) {
         item.abv ? fmtAbv(item.abv) : null,
         asL !== null ? `АС ≈ ${fmtN(asL, 2)} л` : null
       ].filter(Boolean);
-      ctx.font = exportFont(13.5);
+      ctx.font = exportFont(12.5);
       const metaLines = wrapCanvasText(ctx, metaParts.join(" · "), textWidth, 2);
-      ctx.font = exportFont(13.5);
-      const flavorLines = flavors.length
-        ? wrapCanvasText(ctx, `Вкус: ${flavors.map((entry) => entry.name).join(" + ")}`, textWidth, 2)
-        : [];
-      ctx.font = exportFont(13);
-      const noteLines = item.notes ? wrapCanvasText(ctx, `Заметка: ${item.notes}`, textWidth, 3) : [];
+      const detailParts = [];
+      if (flavors.length) detailParts.push(`Вкус: ${flavors.map((entry) => entry.name).join(" + ")}`);
+      if (item.notes) detailParts.push(`Заметка: ${item.notes}`);
+      ctx.font = exportFont(12);
+      const detailLines = detailParts.length ? wrapCanvasText(ctx, detailParts.join(" · "), textWidth, 3) : [];
       const cardH = Math.max(
-        114,
-        18 +
-          nameLines.length * 25 +
-          (metaLines.length ? 8 + metaLines.length * 18 : 0) +
-          (flavorLines.length ? 6 + flavorLines.length * 18 : 0) +
-          (noteLines.length ? 6 + noteLines.length * 17 : 0) +
-          18
+        84,
+        12 +
+          nameLines.length * 20 +
+          3 +
+          metaLines.length * 16.5 +
+          (detailLines.length ? 2 + detailLines.length * 16 : 0) +
+          12
       );
       blocks.push({
         type: "row",
         y,
-        h: cardH + 10,
+        h: cardH + 6,
         cardH,
         breakable: true,
         item,
@@ -10576,22 +10577,21 @@ function createInventoryPlan(items, filterParts = []) {
         color: category.color || EXPORT_COLORS.accent,
         nameLines,
         metaLines,
-        flavorLines,
-        noteLines,
+        detailLines,
         stockValue: stockValueOf(item)
       });
-      y += cardH + 10;
+      y += cardH + 6;
     }
   }
-  y += 12;
+  y += 4;
   blocks.push({
     type: "footer",
     y,
-    h: 40,
+    h: EXPORT_FOOTER_HEIGHT,
     breakable: false,
     text: `Сформировано в приложении «Амбар» · ${stamp}`
   });
-  y += 40;
+  y += EXPORT_FOOTER_HEIGHT;
   return { width, height: y, blocks, stamp };
 }
 
@@ -10601,74 +10601,64 @@ function createPricePlan(data) {
   const width = EXPORT_WIDTH;
   const margin = EXPORT_MARGIN;
   const contentWidth = width - margin * 2;
-  const padX = 20;
-  const rightWidth = 188;
+  const padX = 16;
+  const rightWidth = 170;
   const textWidth = contentWidth - padX * 2 - rightWidth;
   const blocks = [];
   let y = 0;
   blocks.push({
     type: "header",
     y,
-    h: 150,
+    h: EXPORT_HEADER_HEIGHT,
     title: "Прайс-лист",
     subtitle: `Актуально на ${stamp} · ${data.rows.length} ${plural(data.rows.length, "предложение", "предложения", "предложений")}`
   });
-  y += 150 + 12;
+  y += EXPORT_HEADER_HEIGHT + 8;
   for (const group of data.groups) {
     blocks.push({
       type: "priceGroup",
       y,
-      h: 66,
+      h: 44,
       breakable: false,
       group,
       icon: group.icon,
       color: group.color || EXPORT_COLORS.accent
     });
-    y += 66;
+    y += 44;
     for (const row of group.rows) {
-      ctx.font = exportFont(16.5, 700);
+      ctx.font = exportFont(15.5, 700);
       const nameLines = wrapCanvasText(ctx, row.name, textWidth, 2);
-      ctx.font = exportFont(13.5);
-      const flavorLines = wrapCanvasText(
-        ctx,
-        row.flavors.length ? `Вкус: ${row.flavors.join(" + ")}` : "Вкус не указан",
-        textWidth,
-        2
-      );
-      const abvText = row.abv ? `Крепость ${fmtAbv(row.abv)}` : "";
+      const flavorParts = [row.flavors.length ? `Вкус: ${row.flavors.join(" + ")}` : "Вкус не указан"];
+      if (row.abv) flavorParts.push(`Крепость ${fmtAbv(row.abv)}`);
+      ctx.font = exportFont(12.5);
+      const flavorLines = wrapCanvasText(ctx, flavorParts.join(" · "), textWidth, 2);
       const cardH = Math.max(
-        88,
-        18 +
-          nameLines.length * 25 +
-          6 +
-          flavorLines.length * 18 +
-          (abvText ? 6 + 18 : 0) +
-          18
+        66,
+        12 + nameLines.length * 20 + 4 + flavorLines.length * 16.5 + 12
       );
       blocks.push({
         type: "priceRow",
         y,
-        h: cardH + 10,
+        h: cardH + 6,
         cardH,
         breakable: true,
         row,
         nameLines,
-        flavorLines,
-        abvText
+        flavorLines
       });
-      y += cardH + 10;
+      y += cardH + 6;
     }
-    y += 10;
+    y += 4;
   }
-  y += 8;
+  y += 4;
   blocks.push({
     type: "footer",
     y,
-    h: 40,
+    h: EXPORT_FOOTER_HEIGHT,
     breakable: false,
     text: "Цены указаны за литр · цена за 0,5 л рассчитана автоматически · Амбар"
   });
-  y += 40;
+  y += EXPORT_FOOTER_HEIGHT;
   return { width, height: y, blocks, stamp };
 }
 
@@ -10688,28 +10678,31 @@ function drawCenteredLetter(ctx, letter, cx, cy, font, color) {
 
 function drawExportHeader(ctx, block) {
   const x = EXPORT_MARGIN;
-  roundRectPath(ctx, x, 38, 64, 64, 18);
+  const tileSize = 54;
+  const tileY = 28;
+  roundRectPath(ctx, x, tileY, tileSize, tileSize, 16);
   ctx.fillStyle = EXPORT_COLORS.accent;
   ctx.fill();
-  drawCenteredLetter(ctx, "А", x + 32, 70, exportFont(34, 800), "#ffffff");
+  drawCenteredLetter(ctx, "А", x + tileSize / 2, tileY + tileSize / 2, exportFont(29, 800), "#ffffff");
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = EXPORT_COLORS.text;
-  ctx.font = exportFont(30, 700);
-  ctx.fillText(block.title, 130, 76);
-  ctx.font = exportFont(14.5);
+  ctx.font = exportFont(26, 700);
+  ctx.fillText(block.title, x + tileSize + 14, 64);
+  ctx.font = exportFont(13.5);
   ctx.fillStyle = EXPORT_COLORS.muted;
-  ctx.fillText(block.subtitle, 130, 102);
+  ctx.fillText(block.subtitle, x + tileSize + 14, 86);
+  const right = EXPORT_WIDTH - EXPORT_MARGIN;
   ctx.textAlign = "right";
-  ctx.font = exportFont(11.5, 700);
+  ctx.font = exportFont(11, 700);
   ctx.fillStyle = EXPORT_COLORS.accent;
-  ctx.fillText("АМБАР", 852, 58);
+  ctx.fillText("АМБАР", right, 48);
   ctx.textAlign = "left";
   ctx.strokeStyle = EXPORT_COLORS.line;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(48, 132);
-  ctx.lineTo(852, 132);
+  ctx.moveTo(EXPORT_MARGIN, 102);
+  ctx.lineTo(right, 102);
   ctx.stroke();
   ctx.textBaseline = "alphabetic";
 }
@@ -10717,9 +10710,9 @@ function drawExportHeader(ctx, block) {
 function drawExportFooter(ctx, block) {
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.font = exportFont(12);
+  ctx.font = exportFont(11);
   ctx.fillStyle = EXPORT_COLORS.faint;
-  ctx.fillText(block.text, EXPORT_WIDTH / 2, block.y + 24);
+  ctx.fillText(block.text, EXPORT_WIDTH / 2, block.y + 17);
   ctx.textAlign = "left";
 }
 
@@ -10734,21 +10727,21 @@ function drawInventoryPlan(ctx, plan, icons) {
     if (block.type === "header") {
       drawExportHeader(ctx, block);
     } else if (block.type === "filter") {
-      roundRectPath(ctx, margin, block.y, contentWidth, block.h, 14);
+      roundRectPath(ctx, margin, block.y, contentWidth, block.h, 12);
       ctx.fillStyle = "rgba(135, 0, 71, 0.08)";
       ctx.fill();
       ctx.textAlign = "left";
-      ctx.font = exportFont(13, 600);
+      ctx.font = exportFont(12, 600);
       ctx.fillStyle = EXPORT_COLORS.accent;
       block.lines.forEach((line, index) => {
-        ctx.fillText(line, margin + 16, block.y + 24 + index * 19);
+        ctx.fillText(line, margin + 14, block.y + 17 + index * 16);
       });
     } else if (block.type === "summary") {
-      const gap = 12;
+      const gap = 8;
       const cellWidth = (contentWidth - gap * 3) / 4;
       block.cells.forEach((cell, index) => {
         const x = margin + index * (cellWidth + gap);
-        roundRectPath(ctx, x, block.y, cellWidth, 104, 16);
+        roundRectPath(ctx, x, block.y, cellWidth, 86, 14);
         ctx.fillStyle = EXPORT_COLORS.card;
         ctx.fill();
         ctx.strokeStyle = EXPORT_COLORS.line;
@@ -10756,80 +10749,73 @@ function drawInventoryPlan(ctx, plan, icons) {
         ctx.stroke();
         ctx.textAlign = "left";
         ctx.fillStyle = EXPORT_COLORS.muted;
-        ctx.font = exportFont(11.5, 600);
-        ctx.fillText(cell.label, x + 16, block.y + 27);
+        ctx.font = exportFont(10.5, 600);
+        ctx.fillText(cell.label, x + 14, block.y + 22);
         ctx.fillStyle = EXPORT_COLORS.text;
-        ctx.font = exportFont(24, 700);
-        ctx.fillText(cell.value, x + 16, block.y + 64);
+        ctx.font = exportFont(21, 700);
+        ctx.fillText(cell.value, x + 14, block.y + 51);
         ctx.fillStyle = EXPORT_COLORS.faint;
-        ctx.font = exportFont(11);
-        ctx.fillText(cell.sub, x + 16, block.y + 86);
+        ctx.font = exportFont(10);
+        ctx.fillText(cell.sub, x + 14, block.y + 71);
       });
     } else if (block.type === "section") {
       ctx.textAlign = "left";
-      ctx.font = exportFont(22, 700);
+      ctx.font = exportFont(18.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
-      ctx.fillText(block.label, margin, block.y + 36);
+      ctx.fillText(block.label, margin, block.y + 28);
       const labelWidth = ctx.measureText(block.label).width;
-      ctx.font = exportFont(13);
+      ctx.font = exportFont(12);
       ctx.fillStyle = EXPORT_COLORS.muted;
-      ctx.fillText(`· ${block.count}`, margin + labelWidth + 14, block.y + 35);
+      ctx.fillText(`· ${block.count}`, margin + labelWidth + 12, block.y + 27);
     } else if (block.type === "row") {
       const x = margin;
       const y = block.y;
       const cardWidth = contentWidth;
-      roundRectPath(ctx, x, y, cardWidth, block.cardH, 18);
+      roundRectPath(ctx, x, y, cardWidth, block.cardH, 14);
       ctx.fillStyle = EXPORT_COLORS.card;
       ctx.fill();
       ctx.strokeStyle = EXPORT_COLORS.line;
       ctx.lineWidth = 1;
       ctx.stroke();
-      drawIconTile(ctx, icons.get(iconKey(block)), x + 20, y + 18, 44, block.color, 13);
-      const textX = x + 20 + 44 + 14;
-      let top = y + 18;
+      drawIconTile(ctx, icons.get(iconKey(block)), x + 16, y + 12, 38, block.color, 11);
+      const textX = x + 16 + 38 + 12;
+      let top = y + 12;
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.font = exportFont(16.5, 700);
+      ctx.font = exportFont(15.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
-      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
-      top += block.nameLines.length * 25;
+      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 15 + index * 20));
+      top += block.nameLines.length * 20;
       if (block.metaLines.length) {
-        top += 8;
-        ctx.font = exportFont(13.5);
+        top += 3;
+        ctx.font = exportFont(12.5);
         ctx.fillStyle = EXPORT_COLORS.muted;
-        block.metaLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
-        top += block.metaLines.length * 18;
+        block.metaLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16.5));
+        top += block.metaLines.length * 16.5;
       }
-      if (block.flavorLines.length) {
-        top += 6;
-        ctx.font = exportFont(13.5);
-        ctx.fillStyle = EXPORT_COLORS.text;
-        block.flavorLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
-        top += block.flavorLines.length * 18;
-      }
-      if (block.noteLines.length) {
-        top += 6;
-        ctx.font = exportFont(13);
+      if (block.detailLines.length) {
+        top += 2;
+        ctx.font = exportFont(12);
         ctx.fillStyle = EXPORT_COLORS.muted;
-        block.noteLines.forEach((line, index) => ctx.fillText(line, textX, top + 13 + index * 17));
+        block.detailLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16));
       }
-      const rx = x + cardWidth - 20;
+      const rx = x + cardWidth - 16;
       ctx.textAlign = "right";
       ctx.fillStyle = EXPORT_COLORS.text;
-      ctx.font = exportFont(24, 700);
-      ctx.fillText(fmtQty(block.item.qty), rx, y + 40);
-      ctx.font = exportFont(12.5);
+      ctx.font = exportFont(21, 700);
+      ctx.fillText(fmtQty(block.item.qty), rx, y + 28);
+      ctx.font = exportFont(11.5);
       ctx.fillStyle = EXPORT_COLORS.muted;
-      ctx.fillText(block.item.unit, rx, y + 58);
+      ctx.fillText(block.item.unit, rx, y + 42);
       if (block.item.pricePerLiter > 0) {
-        ctx.font = exportFont(13.5, 600);
+        ctx.font = exportFont(12.5, 600);
         ctx.fillStyle = EXPORT_COLORS.text;
-        ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, rx, y + 84);
+        ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, rx, y + 61);
       }
       if (block.stockValue !== null) {
-        ctx.font = exportFont(15, 700);
+        ctx.font = exportFont(14.5, 700);
         ctx.fillStyle = EXPORT_COLORS.accent;
-        ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rx, y + 107);
+        ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rx, y + 79);
       }
     } else if (block.type === "footer") {
       drawExportFooter(ctx, block);
@@ -10848,54 +10834,47 @@ function drawPricePlan(ctx, plan, icons) {
     if (block.type === "header") {
       drawExportHeader(ctx, block);
     } else if (block.type === "priceGroup") {
-      drawIconTile(ctx, icons.get(iconKey(block)), margin, block.y + 10, 38, block.color, 12);
+      drawIconTile(ctx, icons.get(iconKey(block)), margin, block.y + 7, 30, block.color, 9);
       ctx.textAlign = "left";
-      ctx.font = exportFont(21, 700);
+      ctx.font = exportFont(19.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
-      ctx.fillText(block.group.name, margin + 52, block.y + 38);
+      ctx.fillText(block.group.name, margin + 42, block.y + 29);
       const groupWidth = ctx.measureText(block.group.name).width;
-      ctx.font = exportFont(13);
+      ctx.font = exportFont(12);
       ctx.fillStyle = EXPORT_COLORS.muted;
       ctx.fillText(
         `· ${block.group.rows.length} ${plural(block.group.rows.length, "предложение", "предложения", "предложений")}`,
-        margin + 52 + groupWidth + 12,
-        block.y + 37
+        margin + 42 + groupWidth + 10,
+        block.y + 28
       );
     } else if (block.type === "priceRow") {
       const x = margin;
       const y = block.y;
-      roundRectPath(ctx, x, y, contentWidth, block.cardH, 18);
+      roundRectPath(ctx, x, y, contentWidth, block.cardH, 14);
       ctx.fillStyle = EXPORT_COLORS.card;
       ctx.fill();
       ctx.strokeStyle = EXPORT_COLORS.line;
       ctx.lineWidth = 1;
       ctx.stroke();
-      const textX = x + 20;
-      let top = y + 18;
+      const textX = x + 16;
+      let top = y + 12;
       ctx.textAlign = "left";
-      ctx.font = exportFont(16.5, 700);
+      ctx.font = exportFont(15.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
-      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
-      top += block.nameLines.length * 25;
-      top += 6;
-      ctx.font = exportFont(13.5);
+      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 15 + index * 20));
+      top += block.nameLines.length * 20;
+      top += 4;
+      ctx.font = exportFont(12.5);
       ctx.fillStyle = EXPORT_COLORS.muted;
-      block.flavorLines.forEach((line, index) => ctx.fillText(line, textX, top + 14 + index * 18));
-      top += block.flavorLines.length * 18;
-      if (block.abvText) {
-        top += 6;
-        ctx.font = exportFont(12.5, 600);
-        ctx.fillStyle = EXPORT_COLORS.accent;
-        ctx.fillText(block.abvText, textX, top + 13);
-      }
-      const rx = x + contentWidth - 20;
+      block.flavorLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16.5));
+      const rx = x + contentWidth - 16;
       ctx.textAlign = "right";
       ctx.fillStyle = EXPORT_COLORS.accent;
-      ctx.font = exportFont(19, 700);
-      ctx.fillText(`${fmtMoney(block.row.price)} ₽/л`, rx, y + 38);
+      ctx.font = exportFont(17.5, 700);
+      ctx.fillText(`${fmtMoney(block.row.price)} ₽/л`, rx, y + 29);
       ctx.fillStyle = EXPORT_COLORS.muted;
-      ctx.font = exportFont(12.5);
-      ctx.fillText(`${fmtMoney(block.row.priceHalf)} ₽ за 0,5 л`, rx, y + 61);
+      ctx.font = exportFont(11.5);
+      ctx.fillText(`${fmtMoney(block.row.priceHalf)} ₽ за 0,5 л`, rx, y + 48);
     } else if (block.type === "footer") {
       drawExportFooter(ctx, block);
     }
@@ -11642,8 +11621,8 @@ function openSettings() {
         <div class="data-stat"><strong>${state.aging.length}</strong><span>${plural(state.aging.length, "выдержка", "выдержки", "выдержек")}</span></div>
       </div>
       <div class="settings-actions">
-        <button class="setting-row" type="button" data-action="export-backup"><span class="setting-icon">${icon("download")}</span><span>Экспорт резервной копии</span><span class="setting-meta">JSON</span></button>
-        <button class="setting-row" type="button" data-action="import-backup"><span class="setting-icon">${icon("upload")}</span><span>Импорт из файла</span><span class="setting-meta">JSON</span></button>
+        <button class="setting-row" type="button" data-action="export-backup"><span class="setting-icon">${icon("export")}</span><span>Экспорт резервной копии</span><span class="setting-meta">JSON</span></button>
+        <button class="setting-row" type="button" data-action="import-backup"><span class="setting-icon">${icon("import")}</span><span>Импорт из файла</span><span class="setting-meta">JSON</span></button>
         <button class="setting-row" type="button" data-action="load-demo"><span class="setting-icon">${icon("sparkles")}</span><span>Заполнить примером</span><span class="setting-meta">демо</span></button>
         <button class="setting-row" type="button" data-action="clear-journal" ${state.operations.length === 0 ? "disabled" : ""}><span class="setting-icon">${icon("journal")}</span><span>Очистить журнал</span><span class="setting-meta">${state.operations.length}</span></button>
         <button class="setting-row is-danger" type="button" data-action="clear-all" ${isEmpty ? "disabled" : ""}><span class="setting-icon">${icon("trash")}</span><span>Очистить все данные</span><span class="setting-meta"></span></button>

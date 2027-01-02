@@ -162,6 +162,8 @@ const parseCsv = (text) => {
 };
 const assertPngSignature = (buffer) =>
   assert.deepEqual([...buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const pngSizeOf = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) });
+const pdfPageCount = (buffer) => (buffer.toString("latin1").match(/\/Type \/Page\b(?!s)/g) || []).length;
 const assertPdfHasRenderedPages = (buffer) => {
   const raw = buffer.toString("latin1");
   assert.equal(buffer.subarray(0, 5).toString(), "%PDF-");
@@ -255,7 +257,7 @@ assert.ok(
 );
 const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
 assert.equal(socialPreview, "image/png");
-log("1. v2.4 shell: six-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
+log("1. v2.4.1 shell: six-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
@@ -305,6 +307,13 @@ await switchTab("inventory");
 
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
+const backupIcons = await evaluate(`(() => {
+  const iconPath = (action) => document.querySelector('#settings-modal [data-action="' + action + '"] .setting-icon svg path')?.getAttribute('d') || '';
+  return { exportPath: iconPath('export-backup'), importPath: iconPath('import-backup') };
+})()`);
+assert.ok(backupIcons.exportPath.includes("M12 16V4"), "иконка экспорта должна быть со стрелкой наружу");
+assert.ok(backupIcons.importPath.includes("M12 3v12"), "иконка импорта должна быть со стрелкой внутрь");
+log("1a. Иконки экспорта и импорта исправлены: экспорт — стрелка наружу, импорт — внутрь");
 await click('[data-action="load-demo"]');
 await waitClosed();
 await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
@@ -380,6 +389,7 @@ const pricesPngPath = await waitForDownload("ambarn-price-list-", 20000, ".png")
 const pricesPng = await fs.readFile(pricesPngPath);
 assertPngSignature(pricesPng);
 assert.ok(pricesPng.length > 10000);
+assert.ok(pngSizeOf(pricesPng).height <= 1900, "компактный прайс-лист в PNG должен быть заметно ниже прежнего");
 const priceProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
 assert.ok(priceProbe.texts.includes("Прайс-лист"));
 assert.ok(priceProbe.texts.some((text) => text.includes("Яблочный бренди")));
@@ -390,6 +400,7 @@ const pricesPdfPath = await waitForDownload("ambarn-price-list-", 20000, ".pdf")
 const pricesPdf = await fs.readFile(pricesPdfPath);
 assertPdfHasRenderedPages(pricesPdf);
 assert.ok(pricesPdf.length > 50000);
+assert.equal(pdfPageCount(pricesPdf), 1, "компактный прайс-лист должен помещаться на одну страницу PDF");
 
 await click('[data-action="export-prices-csv"]');
 const pricesCsvPath = await waitForDownload("ambarn-price-list-", 20000, ".csv");
@@ -412,7 +423,7 @@ assert.equal(brandyPriceRow[3], "44");
 assert.equal(brandyPriceRow[4], "2200");
 assert.equal(brandyPriceRow[5], "1100");
 assert.equal(priceRows.length, 7);
-log("3b. More → Прайс-лист is built from prices and flavors; PNG, PDF and CSV export work");
+log("3b. More → Прайс-лист собран из цен и вкусов; компактные PNG/PDF и CSV экспортируются, PDF — одна страница");
 
 // ---------- Inventory exports ----------
 
@@ -436,6 +447,7 @@ const stockPngPath = await waitForDownload("ambarn-zapasy-", 30000, ".png");
 const stockPng = await fs.readFile(stockPngPath);
 assertPngSignature(stockPng);
 assert.ok(stockPng.length > 15000);
+assert.ok(pngSizeOf(stockPng).height <= 2600, "компактные запасы в PNG должны быть заметно ниже прежнего");
 const stockPngLength = stockPng.length;
 const stockProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
 assert.equal(stockProbe.fonts.some((font) => font.includes("Bit Cell")), false, "выгрузка запасов PNG не должна использовать Bit Cell");
@@ -453,6 +465,7 @@ const stockPdfPath = await waitForDownload("ambarn-zapasy-", 30000, ".pdf");
 const stockPdf = await fs.readFile(stockPdfPath);
 assertPdfHasRenderedPages(stockPdf);
 assert.ok(stockPdf.length > 50000);
+assert.equal(pdfPageCount(stockPdf), 1, "компактные запасы на демо-данных должны помещаться на одну страницу PDF");
 assert.equal((await evaluate("window.__exportFonts")).some((font) => font.includes("Bit Cell")), false, "выгрузка запасов PDF не должна использовать Bit Cell");
 assert.equal((await evaluate("window.__exportTexts")).includes("Продано"), false);
 
@@ -496,7 +509,7 @@ const rawStockRow = stockRows.find((row) => row[1] === "Сырьё");
 assert.ok(rawStockRow);
 assert.equal(rawStockRow[9], "");
 assert.equal(rawStockRow[10], "");
-log("3c. Export запасов скрыт в неакцентной кнопке «Экспорт»; CSV, PNG и PDF содержат данные, а карточки «Продано» в выгрузке нет");
+log("3c. Export запасов скрыт в неакцентной кнопке «Экспорт»; компактные CSV, PNG и PDF содержат данные, а карточки «Продано» нет");
 
 // ---------- Inventory exports respect kind and search filters ----------
 
@@ -897,6 +910,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v2.4 BROWSER CHECKS PASSED");
+log("ALL v2.4.1 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);
