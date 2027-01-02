@@ -4808,6 +4808,126 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   }
 }
 
+/* ---------- Inventory sorting ---------- */
+
+.sort-row {
+  display: flex;
+  margin: 9px 0 2px;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px 0 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--button-2-bg);
+  box-shadow: var(--glass-highlight);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.sort-button:active {
+  transform: scale(0.97);
+}
+
+.sort-button:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.sort-button svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+
+.sort-button svg:last-child {
+  width: 13px;
+  height: 13px;
+  color: var(--muted-2);
+}
+
+.sort-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sort-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--button-2-bg);
+  box-shadow: var(--glass-highlight);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.sort-option:active {
+  transform: scale(0.99);
+}
+
+.sort-option:hover {
+  border-color: var(--line-strong);
+}
+
+.sort-radio {
+  position: relative;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.sort-option.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sort-option.is-active .sort-radio {
+  border-color: var(--accent);
+}
+
+.sort-option.is-active .sort-radio::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.sort-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sort-option-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sort-option-text small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
 /* Bit Cell glyphs occupy only the upper part of the em box. Keep their line boxes
    proportional to the visible pixel shapes instead of the oversized font metrics. */
 .brand-text h1,

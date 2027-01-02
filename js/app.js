@@ -25,6 +25,7 @@ const ICONS = {
   chevron: '<path d="m9 6 6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  sort: '<path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3"/>',
   more: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   bottle:
@@ -262,6 +263,7 @@ const ui = {
   categoryFilter: "all",
   storageFilter: "all",
   search: "",
+  inventorySort: "default",
   journalFilter: "all",
   reportMetric: null
 };
@@ -1306,8 +1308,23 @@ function renderInventoryListSection() {
       <select id="filter-storage" aria-label="Фильтр по месту хранения">${inventoryStorageOptions()}</select>
       <button type="button" class="icon-btn filter-reset${activeFilters ? " is-active" : ""}" data-action="reset-inventory-filters" aria-label="Сбросить фильтры и поиск">${icon("close")}</button>
     </div>
+    <div class="sort-row">
+      <button type="button" class="sort-button" data-action="open-inventory-sort">
+        ${icon("sort")}<span>Сортировка: ${esc(INVENTORY_SORTS[currentInventorySort()].label)}</span>${icon("chevronDown")}
+      </button>
+    </div>
     <div id="inventory-results">${renderInventoryList()}</div>
   </section>`;
+}
+
+const INVENTORY_SORTS = {
+  default: { label: "по видам", title: "По видам", note: "Продукты и сырьё по категориям" },
+  alpha: { label: "по алфавиту", title: "По алфавиту", note: "Названия от А до Я" },
+  recent: { label: "по последнему", title: "По последнему", note: "Сначала недавно добавленные" }
+};
+
+function currentInventorySort() {
+  return Object.prototype.hasOwnProperty.call(INVENTORY_SORTS, ui.inventorySort) ? ui.inventorySort : "default";
 }
 
 function filteredInventoryItems() {
@@ -1317,7 +1334,7 @@ function filteredInventoryItems() {
   for (const kind of ["product", "raw"]) {
     S.directoryEntries(state, kind).forEach((entry, index) => categoryOrder.set(entry.id, index));
   }
-  return state.items
+  const matched = state.items
     .filter((item) => {
       if (ui.kindFilter !== "all" && item.kind !== ui.kindFilter) return false;
       if (ui.categoryFilter !== "all" && item.category !== ui.categoryFilter) return false;
@@ -1334,16 +1351,31 @@ function filteredInventoryItems() {
         .toLowerCase()
         .includes(query);
     })
-    .slice()
-    .sort((a, b) => {
-      const kindDifference = (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9);
-      if (kindDifference !== 0) return kindDifference;
-      const categoryDifference = (categoryOrder.get(a.category) ?? 999) - (categoryOrder.get(b.category) ?? 999);
-      if (categoryDifference !== 0) return categoryDifference;
-      const nameDifference = a.name.localeCompare(b.name, "ru", { sensitivity: "base" });
-      if (nameDifference !== 0) return nameDifference;
-      return (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
-    });
+    .slice();
+  const mode = currentInventorySort();
+  if (mode === "alpha") {
+    return matched.sort(
+      (a, b) =>
+        a.name.localeCompare(b.name, "ru", { sensitivity: "base" }) ||
+        (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0)
+    );
+  }
+  if (mode === "recent") {
+    return matched.sort(
+      (a, b) =>
+        (new Date(b.createdAt).getTime() || 0) - (new Date(a.createdAt).getTime() || 0) ||
+        a.name.localeCompare(b.name, "ru", { sensitivity: "base" })
+    );
+  }
+  return matched.sort((a, b) => {
+    const kindDifference = (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9);
+    if (kindDifference !== 0) return kindDifference;
+    const categoryDifference = (categoryOrder.get(a.category) ?? 999) - (categoryOrder.get(b.category) ?? 999);
+    if (categoryDifference !== 0) return categoryDifference;
+    const nameDifference = a.name.localeCompare(b.name, "ru", { sensitivity: "base" });
+    if (nameDifference !== 0) return nameDifference;
+    return (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
+  });
 }
 
 function inventoryFilterParts() {
@@ -2928,6 +2960,24 @@ function openInventoryExport() {
   return sheet;
 }
 
+function openInventorySort() {
+  const current = currentInventorySort();
+  const options = Object.entries(INVENTORY_SORTS)
+    .map(
+      ([id, option]) => `<button type="button" class="sort-option${id === current ? " is-active" : ""}" data-action="set-inventory-sort" data-sort="${id}" aria-pressed="${id === current}">
+        <span class="sort-radio" aria-hidden="true"></span>
+        <span class="sort-option-text"><strong>${esc(option.title)}</strong><small>${esc(option.note)}</small></span>
+      </button>`
+    )
+    .join("");
+  openSheet({
+    title: "Сортировка запасов",
+    subtitle: "Выберите порядок списка",
+    body: `<div class="sort-options">${options}</div>
+      <p class="export-sheet-footnote">Порядок применяется к списку с учётом поиска и фильтров.</p>`
+  });
+}
+
 // ---------- Export helpers: CSV, canvas and PDF ----------
 
 const EXPORT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
@@ -3374,8 +3424,10 @@ function createInventoryPlan(items, filterParts = []) {
   const padX = 16;
   const iconSize = 38;
   const iconGap = 12;
-  const rightWidth = 150;
-  const textWidth = contentWidth - padX * 2 - iconSize - iconGap - rightWidth;
+  const rightWidth = 114;
+  const priceWidth = 110;
+  const columnGap = 8;
+  const textWidth = contentWidth - padX * 2 - iconSize - iconGap - priceWidth - rightWidth - columnGap;
   const blocks = [];
   let y = 0;
   blocks.push({ type: "header", y, h: EXPORT_HEADER_HEIGHT, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
@@ -3674,23 +3726,31 @@ function drawInventoryPlan(ctx, plan, icons) {
         ctx.fillStyle = EXPORT_COLORS.muted;
         block.detailLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16));
       }
-      const rx = x + cardWidth - 16;
-      ctx.textAlign = "right";
-      ctx.fillStyle = EXPORT_COLORS.text;
+      const rightEdge = x + cardWidth - 16;
+      const priceRight = rightEdge - 114 - 8;
+      const qtyText = fmtQty(block.item.qty);
+      const unitText = block.item.unit;
+      ctx.textAlign = "left";
+      ctx.font = exportFont(12.5, 600);
+      const unitWidth = ctx.measureText(unitText).width;
       ctx.font = exportFont(21, 700);
-      ctx.fillText(fmtQty(block.item.qty), rx, y + 28);
-      ctx.font = exportFont(11.5);
+      const qtyWidth = ctx.measureText(qtyText).width;
+      const qtyStart = rightEdge - qtyWidth - 3 - unitWidth;
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.fillText(qtyText, qtyStart, y + 28);
+      ctx.font = exportFont(12.5, 600);
       ctx.fillStyle = EXPORT_COLORS.muted;
-      ctx.fillText(block.item.unit, rx, y + 42);
+      ctx.fillText(unitText, qtyStart + qtyWidth + 3, y + 28);
+      ctx.textAlign = "right";
       if (block.item.pricePerLiter > 0) {
         ctx.font = exportFont(12.5, 600);
         ctx.fillStyle = EXPORT_COLORS.text;
-        ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, rx, y + 61);
+        ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, priceRight, y + block.cardH / 2 + 4.5);
       }
       if (block.stockValue !== null) {
         ctx.font = exportFont(14.5, 700);
         ctx.fillStyle = EXPORT_COLORS.accent;
-        ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rx, y + 79);
+        ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rightEdge, y + 61);
       }
     } else if (block.type === "footer") {
       drawExportFooter(ctx, block);
@@ -4715,6 +4775,14 @@ const actions = {
   "open-directories": () => switchTab("directories"),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
   "open-inventory-export": () => openInventoryExport(),
+  "open-inventory-sort": () => openInventorySort(),
+  "set-inventory-sort": (element) => {
+    const sort = element.dataset.sort;
+    if (!Object.prototype.hasOwnProperty.call(INVENTORY_SORTS, sort)) return;
+    ui.inventorySort = sort;
+    if (activeModal) closeModal();
+    render();
+  },
   "export-inventory-png": () => {
     if (activeModal) closeModal();
     exportInventoryPng();

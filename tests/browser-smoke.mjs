@@ -257,7 +257,7 @@ assert.ok(
 );
 const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
 assert.equal(socialPreview, "image/png");
-log("1. v2.4.2 shell: five-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
+log("1. v2.4.3 shell: five-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
@@ -924,6 +924,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v2.4.2 BROWSER CHECKS PASSED");
+log("ALL v2.4.3 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);
