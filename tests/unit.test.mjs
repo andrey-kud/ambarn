@@ -128,8 +128,13 @@ test("справочники: добавление, переименование
   assert.equal(item.abv, null);
   assert.equal(S.directoryUsageCount(state, "raw", rawAdded.id), 1);
   assert.equal(S.directoryUsageCount(state, "storage", "loc_bath"), 1);
-  assert.throws(() => S.deleteDirectoryEntry(state, "raw", rawAdded.id), /используется в позициях/);
-  assert.throws(() => S.deleteDirectoryEntry(state, "storage", "loc_bath"), /используется в позициях/);
+  assert.equal(S.deleteDirectoryEntry(state, "raw", rawAdded.id), true);
+  assert.equal(state.directories.raw.some((entry) => entry.id === rawAdded.id), false);
+  assert.notEqual(item.category, rawAdded.id, "позиция должна перейти в оставшуюся категорию");
+  assert.equal(state.items.find((entry) => entry.id === item.id).category, item.category);
+  assert.equal(S.deleteDirectoryEntry(state, "storage", "loc_bath"), true);
+  assert.equal(state.directories.storage.some((entry) => entry.id === "loc_bath"), false);
+  assert.equal(item.locationId, null, "место хранения должно очиститься у связанной позиции");
   assert.equal(S.deleteDirectoryEntry(state, "product", added.id), true);
 
   const styled = S.updateDirectoryEntryStyle(state, "storage", "loc_cellar", { icon: "barrel", color: "#1e88e5" });
@@ -140,7 +145,41 @@ test("справочники: добавление, переименование
 
   const tiny = S.defaultState();
   tiny.directories.storage = [tiny.directories.storage[0]];
-  assert.throws(() => S.deleteDirectoryEntry(tiny, "storage", tiny.directories.storage[0].id), /хотя бы один/);
+  assert.equal(S.deleteDirectoryEntry(tiny, "storage", tiny.directories.storage[0].id), true);
+  assert.equal(tiny.directories.storage.length, 0, "можно удалить и последний пункт справочника");
+});
+
+test("справочники можно очистить полностью; позиции сохраняются без категории", () => {
+  const state = S.defaultState();
+  const item = S.createItem(state, {
+    name: "Без вида",
+    kind: "product",
+    category: "prod_brandy",
+    unit: "л",
+    qty: 1,
+    abv: 40
+  });
+  for (const entry of [...state.directories.product]) {
+    S.deleteDirectoryEntry(state, "product", entry.id);
+  }
+  assert.equal(state.directories.product.length, 0);
+  assert.equal(item.category, "");
+  const normalized = S.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(normalized.directories.product.length, 0, "пустой справочник сохраняется после перезагрузки");
+  assert.equal(normalized.items.length, 1);
+  assert.equal(normalized.items[0].category, "");
+  assert.equal(normalized.items[0].name, "Без вида");
+  const noCategory = S.createItem(state, {
+    name: "Новая без категории",
+    kind: "product",
+    category: "",
+    unit: "л",
+    qty: 1,
+    abv: 30
+  });
+  assert.equal(noCategory.category, "");
+  S.addDirectoryEntry(state, "product", "Новый вид");
+  assert.equal(state.directories.product.length, 1);
 });
 
 test("позиция: необязательное название, вид, количество, крепость и место хранения", () => {
@@ -240,9 +279,9 @@ test("справочник ингредиентов и фруктов: запо�
   });
   assert.deepEqual(product.ingredientIds, [added.id, "ing_cherry", "ing_shpanka"]);
   assert.equal(S.directoryUsageCount(state, "ingredient", added.id), 1);
-  assert.throws(() => S.deleteDirectoryEntry(state, "ingredient", added.id), /используется в позициях/);
-  product.ingredientIds = ["ing_cherry"];
   assert.equal(S.deleteDirectoryEntry(state, "ingredient", added.id), true);
+  assert.deepEqual(product.ingredientIds, ["ing_cherry", "ing_shpanka"], "удалённый вкус убирается из продукта");
+  assert.equal(state.directories.ingredient.some((entry) => entry.id === added.id), false);
   assert.equal(state.directories.ingredient.some((entry) => entry.name === "Шпанка"), true);
   assert.equal(state.directories.ingredient.some((entry) => entry.name === "Слива"), true);
   assert.equal(state.directories.ingredient.some((entry) => entry.name === "Алыча"), true);

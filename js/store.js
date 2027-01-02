@@ -2,7 +2,7 @@
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 export const STORAGE_KEY = "ambarn.v1";
-export const APP_VERSION = "2.4.1";
+export const APP_VERSION = "2.4.2";
 export const STATE_VERSION = 5;
 
 export const UNITS = ["л", "мл", "кг", "г", "шт"];
@@ -459,12 +459,33 @@ export function deleteDirectoryEntry(state, type, id) {
   const list = directoryEntries(state, type);
   const index = list.findIndex((candidate) => candidate.id === id);
   if (index === -1) throw new Error("Пункт справочника не найден.");
-  if (list.length <= 1) throw new Error("В справочнике должен остаться хотя бы один пункт.");
-  const usage = directoryUsageCount(state, type, id);
-  if (usage > 0) {
-    throw new Error(`Нельзя удалить: пункт используется в позициях — ${usage}. Сначала перенесите или измените эти позиции.`);
-  }
   list.splice(index, 1);
+  const timestamp = nowIso();
+  if (type === "storage") {
+    for (const item of state.items) {
+      if (item.locationId === id) {
+        item.locationId = null;
+        item.updatedAt = timestamp;
+      }
+    }
+  } else if (type === "ingredient") {
+    for (const item of state.items) {
+      if (Array.isArray(item.ingredientIds) && item.ingredientIds.includes(id)) {
+        item.ingredientIds = item.ingredientIds.filter((ingredientId) => ingredientId !== id);
+        item.updatedAt = timestamp;
+      }
+    }
+  } else {
+    const fallback =
+      list.find((entry) => entry.id === (type === "product" ? "prod_other" : "raw_other")) || list[0] || null;
+    const fallbackId = fallback?.id || "";
+    for (const item of state.items) {
+      if (item.kind === type && item.category === id) {
+        item.category = fallbackId;
+        item.updatedAt = timestamp;
+      }
+    }
+  }
   return true;
 }
 
@@ -563,11 +584,15 @@ function normalizeDirectoryList(rawList, fallback, type, migrateStyles) {
 function normalizeDirectories(rawDirectories, legacy, migrateStyles) {
   const defaults = defaultDirectories();
   if (legacy || !rawDirectories || typeof rawDirectories !== "object") return defaults;
+  const normalizeEntries = (type) =>
+    Array.isArray(rawDirectories[type]) && rawDirectories[type].length === 0
+      ? []
+      : normalizeDirectoryList(rawDirectories[type], defaults[type], type, migrateStyles);
   return {
-    product: normalizeDirectoryList(rawDirectories.product, defaults.product, "product", migrateStyles),
-    raw: normalizeDirectoryList(rawDirectories.raw, defaults.raw, "raw", migrateStyles),
-    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage, "storage", migrateStyles),
-    ingredient: normalizeDirectoryList(rawDirectories.ingredient, defaults.ingredient, "ingredient", migrateStyles)
+    product: normalizeEntries("product"),
+    raw: normalizeEntries("raw"),
+    storage: normalizeEntries("storage"),
+    ingredient: normalizeEntries("ingredient")
   };
 }
 
@@ -584,7 +609,7 @@ function resolveLegacyOrExistingCategory(directories, categoryId, preferredKind)
   const kind = preferredKind === "product" ? "product" : "raw";
   const otherId = kind === "product" ? "prod_other" : "raw_other";
   const fallback = directories[kind].find((entry) => entry.id === otherId) || directories[kind][0];
-  return { kind, category: fallback.id };
+  return { kind, category: fallback?.id || "" };
 }
 
 function normalizeCategoryRef(directories, categoryId, preferredKind) {
@@ -836,7 +861,7 @@ function resolveStorageId(state, value) {
 function buildItemFields(state, input) {
   if (!KINDS[input?.kind]) throw new Error("Выберите вид: продукт или сырьё.");
   const category = findDirectoryEntry(state, input.kind, input?.category);
-  if (!category) throw new Error("Выберите категорию из справочника.");
+  if (!category && directoryEntries(state, input.kind).length > 0) throw new Error("Выберите категорию из справочника.");
   if (!UNITS.includes(input?.unit)) throw new Error("Выберите единицу измерения.");
   const qty = toNumber(input?.qty);
   if (qty === null || qty <= 0) throw new Error("Количество должно быть больше нуля.");
@@ -869,9 +894,9 @@ function buildItemFields(state, input) {
     }
   }
   return {
-    name: cleanText(input?.name) || category.name,
+    name: cleanText(input?.name) || category?.name || "Без названия",
     kind: input.kind,
-    category: category.id,
+    category: category?.id || "",
     unit: input.unit,
     qty: round6(qty),
     abv,
@@ -965,9 +990,8 @@ function restoreItemFromSnapshot(state, itemId, snapshot) {
     const fallback =
       findDirectoryEntry(state, kind, kind === "product" ? "prod_other" : "raw_other") ||
       directoryEntries(state, kind)[0];
-    category = fallback?.id;
+    category = fallback?.id || "";
   }
-  if (!category) throw new Error("Не удалось восстановить позицию: справочник пуст.");
   const unit = UNITS.includes(snapshot.unit) ? snapshot.unit : "л";
   const qty = Math.max(0, round6(finiteOr(snapshot.qty, 0)));
   if (!(qty > 0)) throw new Error("Не удалось восстановить позицию: в снимке нет остатка.");
@@ -1117,7 +1141,9 @@ export function transferItem(state, sourceId, input) {
   }
   if (!KINDS[input?.targetKind]) throw new Error("Выберите вид для новой позиции.");
   const targetCategory = findDirectoryEntry(state, input.targetKind, input?.targetCategory);
-  if (!targetCategory) throw new Error("Выберите категорию для новой позиции.");
+  if (!targetCategory && directoryEntries(state, input.targetKind).length > 0) {
+    throw new Error("Выберите категорию для новой позиции.");
+  }
   const targetLocationId = resolveStorageId(
     state,
     input?.targetLocationId !== undefined ? input.targetLocationId : source.locationId
@@ -1133,7 +1159,7 @@ export function transferItem(state, sourceId, input) {
     id: uid("item"),
     name,
     kind: input.targetKind,
-    category: targetCategory.id,
+    category: targetCategory?.id || "",
     qty: round6(amount),
     unit: source.unit,
     abv: isVolumeUnit(source.unit) ? source.abv : null,
@@ -1188,14 +1214,17 @@ export function processItem(state, sourceId, input) {
     throw new Error(`Недостаточно остатка: доступно ${source.qty} ${source.unit}.`);
   }
   const productCategory = findDirectoryEntry(state, "product", input?.productCategory);
-  if (!productCategory) throw new Error("Выберите вид продукта из справочника.");
+  if (!productCategory && directoryEntries(state, "product").length > 0) {
+    throw new Error("Выберите вид продукта из справочника.");
+  }
   const productQty = toNumber(input?.productQty);
   if (productQty === null || productQty <= 0) throw new Error("Введите объём полученного продукта больше нуля.");
   const productAbv = toNumber(input?.productAbv);
   if (productAbv === null || productAbv <= 0 || productAbv > 100) {
     throw new Error("Укажите крепость продукта от 0,1 до 100%.");
   }
-  const productName = cleanText(input?.productName) || productCategory.name;
+  const productCategoryId = productCategory?.id || "";
+  const productName = cleanText(input?.productName) || productCategory?.name || "Без названия";
   const productLocationId = resolveStorageId(
     state,
     input?.productLocationId !== undefined ? input.productLocationId : source.locationId
@@ -1217,7 +1246,7 @@ export function processItem(state, sourceId, input) {
     id: uid("item"),
     name: productName,
     kind: "product",
-    category: productCategory.id,
+    category: productCategoryId,
     qty: round6(productQty),
     unit: source.unit,
     abv: productAbv,
@@ -1251,7 +1280,7 @@ export function processItem(state, sourceId, input) {
       producedQty: round6(productQty),
       producedUnit: source.unit,
       producedAbv: productAbv,
-      producedCategory: productCategory.id,
+      producedCategory: productCategoryId,
       producedKind: "product",
       productItemId: product.id,
       lossAsL: round6(lossAs),
@@ -1266,7 +1295,7 @@ export function processItem(state, sourceId, input) {
     type: "process",
     itemId: product.id,
     itemName: product.name,
-    category: productCategory.id,
+    category: productCategoryId,
     qty: round6(productQty),
     delta: round6(productQty),
     unit: source.unit,

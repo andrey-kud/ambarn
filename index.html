@@ -419,7 +419,7 @@ p {
   bottom: calc(12px + var(--safe-bottom));
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   width: min(calc(100% - 16px), 760px);
   padding: 7px;
   border: 1px solid var(--glass-border);
@@ -1417,13 +1417,6 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
-}
-
-.item-as {
-  color: var(--accent);
-  font-size: 10.5px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .empty {
@@ -4923,10 +4916,6 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
           <span class="tab-icon" data-icon="journal"></span>
           <span class="tab-label">Журнал</span>
         </button>
-        <button class="tab" type="button" data-tab="calc">
-          <span class="tab-icon" data-icon="calc"></span>
-          <span class="tab-label">Расчёт</span>
-        </button>
         <button class="tab" type="button" data-tab="aging">
           <span class="tab-icon" data-icon="aging"></span>
           <span class="tab-label">Выдержка</span>
@@ -5157,7 +5146,7 @@ const S = (() => {
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 const STORAGE_KEY = "ambarn.v1";
-const APP_VERSION = "2.4.1";
+const APP_VERSION = "2.4.2";
 const STATE_VERSION = 5;
 
 const UNITS = ["л", "мл", "кг", "г", "шт"];
@@ -5614,12 +5603,33 @@ function deleteDirectoryEntry(state, type, id) {
   const list = directoryEntries(state, type);
   const index = list.findIndex((candidate) => candidate.id === id);
   if (index === -1) throw new Error("Пункт справочника не найден.");
-  if (list.length <= 1) throw new Error("В справочнике должен остаться хотя бы один пункт.");
-  const usage = directoryUsageCount(state, type, id);
-  if (usage > 0) {
-    throw new Error(`Нельзя удалить: пункт используется в позициях — ${usage}. Сначала перенесите или измените эти позиции.`);
-  }
   list.splice(index, 1);
+  const timestamp = nowIso();
+  if (type === "storage") {
+    for (const item of state.items) {
+      if (item.locationId === id) {
+        item.locationId = null;
+        item.updatedAt = timestamp;
+      }
+    }
+  } else if (type === "ingredient") {
+    for (const item of state.items) {
+      if (Array.isArray(item.ingredientIds) && item.ingredientIds.includes(id)) {
+        item.ingredientIds = item.ingredientIds.filter((ingredientId) => ingredientId !== id);
+        item.updatedAt = timestamp;
+      }
+    }
+  } else {
+    const fallback =
+      list.find((entry) => entry.id === (type === "product" ? "prod_other" : "raw_other")) || list[0] || null;
+    const fallbackId = fallback?.id || "";
+    for (const item of state.items) {
+      if (item.kind === type && item.category === id) {
+        item.category = fallbackId;
+        item.updatedAt = timestamp;
+      }
+    }
+  }
   return true;
 }
 
@@ -5718,11 +5728,15 @@ function normalizeDirectoryList(rawList, fallback, type, migrateStyles) {
 function normalizeDirectories(rawDirectories, legacy, migrateStyles) {
   const defaults = defaultDirectories();
   if (legacy || !rawDirectories || typeof rawDirectories !== "object") return defaults;
+  const normalizeEntries = (type) =>
+    Array.isArray(rawDirectories[type]) && rawDirectories[type].length === 0
+      ? []
+      : normalizeDirectoryList(rawDirectories[type], defaults[type], type, migrateStyles);
   return {
-    product: normalizeDirectoryList(rawDirectories.product, defaults.product, "product", migrateStyles),
-    raw: normalizeDirectoryList(rawDirectories.raw, defaults.raw, "raw", migrateStyles),
-    storage: normalizeDirectoryList(rawDirectories.storage, defaults.storage, "storage", migrateStyles),
-    ingredient: normalizeDirectoryList(rawDirectories.ingredient, defaults.ingredient, "ingredient", migrateStyles)
+    product: normalizeEntries("product"),
+    raw: normalizeEntries("raw"),
+    storage: normalizeEntries("storage"),
+    ingredient: normalizeEntries("ingredient")
   };
 }
 
@@ -5739,7 +5753,7 @@ function resolveLegacyOrExistingCategory(directories, categoryId, preferredKind)
   const kind = preferredKind === "product" ? "product" : "raw";
   const otherId = kind === "product" ? "prod_other" : "raw_other";
   const fallback = directories[kind].find((entry) => entry.id === otherId) || directories[kind][0];
-  return { kind, category: fallback.id };
+  return { kind, category: fallback?.id || "" };
 }
 
 function normalizeCategoryRef(directories, categoryId, preferredKind) {
@@ -5991,7 +6005,7 @@ function resolveStorageId(state, value) {
 function buildItemFields(state, input) {
   if (!KINDS[input?.kind]) throw new Error("Выберите вид: продукт или сырьё.");
   const category = findDirectoryEntry(state, input.kind, input?.category);
-  if (!category) throw new Error("Выберите категорию из справочника.");
+  if (!category && directoryEntries(state, input.kind).length > 0) throw new Error("Выберите категорию из справочника.");
   if (!UNITS.includes(input?.unit)) throw new Error("Выберите единицу измерения.");
   const qty = toNumber(input?.qty);
   if (qty === null || qty <= 0) throw new Error("Количество должно быть больше нуля.");
@@ -6024,9 +6038,9 @@ function buildItemFields(state, input) {
     }
   }
   return {
-    name: cleanText(input?.name) || category.name,
+    name: cleanText(input?.name) || category?.name || "Без названия",
     kind: input.kind,
-    category: category.id,
+    category: category?.id || "",
     unit: input.unit,
     qty: round6(qty),
     abv,
@@ -6120,9 +6134,8 @@ function restoreItemFromSnapshot(state, itemId, snapshot) {
     const fallback =
       findDirectoryEntry(state, kind, kind === "product" ? "prod_other" : "raw_other") ||
       directoryEntries(state, kind)[0];
-    category = fallback?.id;
+    category = fallback?.id || "";
   }
-  if (!category) throw new Error("Не удалось восстановить позицию: справочник пуст.");
   const unit = UNITS.includes(snapshot.unit) ? snapshot.unit : "л";
   const qty = Math.max(0, round6(finiteOr(snapshot.qty, 0)));
   if (!(qty > 0)) throw new Error("Не удалось восстановить позицию: в снимке нет остатка.");
@@ -6272,7 +6285,9 @@ function transferItem(state, sourceId, input) {
   }
   if (!KINDS[input?.targetKind]) throw new Error("Выберите вид для новой позиции.");
   const targetCategory = findDirectoryEntry(state, input.targetKind, input?.targetCategory);
-  if (!targetCategory) throw new Error("Выберите категорию для новой позиции.");
+  if (!targetCategory && directoryEntries(state, input.targetKind).length > 0) {
+    throw new Error("Выберите категорию для новой позиции.");
+  }
   const targetLocationId = resolveStorageId(
     state,
     input?.targetLocationId !== undefined ? input.targetLocationId : source.locationId
@@ -6288,7 +6303,7 @@ function transferItem(state, sourceId, input) {
     id: uid("item"),
     name,
     kind: input.targetKind,
-    category: targetCategory.id,
+    category: targetCategory?.id || "",
     qty: round6(amount),
     unit: source.unit,
     abv: isVolumeUnit(source.unit) ? source.abv : null,
@@ -6343,14 +6358,17 @@ function processItem(state, sourceId, input) {
     throw new Error(`Недостаточно остатка: доступно ${source.qty} ${source.unit}.`);
   }
   const productCategory = findDirectoryEntry(state, "product", input?.productCategory);
-  if (!productCategory) throw new Error("Выберите вид продукта из справочника.");
+  if (!productCategory && directoryEntries(state, "product").length > 0) {
+    throw new Error("Выберите вид продукта из справочника.");
+  }
   const productQty = toNumber(input?.productQty);
   if (productQty === null || productQty <= 0) throw new Error("Введите объём полученного продукта больше нуля.");
   const productAbv = toNumber(input?.productAbv);
   if (productAbv === null || productAbv <= 0 || productAbv > 100) {
     throw new Error("Укажите крепость продукта от 0,1 до 100%.");
   }
-  const productName = cleanText(input?.productName) || productCategory.name;
+  const productCategoryId = productCategory?.id || "";
+  const productName = cleanText(input?.productName) || productCategory?.name || "Без названия";
   const productLocationId = resolveStorageId(
     state,
     input?.productLocationId !== undefined ? input.productLocationId : source.locationId
@@ -6372,7 +6390,7 @@ function processItem(state, sourceId, input) {
     id: uid("item"),
     name: productName,
     kind: "product",
-    category: productCategory.id,
+    category: productCategoryId,
     qty: round6(productQty),
     unit: source.unit,
     abv: productAbv,
@@ -6406,7 +6424,7 @@ function processItem(state, sourceId, input) {
       producedQty: round6(productQty),
       producedUnit: source.unit,
       producedAbv: productAbv,
-      producedCategory: productCategory.id,
+      producedCategory: productCategoryId,
       producedKind: "product",
       productItemId: product.id,
       lossAsL: round6(lossAs),
@@ -6421,7 +6439,7 @@ function processItem(state, sourceId, input) {
     type: "process",
     itemId: product.id,
     itemName: product.name,
-    category: productCategory.id,
+    category: productCategoryId,
     qty: round6(productQty),
     delta: round6(productQty),
     unit: source.unit,
@@ -7408,8 +7426,9 @@ const VIEW_META = {
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
   recipes: { title: "Рецепты", subtitle: "Браги, вина и настойки" },
   aging: { title: "Выдержка", subtitle: "Сроки и готовность" },
-  more: { title: "Прочее", subtitle: "Справочники, рецепты и цены" },
-  prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" }
+  more: { title: "Прочее", subtitle: "Инструменты и настройки" },
+  prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" },
+  directories: { title: "Справочники", subtitle: "Виды, места и вкусы" }
 };
 
 const CALCULATORS = [
@@ -7749,7 +7768,7 @@ function render() {
   const meta = VIEW_META[ui.tab] || VIEW_META.inventory;
   document.getElementById("view-title").textContent = meta.title;
   document.getElementById("view-subtitle").textContent = meta.subtitle;
-  const activeRootTab = ui.tab === "recipes" || ui.tab === "prices" ? "more" : ui.tab;
+  const activeRootTab = ["recipes", "prices", "calc", "directories"].includes(ui.tab) ? "more" : ui.tab;
   document.querySelectorAll("#tabbar .tab").forEach((button) => {
     const active = button.dataset.tab === activeRootTab;
     button.classList.toggle("is-active", active);
@@ -7765,7 +7784,8 @@ function render() {
     recipes: renderRecipesView,
     aging: renderAgingView,
     more: renderMoreView,
-    prices: renderPriceListView
+    prices: renderPriceListView,
+    directories: renderDirectoriesView
   };
   view.innerHTML = (renderers[ui.tab] || renderers.inventory)();
 }
@@ -8515,7 +8535,6 @@ function renderItemCard(item) {
   const kind = S.KINDS[item.kind] || S.KINDS.raw;
   const category = categoryOf(item);
   const location = locationOf(item);
-  const asL = S.itemAbsoluteAlcohol(item);
   const flavors = ingredientsOf(item);
   const stockValue =
     item.kind === "product" && item.pricePerLiter > 0 && S.isVolumeUnit(item.unit)
@@ -8541,7 +8560,6 @@ function renderItemCard(item) {
         </span>
         <span class="item-side">
           <span class="item-qty">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></span>
-          ${asL !== null ? `<span class="item-as">${fmtN(asL, 2)} л АС</span>` : ""}
           ${stockValue > 0 ? `<span class="item-cost">${fmtMoney(stockValue)} ₽</span>` : ""}
         </span>
       </button>
@@ -8664,6 +8682,7 @@ function numberField({ name, label, unit = "", placeholder = "", value = "", hin
 
 function categoryOptionsFor(kindId, selectedId = "") {
   const entries = S.directoryEntries(state, kindId);
+  if (entries.length === 0) return `<option value="">Без категории</option>`;
   return entries
     .map(
       (entry) =>
@@ -9078,12 +9097,14 @@ function openProcessModal(sourceId) {
   }
   const productEntries = S.directoryEntries(state, "product");
   const defaultProduct = productEntries.find((entry) => entry.id === "prod_distillate") || productEntries[0];
-  const productOptions = productEntries
-    .map(
-      (entry) =>
-        `<option value="${esc(entry.id)}"${entry.id === defaultProduct?.id ? " selected" : ""}>${esc(entry.name)}</option>`
-    )
-    .join("");
+  const productOptions = productEntries.length
+    ? productEntries
+        .map(
+          (entry) =>
+            `<option value="${esc(entry.id)}"${entry.id === defaultProduct?.id ? " selected" : ""}>${esc(entry.name)}</option>`
+        )
+        .join("")
+    : `<option value="">Без категории</option>`;
   const body = `<form id="process-form" class="form" novalidate>
     <div class="op-banner"><span>Исходник: ${fmtQty(source.qty)} ${esc(source.unit)} · ${fmtAbv(source.abv)}</span><strong>${fmtN(S.itemAbsoluteAlcohol(source) || 0, 2)} л АС</strong></div>
     <div class="field-row">
@@ -9788,7 +9809,7 @@ function renderCalcView() {
       <span class="chev">${icon("chevron")}</span>
     </button>`
   ).join("");
-  return `<div class="page">
+  return `<div class="page">${renderBackToMore()}
     <section class="section">
       <div class="section-head"><div><h2>Калькуляторы</h2><p class="section-sub">Расчёты работают офлайн. Результаты ориентировочные — сверяйтесь с измерениями.</p></div></div>
       <div class="calc-grid">${cards}</div>
@@ -9825,12 +9846,18 @@ function renderMoreView() {
   const priceOffers = buildPriceListData().rows.length;
   return `<div class="page">
     <section class="section">
-      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники, рецепты и автоматический прайс-лист — всё, что не вошло в основные разделы.</p></div></div>
+      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники, расчёт, рецепты и автоматический прайс-лист — всё, что не вошло в основные разделы.</p></div></div>
       <div class="more-list">
-        <button class="more-row glass" type="button" data-action="open-directories">
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="directories">
           <span class="more-icon">${icon("archive")}</span>
           <span class="more-main"><strong class="more-title">Справочники</strong><small>Виды напитков и сырья, места хранения, вкусы и фрукты</small></span>
           <span class="more-count">${directoryTotal}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="calc">
+          <span class="more-icon">${icon("calc")}</span>
+          <span class="more-main"><strong class="more-title">Расчёт</strong><small>Калькуляторы браги, разбавления, купажа, перегонки и выхода</small></span>
+          <span class="more-count">${CALCULATORS.length}</span>
           <span class="more-chevron">${icon("chevron")}</span>
         </button>
         <button class="more-row glass" type="button" data-action="go-tab" data-tab="recipes">
@@ -9855,16 +9882,17 @@ function renderMoreView() {
   </div>`;
 }
 
-function openDirectoriesHub() {
+function renderDirectoriesView() {
   const rows = [
     { type: "product", icon: "bottle", title: "Виды напитков", note: "Категории продуктов и их оформление" },
     { type: "raw", icon: "cube", title: "Виды сырья", note: "Категории сырья и ингредиентов" },
     { type: "storage", icon: "pin", title: "Места хранения", note: "Где лежат запасы" },
     { type: "ingredient", icon: "cherry", title: "Ингредиенты и фрукты", note: "Вкусы, которые выбираются у продуктов" }
   ];
-  const body = `<div class="settings">
-    <div class="settings-group">
-      <h3>Справочники</h3>
+  return `<div class="page">${renderBackToMore()}
+    <section class="section">
+      <div class="section-head"><div><h2>Справочники</h2><p class="section-sub">Виды напитков и сырья, места хранения, вкусы и фрукты. Внутри каждого раздела можно добавлять, переименовывать и удалять любые пункты, менять иконку и цвет.</p></div></div>
+      <div class="settings directories-page">
       <div class="settings-actions">
         ${rows
           .map(
@@ -9876,10 +9904,10 @@ function openDirectoriesHub() {
           )
           .join("")}
       </div>
-      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте пункты. Для видов, мест хранения и ингредиентов можно выбрать иконку и цвет.</p>
-    </div>
+      <p class="settings-list-note">Удалить можно любой пункт, даже используемый в позициях: категория заменится на другую или «Без категории», место очистится, а вкус уберётся из продуктов.</p>
+      </div>
+    </section>
   </div>`;
-  openSheet({ title: "Справочники", subtitle: "Категории, места и вкусы", body });
 }
 
 function buildPriceListData() {
@@ -11438,7 +11466,7 @@ function directoryEditorHtml(type) {
         <button type="button" class="dir-preview" data-dir-style="${esc(entry.id)}" style="${categoryStyle(entry)}" aria-label="Иконка и цвет пункта «${esc(entry.name)}»">${icon(iconKey)}</button>
         <input class="dir-input" data-dir-input="${esc(entry.id)}" type="text" maxlength="80" value="${esc(entry.name)}" aria-label="Название пункта справочника" autocomplete="off">
         <span class="dir-usage">${usageLabel}</span>
-        <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»" ${usage > 0 ? "disabled" : ""}>${icon("trash")}</button>
+        <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»">${icon("trash")}</button>
       </div>`;
     })
     .join("");
@@ -11456,7 +11484,7 @@ function directoryEditorHtml(type) {
     </form>
     <div class="form-error" id="dir-error"></div>
     <div class="dir-list">${rows}</div>
-    <p class="settings-list-note">${meta.subtitle} Удалить можно только пункт, который не используется в позициях — занятые пункты защищены от удаления.</p>
+    <p class="settings-list-note">${meta.subtitle} Удалить можно любой пункт, в том числе используемый: позиции перейдут в другую категорию (или останутся без категории), место хранения очистится, а вкус будет убран из продуктов.</p>
   </div>`;
 }
 
@@ -11508,11 +11536,12 @@ function openDirectoryEditor(type) {
     const button = event.target.closest("[data-dir-delete]");
     if (!button) return;
     try {
+      const usage = S.directoryUsageCount(state, type, button.dataset.dirDelete);
       S.deleteDirectoryEntry(state, type, button.dataset.dirDelete);
       S.saveState(state);
       render();
       sheet.body.innerHTML = directoryEditorHtml(type);
-      toast("Пункт удалён из справочника", "trash");
+      toast(usage > 0 ? "Пункт удалён; связанные позиции обновлены" : "Пункт удалён из справочника", "trash");
     } catch (error) {
       toast(error.message || "Не удалось удалить пункт.", "error");
     }
@@ -11636,7 +11665,7 @@ function openSettings() {
     </div>
     <div class="settings-group">
       <h3>О приложении</h3>
-      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, справочников, рецептов, сроков выдержки и прайс-листа. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
+      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Разработчик: Андрей Кудрявцев.<br>Дневник запасов, справочников, рецептов, сроков выдержки и прайс-листа. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
     </div>
   </div>`;
   const sheet = openSheet({ title: "Настройки", subtitle: "Оформление, данные и установка", body });
@@ -11836,7 +11865,7 @@ const actions = {
   "delete-aging": (element) => deleteAgingFlow(element.dataset.id),
   "aging-ics": (element) => exportAgingIcs(element.dataset.id),
   "open-settings": () => openSettings(),
-  "open-directories": () => openDirectoriesHub(),
+  "open-directories": () => switchTab("directories"),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
   "open-inventory-export": () => openInventoryExport(),
   "export-inventory-png": () => {

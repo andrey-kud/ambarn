@@ -378,7 +378,7 @@ p {
   bottom: calc(12px + var(--safe-bottom));
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   width: min(calc(100% - 16px), 760px);
   padding: 7px;
   border: 1px solid var(--glass-border);
@@ -1376,13 +1376,6 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
-}
-
-.item-as {
-  color: var(--accent);
-  font-size: 10.5px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .empty {

@@ -273,8 +273,9 @@ const VIEW_META = {
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
   recipes: { title: "Рецепты", subtitle: "Браги, вина и настойки" },
   aging: { title: "Выдержка", subtitle: "Сроки и готовность" },
-  more: { title: "Прочее", subtitle: "Справочники, рецепты и цены" },
-  prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" }
+  more: { title: "Прочее", subtitle: "Инструменты и настройки" },
+  prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" },
+  directories: { title: "Справочники", subtitle: "Виды, места и вкусы" }
 };
 
 const CALCULATORS = [
@@ -614,7 +615,7 @@ function render() {
   const meta = VIEW_META[ui.tab] || VIEW_META.inventory;
   document.getElementById("view-title").textContent = meta.title;
   document.getElementById("view-subtitle").textContent = meta.subtitle;
-  const activeRootTab = ui.tab === "recipes" || ui.tab === "prices" ? "more" : ui.tab;
+  const activeRootTab = ["recipes", "prices", "calc", "directories"].includes(ui.tab) ? "more" : ui.tab;
   document.querySelectorAll("#tabbar .tab").forEach((button) => {
     const active = button.dataset.tab === activeRootTab;
     button.classList.toggle("is-active", active);
@@ -630,7 +631,8 @@ function render() {
     recipes: renderRecipesView,
     aging: renderAgingView,
     more: renderMoreView,
-    prices: renderPriceListView
+    prices: renderPriceListView,
+    directories: renderDirectoriesView
   };
   view.innerHTML = (renderers[ui.tab] || renderers.inventory)();
 }
@@ -1380,7 +1382,6 @@ function renderItemCard(item) {
   const kind = S.KINDS[item.kind] || S.KINDS.raw;
   const category = categoryOf(item);
   const location = locationOf(item);
-  const asL = S.itemAbsoluteAlcohol(item);
   const flavors = ingredientsOf(item);
   const stockValue =
     item.kind === "product" && item.pricePerLiter > 0 && S.isVolumeUnit(item.unit)
@@ -1406,7 +1407,6 @@ function renderItemCard(item) {
         </span>
         <span class="item-side">
           <span class="item-qty">${fmtQty(item.qty)}<small>${esc(item.unit)}</small></span>
-          ${asL !== null ? `<span class="item-as">${fmtN(asL, 2)} л АС</span>` : ""}
           ${stockValue > 0 ? `<span class="item-cost">${fmtMoney(stockValue)} ₽</span>` : ""}
         </span>
       </button>
@@ -1529,6 +1529,7 @@ function numberField({ name, label, unit = "", placeholder = "", value = "", hin
 
 function categoryOptionsFor(kindId, selectedId = "") {
   const entries = S.directoryEntries(state, kindId);
+  if (entries.length === 0) return `<option value="">Без категории</option>`;
   return entries
     .map(
       (entry) =>
@@ -1943,12 +1944,14 @@ function openProcessModal(sourceId) {
   }
   const productEntries = S.directoryEntries(state, "product");
   const defaultProduct = productEntries.find((entry) => entry.id === "prod_distillate") || productEntries[0];
-  const productOptions = productEntries
-    .map(
-      (entry) =>
-        `<option value="${esc(entry.id)}"${entry.id === defaultProduct?.id ? " selected" : ""}>${esc(entry.name)}</option>`
-    )
-    .join("");
+  const productOptions = productEntries.length
+    ? productEntries
+        .map(
+          (entry) =>
+            `<option value="${esc(entry.id)}"${entry.id === defaultProduct?.id ? " selected" : ""}>${esc(entry.name)}</option>`
+        )
+        .join("")
+    : `<option value="">Без категории</option>`;
   const body = `<form id="process-form" class="form" novalidate>
     <div class="op-banner"><span>Исходник: ${fmtQty(source.qty)} ${esc(source.unit)} · ${fmtAbv(source.abv)}</span><strong>${fmtN(S.itemAbsoluteAlcohol(source) || 0, 2)} л АС</strong></div>
     <div class="field-row">
@@ -2653,7 +2656,7 @@ function renderCalcView() {
       <span class="chev">${icon("chevron")}</span>
     </button>`
   ).join("");
-  return `<div class="page">
+  return `<div class="page">${renderBackToMore()}
     <section class="section">
       <div class="section-head"><div><h2>Калькуляторы</h2><p class="section-sub">Расчёты работают офлайн. Результаты ориентировочные — сверяйтесь с измерениями.</p></div></div>
       <div class="calc-grid">${cards}</div>
@@ -2690,12 +2693,18 @@ function renderMoreView() {
   const priceOffers = buildPriceListData().rows.length;
   return `<div class="page">
     <section class="section">
-      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники, рецепты и автоматический прайс-лист — всё, что не вошло в основные разделы.</p></div></div>
+      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники, расчёт, рецепты и автоматический прайс-лист — всё, что не вошло в основные разделы.</p></div></div>
       <div class="more-list">
-        <button class="more-row glass" type="button" data-action="open-directories">
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="directories">
           <span class="more-icon">${icon("archive")}</span>
           <span class="more-main"><strong class="more-title">Справочники</strong><small>Виды напитков и сырья, места хранения, вкусы и фрукты</small></span>
           <span class="more-count">${directoryTotal}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="calc">
+          <span class="more-icon">${icon("calc")}</span>
+          <span class="more-main"><strong class="more-title">Расчёт</strong><small>Калькуляторы браги, разбавления, купажа, перегонки и выхода</small></span>
+          <span class="more-count">${CALCULATORS.length}</span>
           <span class="more-chevron">${icon("chevron")}</span>
         </button>
         <button class="more-row glass" type="button" data-action="go-tab" data-tab="recipes">
@@ -2720,16 +2729,17 @@ function renderMoreView() {
   </div>`;
 }
 
-function openDirectoriesHub() {
+function renderDirectoriesView() {
   const rows = [
     { type: "product", icon: "bottle", title: "Виды напитков", note: "Категории продуктов и их оформление" },
     { type: "raw", icon: "cube", title: "Виды сырья", note: "Категории сырья и ингредиентов" },
     { type: "storage", icon: "pin", title: "Места хранения", note: "Где лежат запасы" },
     { type: "ingredient", icon: "cherry", title: "Ингредиенты и фрукты", note: "Вкусы, которые выбираются у продуктов" }
   ];
-  const body = `<div class="settings">
-    <div class="settings-group">
-      <h3>Справочники</h3>
+  return `<div class="page">${renderBackToMore()}
+    <section class="section">
+      <div class="section-head"><div><h2>Справочники</h2><p class="section-sub">Виды напитков и сырья, места хранения, вкусы и фрукты. Внутри каждого раздела можно добавлять, переименовывать и удалять любые пункты, менять иконку и цвет.</p></div></div>
+      <div class="settings directories-page">
       <div class="settings-actions">
         ${rows
           .map(
@@ -2741,10 +2751,10 @@ function openDirectoriesHub() {
           )
           .join("")}
       </div>
-      <p class="settings-list-note">Добавляйте, переименовывайте и удаляйте пункты. Для видов, мест хранения и ингредиентов можно выбрать иконку и цвет.</p>
-    </div>
+      <p class="settings-list-note">Удалить можно любой пункт, даже используемый в позициях: категория заменится на другую или «Без категории», место очистится, а вкус уберётся из продуктов.</p>
+      </div>
+    </section>
   </div>`;
-  openSheet({ title: "Справочники", subtitle: "Категории, места и вкусы", body });
 }
 
 function buildPriceListData() {
@@ -4303,7 +4313,7 @@ function directoryEditorHtml(type) {
         <button type="button" class="dir-preview" data-dir-style="${esc(entry.id)}" style="${categoryStyle(entry)}" aria-label="Иконка и цвет пункта «${esc(entry.name)}»">${icon(iconKey)}</button>
         <input class="dir-input" data-dir-input="${esc(entry.id)}" type="text" maxlength="80" value="${esc(entry.name)}" aria-label="Название пункта справочника" autocomplete="off">
         <span class="dir-usage">${usageLabel}</span>
-        <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»" ${usage > 0 ? "disabled" : ""}>${icon("trash")}</button>
+        <button type="button" class="dir-delete icon-btn" data-dir-delete="${esc(entry.id)}" aria-label="Удалить пункт «${esc(entry.name)}»">${icon("trash")}</button>
       </div>`;
     })
     .join("");
@@ -4321,7 +4331,7 @@ function directoryEditorHtml(type) {
     </form>
     <div class="form-error" id="dir-error"></div>
     <div class="dir-list">${rows}</div>
-    <p class="settings-list-note">${meta.subtitle} Удалить можно только пункт, который не используется в позициях — занятые пункты защищены от удаления.</p>
+    <p class="settings-list-note">${meta.subtitle} Удалить можно любой пункт, в том числе используемый: позиции перейдут в другую категорию (или останутся без категории), место хранения очистится, а вкус будет убран из продуктов.</p>
   </div>`;
 }
 
@@ -4373,11 +4383,12 @@ function openDirectoryEditor(type) {
     const button = event.target.closest("[data-dir-delete]");
     if (!button) return;
     try {
+      const usage = S.directoryUsageCount(state, type, button.dataset.dirDelete);
       S.deleteDirectoryEntry(state, type, button.dataset.dirDelete);
       S.saveState(state);
       render();
       sheet.body.innerHTML = directoryEditorHtml(type);
-      toast("Пункт удалён из справочника", "trash");
+      toast(usage > 0 ? "Пункт удалён; связанные позиции обновлены" : "Пункт удалён из справочника", "trash");
     } catch (error) {
       toast(error.message || "Не удалось удалить пункт.", "error");
     }
@@ -4501,7 +4512,7 @@ function openSettings() {
     </div>
     <div class="settings-group">
       <h3>О приложении</h3>
-      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Дневник запасов, справочников, рецептов, сроков выдержки и прайс-листа. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
+      <div class="about-card"><strong>Амбар</strong> · версия ${esc(S.APP_VERSION)}<br>Разработчик: Андрей Кудрявцев.<br>Дневник запасов, справочников, рецептов, сроков выдержки и прайс-листа. Расчёты ориентировочные и не заменяют измерения. Приложение создано для личного домашнего учёта.</div>
     </div>
   </div>`;
   const sheet = openSheet({ title: "Настройки", subtitle: "Оформление, данные и установка", body });
@@ -4701,7 +4712,7 @@ const actions = {
   "delete-aging": (element) => deleteAgingFlow(element.dataset.id),
   "aging-ics": (element) => exportAgingIcs(element.dataset.id),
   "open-settings": () => openSettings(),
-  "open-directories": () => openDirectoriesHub(),
+  "open-directories": () => switchTab("directories"),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
   "open-inventory-export": () => openInventoryExport(),
   "export-inventory-png": () => {

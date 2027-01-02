@@ -215,10 +215,10 @@ await waitFor("document.querySelector('.inv-summary') && document.querySelector(
 await sleep(400);
 
 assert.equal(await evaluate("document.documentElement.dataset.theme"), "light");
-assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 6);
+assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 5);
 assert.deepEqual(
   await evaluate("[...document.querySelectorAll('#tabbar .tab-label')].map((el) => el.textContent.trim())"),
-  ["Запасы", "Отчёты", "Журнал", "Расчёт", "Выдержка", "Прочее"]
+  ["Запасы", "Отчёты", "Журнал", "Выдержка", "Прочее"]
 );
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await evaluate("Boolean(document.querySelector('.brand-mark img')) && document.querySelector('.brand-mark img').naturalWidth > 0"), true);
@@ -257,21 +257,24 @@ assert.ok(
 );
 const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
 assert.equal(socialPreview, "image/png");
-log("1. v2.4.1 shell: six-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
+log("1. v2.4.2 shell: five-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
 
 await switchTab("more");
-await waitFor("document.querySelectorAll('.more-row').length === 4");
+await waitFor("document.querySelectorAll('.more-row').length === 5");
 assert.deepEqual(
   await evaluate("[...document.querySelectorAll('.more-title')].map((el) => el.textContent.trim())"),
-  ["Справочники", "Рецепты", "Прайс-лист", "Настройки"]
+  ["Справочники", "Расчёт", "Рецепты", "Прайс-лист", "Настройки"]
 );
 assert.ok((await evaluate("getComputedStyle(document.querySelector('.more-title')).fontFamily")).includes("Bit Cell"));
 await prepareScreenshot("02-more.png");
-await click('[data-action="open-directories"]');
-await waitFor("document.querySelector('.settings')");
+await click('[data-action="go-tab"][data-tab="directories"]');
+await waitFor("document.querySelector('.directories-page')");
+assert.ok(await evaluate("Boolean(document.querySelector('.back-link'))"), "у страницы справочников должна быть кнопка возврата");
+assert.equal(await evaluate("document.querySelector('#tabbar .tab.is-active')?.dataset.tab"), "more");
+await prepareScreenshot("02-directories.png");
 await click('[data-action="open-directory"][data-dir="product"]');
 await waitFor("document.querySelector('.dir-editor')");
 await setValue('#dir-add-form [name="dirName"]', "Тестовый бренди");
@@ -307,6 +310,7 @@ await switchTab("inventory");
 
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
+assert.ok((await textOf("#settings-modal .about-card")).includes("Разработчик: Андрей Кудрявцев"));
 const backupIcons = await evaluate(`(() => {
   const iconPath = (action) => document.querySelector('#settings-modal [data-action="' + action + '"] .setting-icon svg path')?.getAttribute('d') || '';
   return { exportPath: iconPath('export-backup'), importPath: iconPath('import-backup') };
@@ -332,6 +336,8 @@ const brandyCard = await evaluate(`(() => { const row = [...document.querySelect
 assert.ok(brandyCard.includes("2 200 ₽/л"));
 assert.ok(brandyCard.includes("Яблочный бренди"));
 assert.ok(brandyCard.includes("5 390 ₽"));
+assert.equal(brandyCard.includes("л АС"), false, "карточка запаса не должна быть перегружена подписью АС");
+assert.equal(await evaluate("document.querySelectorAll('#inventory-results .item-as').length"), 0);
 const typographyProbe = await evaluate(`(() => {
   const ctx = document.createElement('canvas').getContext('2d');
   ctx.font = '100px "Bit Cell"';
@@ -751,8 +757,11 @@ log("7. Form: three rows, optional name, price per litre, comma decimals and nar
 
 // ---------- Calculator with comma decimals, other sections ----------
 
-await switchTab("calc");
+await switchTab("more");
+await click('[data-action="go-tab"][data-tab="calc"]');
 await waitFor("document.querySelectorAll('.calc-card').length === 6");
+assert.ok(await evaluate("Boolean(document.querySelector('.back-link'))"), "у страницы расчёта должна быть кнопка возврата в «Прочее»");
+assert.equal(await evaluate("document.querySelector('#tabbar .tab.is-active')?.dataset.tab"), "more");
 await click('[data-action="open-calc"][data-calc="dilute"]');
 await waitFor("document.querySelector('#calc-form')");
 await setValue('#calc-form [name="volumeL"]', "2,5");
@@ -829,14 +838,19 @@ await prepareScreenshot("10-reports-dark.png");
 await click("#theme-toggle");
 await waitFor("document.documentElement.dataset.theme === 'light'");
 
-// Directories used-protection + backup / clear / import.
+// Directory deletion of used entries + backup / clear / import.
 await switchTab("more");
-await waitFor("document.querySelectorAll('.more-row').length === 4");
-await click('[data-action="open-directories"]');
-await waitFor("document.querySelector('.settings')");
+await waitFor("document.querySelectorAll('.more-row').length === 5");
+await click('[data-action="go-tab"][data-tab="directories"]');
+await waitFor("document.querySelector('.directories-page')");
 await click('[data-action="open-directory"][data-dir="storage"]');
 await waitFor("document.querySelector('.dir-editor')");
-assert.equal(await evaluate("document.querySelector('[data-dir-delete=\"loc_cellar\"]').disabled"), true);
+assert.equal(await evaluate("[...document.querySelectorAll('.dir-delete')].every((button) => !button.disabled)"), true);
+await click('[data-dir-delete="loc_cellar"]');
+await waitFor("!document.querySelector('[data-dir-delete=\"loc_cellar\"]')");
+state = await stored();
+assert.equal(state.directories.storage.some((entry) => entry.id === "loc_cellar"), false);
+assert.equal(state.items.some((item) => item.locationId === "loc_cellar"), false, "после удаления места хранения позиции должны остаться без места");
 await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
 await click("#settings-btn");
@@ -895,7 +909,7 @@ await prepareScreenshot("11-offline.png");
 await send("Page.navigate", { url: "file:///D:/deepseek-harness/run-tracker/ambarn.html" });
 await waitFor("document.querySelector('.inv-summary') && document.documentElement.dataset.singleFile === 'true'", 10000);
 await sleep(350);
-assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 6);
+assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 5);
 assert.equal(await evaluate("Boolean(document.querySelector('link[rel=\"manifest\"]'))"), false);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 log("10. Single file ambarn.html opens directly from disk with no network and no manifest dependency");
@@ -910,6 +924,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v2.4.1 BROWSER CHECKS PASSED");
+log("ALL v2.4.2 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);
