@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import * as C from "../js/calc.js";
 import * as S from "../js/store.js";
@@ -69,9 +70,9 @@ test("калькулятор: абсолютный спирт, дробная п
 
 // ---------- State and directories ----------
 
-test("состояние v4: светлая тема, редактируемые справочники, иконки и цвета по умолчанию", () => {
+test("состояние v5: светлая тема, редактируемые справочники, иконки и цвета по умолчанию", () => {
   const state = S.defaultState();
-  assert.equal(state.version, 4);
+  assert.equal(state.version, 5);
   assert.equal(state.settings.theme, "light");
   assert.ok(state.directories.product.every((entry) => entry.icon && /^#[0-9a-f]{6}$/.test(entry.color)));
   const brandy = state.directories.product.find((entry) => entry.id === "prod_brandy");
@@ -465,7 +466,10 @@ test("перемещение: частичное и полное, смена в�
 test("даты, выдержка и уведомления о готовности", () => {
   const state = S.defaultState();
   const item = S.createItem(state, { kind: "product", category: "prod_tincture", unit: "л", qty: 1, abv: 36 });
-  const entry = S.createAging(state, { name: "Настойка", startDate: "2026-12-01", durationDays: 30, itemId: item.id, notes: "" });
+  const entry = S.createAging(state, { name: "Настойка", startDate: "2026-12-01", durationDays: 30, vessel: "jar", itemId: item.id, notes: "" });
+  assert.equal(entry.vessel, "jar");
+  assert.equal(S.agingVesselLabel("jar"), "Банка");
+  assert.equal(S.agingVesselLabel("demijohn"), "Стеклянный бутыль");
   const waiting = S.agingInfo(entry, "2026-12-15");
   assert.equal(waiting.readyDate, "2026-12-31");
   assert.equal(waiting.daysLeft, 16);
@@ -478,8 +482,16 @@ test("даты, выдержка и уведомления о готовност
 
   S.deleteItem(state, item.id);
   assert.equal(state.aging[0].itemId, null);
-  const updated = S.updateAging(state, entry.id, { name: "Настойка вишни", startDate: "2026-12-02", durationDays: 10, itemId: "", notes: "x" });
+  const updated = S.updateAging(state, entry.id, { name: "Настойка вишни", startDate: "2026-12-02", durationDays: 10, vessel: "demijohn", itemId: "", notes: "x" });
   assert.equal(updated.name, "Настойка вишни");
+  assert.equal(updated.vessel, "demijohn");
+  assert.throws(
+    () => S.createAging(state, { name: "Неправильная тара", startDate: "2026-12-01", durationDays: 5, vessel: "unknown" }),
+    /тару для выдержки/
+  );
+  assert.equal(S.AGING_VESSELS.some((vessel) => vessel.id === "barrel" && vessel.label === "Бочка"), true);
+  assert.equal(S.AGING_VESSELS.some((vessel) => vessel.id === "bottle"), true);
+  assert.equal(S.AGING_VESSELS.some((vessel) => vessel.id === "plastic"), true);
   S.deleteAging(state, entry.id);
   assert.equal(state.aging.length, 0);
 });
@@ -528,7 +540,7 @@ test("миграция старых данных v1: категории, вид�
     meta: { createdAt: "2026-12-01T00:00:00.000Z" }
   };
   const state = S.normalizeState(legacy);
-  assert.equal(state.version, 4);
+  assert.equal(state.version, 5);
   assert.equal(state.settings.theme, "light", "новая светлая тема применяется при миграции");
   assert.equal(state.items.length, 5, "нулевая старая позиция отбрасывается");
   const sugar = state.items.find((item) => item.id === "a");
@@ -547,7 +559,7 @@ test("миграция старых данных v1: категории, вид�
   assert.equal(state.operations.find((op) => op.id === "o2").meta.toCategory, "prod_drink");
   assert.equal(state.aging[0].itemId, "b");
   assert.equal(state.directories.product.length >= 10, true);
-  assert.equal(state.meta.uiVersion, 4);
+  assert.equal(state.meta.uiVersion, 5);
 
   const v3Dark = S.normalizeState({ ...state, settings: { theme: "dark" } });
   assert.equal(v3Dark.settings.theme, "dark", "явная тёмная тема в v3 сохраняется");
@@ -566,7 +578,7 @@ test("миграция старых данных v1: категории, вид�
     )
   };
   const migratedV2 = S.normalizeState(v2);
-  assert.equal(migratedV2.version, 4);
+  assert.equal(migratedV2.version, 5);
   assert.equal(migratedV2.settings.theme, "dark", "тёмная тема из v2 сохраняется при обновлении оформления");
   assert.equal(migratedV2.sales.length, 0);
   assert.equal(migratedV2.directories.ingredient.some((entry) => entry.name === "Шпанка"), true);
@@ -587,20 +599,20 @@ test("миграция старых данных v1: категории, вид�
     items: state.items.map(({ ingredientIds, ...rest }) => rest)
   };
   const migratedV3 = S.normalizeState(v3);
-  assert.equal(migratedV3.version, 4);
+  assert.equal(migratedV3.version, 5);
   assert.equal(migratedV3.settings.theme, "dark");
   assert.equal(migratedV3.directories.product[0].color, state.directories.product[0].color);
   assert.equal(migratedV3.directories.ingredient.some((entry) => entry.name === "Алыча"), true);
   assert.deepEqual(migratedV3.items[0].ingredientIds, []);
 });
 
-test("резервная копия v4 сохраняет справочники, стили и данные", () => {
+test("резервная копия v5 сохраняет справочники, стили и данные", () => {
   const state = S.createDemoState();
   S.addDirectoryEntry(state, "storage", "Теплица");
   const custom = S.addDirectoryEntry(state, "product", "Персиковый бренди");
   S.updateDirectoryEntryStyle(state, "product", custom.id, { icon: "star", color: "#1e88e5" });
   const backup = S.makeBackup(state);
-  assert.equal(backup.version, 4);
+  assert.equal(backup.version, 5);
   const restored = S.parseBackup(JSON.stringify(backup));
   assert.equal(restored.items.length, state.items.length);
   assert.equal(restored.sales.length, 3);
@@ -613,17 +625,21 @@ test("резервная копия v4 сохраняет справочники
   assert.throws(() => S.parseBackup("not json"), /не корректный JSON/);
   assert.throws(() => S.parseBackup('{"hello":"world"}'), /не резервная копия/);
   const legacyBackup = S.parseBackup(JSON.stringify({ format: "ambarn-backup", version: 1, data: { items: [], operations: [], recipes: [], aging: [] } }));
-  assert.equal(legacyBackup.version, 4);
+  assert.equal(legacyBackup.version, 5);
 });
 
 test("демо-набор показывает напитки, сырьё, диаграммы и выдержку", () => {
   const state = S.createDemoState();
   assert.equal(state.settings.theme, "light");
-  assert.equal(state.version, 4);
+  assert.equal(state.version, 5);
   assert.equal(state.items.filter((item) => item.kind === "product").length, 6);
   assert.equal(state.items.filter((item) => item.kind === "raw").length, 4);
   assert.equal(state.recipes.length, 2);
   assert.equal(state.aging.length, 3);
+  assert.deepEqual(
+    state.aging.map((entry) => entry.vessel),
+    ["bottle", "barrel", "demijohn"]
+  );
   const productAgg = S.aggregateItems(state.items.filter((item) => item.kind === "product"));
   approx(productAgg.volumeL, 2.45 + 4.5 + 1.75 + 18 + 1.5 + 6);
   assert.ok(productAgg.absoluteL > 8);
@@ -929,4 +945,17 @@ test("повторное применение отменённых операц�
   assert.equal(restoredProduct.abv, 60);
   assert.equal(processSource.meta.undone, undefined);
   assert.equal(processProduct.meta.undone, undefined);
+});
+
+test("экспортные PNG и PDF собираются только системным шрифтом, без Bit Cell", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.equal(app.includes("EXPORT_PIXEL"), false);
+  assert.equal(app.includes("ensureExportFonts"), false);
+  const start = app.indexOf("// ---------- Export helpers: CSV, canvas and PDF ----------");
+  const end = app.indexOf("function renderRecipesView(", start);
+  assert.ok(start > 0 && end > start);
+  const exportCode = app.slice(start, end);
+  assert.equal(exportCode.includes('"Bit Cell"'), false);
+  assert.equal(exportCode.includes("createInventoryPlan"), true);
+  assert.equal(exportCode.includes("buildPdfBlob"), true);
 });

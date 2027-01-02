@@ -2,8 +2,8 @@
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 export const STORAGE_KEY = "ambarn.v1";
-export const APP_VERSION = "2.3.0";
-export const STATE_VERSION = 4;
+export const APP_VERSION = "2.4.0";
+export const STATE_VERSION = 5;
 
 export const UNITS = ["л", "мл", "кг", "г", "шт"];
 
@@ -57,6 +57,26 @@ export const RECIPE_KINDS = [
 ];
 
 export const INGREDIENT_UNITS = ["г", "кг", "мл", "л", "шт"];
+
+export const AGING_VESSELS = [
+  { id: "barrel", label: "Бочка" },
+  { id: "bottle", label: "Бутылка" },
+  { id: "demijohn", label: "Стеклянный бутыль" },
+  { id: "jar", label: "Банка" },
+  { id: "plastic", label: "Пластиковая тара" },
+  { id: "stainless", label: "Нержавеющая ёмкость" },
+  { id: "ceramic", label: "Керамическая ёмкость" },
+  { id: "other", label: "Другое" }
+];
+
+export function agingVesselLabel(id) {
+  return AGING_VESSELS.find((entry) => entry.id === id)?.label || "";
+}
+
+function normalizeAgingVessel(value) {
+  const id = cleanText(value);
+  return AGING_VESSELS.some((entry) => entry.id === id) ? id : "";
+}
 
 export const OPERATION_TYPES = {
   in: "Приход",
@@ -708,6 +728,7 @@ export function normalizeState(raw) {
       name: cleanText(source?.name) || "Без названия",
       startDate: isValidDateStr(source?.startDate) ? source.startDate : todayStr(),
       durationDays: duration,
+      vessel: normalizeAgingVessel(source?.vessel),
       itemId: itemId && itemIds.has(itemId) ? itemId : null,
       notes: typeof source?.notes === "string" ? source.notes : "",
       createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
@@ -1709,10 +1730,15 @@ function sanitizeAgingInput(input) {
   if (!isValidDateStr(startDate)) throw new Error("Укажите корректную дату начала.");
   const duration = toNumber(input?.durationDays);
   if (duration === null || duration < 1) throw new Error("Срок выдержки должен быть не меньше одного дня.");
+  const vesselRaw = cleanText(input?.vessel);
+  if (vesselRaw && !AGING_VESSELS.some((entry) => entry.id === vesselRaw)) {
+    throw new Error("Выберите тару для выдержки из списка.");
+  }
   return {
     name,
     startDate,
     durationDays: Math.max(1, Math.round(duration)),
+    vessel: normalizeAgingVessel(vesselRaw),
     itemId: cleanText(input?.itemId) || null,
     notes: typeof input?.notes === "string" ? input.notes.trim() : ""
   };
@@ -1927,6 +1953,7 @@ export function createDemoState() {
     name: "Вишнёвая настойка",
     startDate: addDays(today, -25),
     durationDays: 20,
+    vessel: "demijohn",
     itemId: tincture.id,
     notes: "Партия для дегустации. Проверить баланс сахара."
   });
@@ -1934,6 +1961,7 @@ export function createDemoState() {
     name: "Кальвадос: выдержка в бочке",
     startDate: addDays(today, -14),
     durationDays: 14,
+    vessel: "barrel",
     itemId: calvados.id,
     notes: "Бочка 10 л, средний обжиг. Попробовать и решить, держать ли дальше."
   });
@@ -1941,6 +1969,7 @@ export function createDemoState() {
     name: "Яблочный бренди",
     startDate: addDays(today, -5),
     durationDays: 30,
+    vessel: "bottle",
     itemId: brandy.id,
     notes: "Держать в подвале при стабильной температуре."
   });

@@ -162,6 +162,37 @@ const parseCsv = (text) => {
 };
 const assertPngSignature = (buffer) =>
   assert.deepEqual([...buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const assertPdfHasRenderedPages = (buffer) => {
+  const raw = buffer.toString("latin1");
+  assert.equal(buffer.subarray(0, 5).toString(), "%PDF-");
+  assert.ok(raw.includes("/Subtype /Image"));
+  assert.ok(raw.includes("/Filter /DCTDecode"));
+  const pages = (raw.match(/\/Type \/Page\b(?!s)/g) || []).length;
+  const contentStreams = (raw.match(/stream\nq\s/g) || []).length;
+  assert.ok(pages > 0, "в PDF должна быть хотя бы одна страница");
+  assert.ok(contentStreams >= pages, "у каждой страницы PDF должен быть корректный поток содержимого");
+};
+const clearDownloads = async (prefix) => {
+  for (const name of await fs.readdir(downloads)) {
+    if (name.startsWith(prefix)) await fs.rm(path.join(downloads, name), { force: true });
+  }
+};
+const installCanvasTextProbe = () =>
+  evaluate(`(() => {
+    window.__exportTexts = [];
+    window.__exportFonts = [];
+    if (!CanvasRenderingContext2D.prototype.fillText.__ambarnProbe) {
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      const wrapped = function (text, ...args) {
+        window.__exportTexts.push(String(text));
+        window.__exportFonts.push(this.font);
+        return original.call(this, text, ...args);
+      };
+      wrapped.__ambarnProbe = true;
+      CanvasRenderingContext2D.prototype.fillText = wrapped;
+    }
+    return true;
+  })()`);
 const setFileInput = async (selector, filePath) => {
   const document = await send("DOM.getDocument", { depth: -1, pierce: true });
   const match = await send("DOM.querySelector", { nodeId: document.root.nodeId, selector });
@@ -224,7 +255,7 @@ assert.ok(
 );
 const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
 assert.equal(socialPreview, "image/png");
-log("1. v2.3 shell: six-item bottom navigation, accent #870047, Bit Cell, lowercase й and social preview");
+log("1. v2.4 shell: six-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
@@ -279,7 +310,7 @@ await waitClosed();
 await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
 await sleep(450);
 state = await stored();
-assert.equal(state.version, 4);
+assert.equal(state.version, 5);
 assert.equal(state.sales.length, 3);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await textOf(".summary-item:nth-child(1) strong"), "10");
@@ -292,9 +323,40 @@ const brandyCard = await evaluate(`(() => { const row = [...document.querySelect
 assert.ok(brandyCard.includes("2 200 ₽/л"));
 assert.ok(brandyCard.includes("Яблочный бренди"));
 assert.ok(brandyCard.includes("5 390 ₽"));
+const typographyProbe = await evaluate(`(() => {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '100px "Bit Cell"';
+  const metrics = ctx.measureText('Запасы');
+  const titleStyle = getComputedStyle(document.querySelector('.page-title'));
+  const bar = document.querySelector('.inv-toolbar');
+  const text = bar.children[0];
+  const actions = bar.querySelector('.inv-toolbar-actions');
+  return {
+    fontAscent: metrics.fontBoundingBoxAscent,
+    fontDescent: metrics.fontBoundingBoxDescent,
+    lineRatio: parseFloat(titleStyle.lineHeight) / parseFloat(titleStyle.fontSize),
+    barWidth: bar.getBoundingClientRect().width,
+    textWidth: text.getBoundingClientRect().width,
+    textHeight: text.getBoundingClientRect().height,
+    actionsTop: actions.getBoundingClientRect().top - bar.getBoundingClientRect().top
+  };
+})()`);
+assert.ok(Math.abs(typographyProbe.fontAscent - 46) < 1.5, "метрики Bit Cell должны соответствовать видимой высоте букв");
+assert.ok(Math.abs(typographyProbe.fontDescent - 3) < 1.5);
+assert.ok(Math.abs(typographyProbe.lineRatio - 0.9) < 0.02, "межстрочный интервал Bit Cell должен быть пропорционален буквам");
+assert.ok(Math.abs(typographyProbe.textWidth - typographyProbe.barWidth) <= 2, "описание запасов должно занимать всю ширину, а не сжиматься из-за кнопок");
+assert.ok(typographyProbe.actionsTop >= typographyProbe.textHeight - 2, "кнопки Экспорт и Добавить должны стоять отдельной строкой");
 log("3. Demo stocks and compact stock summary show positions, litres, value and sold revenue");
 await sleep(2600);
 await prepareScreenshot("03-inventory-demo.png");
+
+await setValue("#inventory-search", "Шпанка");
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 1");
+assert.ok((await textOf("#inventory-results .item-name")).includes("Вишнёвая настойка"));
+assert.ok((await evaluate("document.querySelector('#inventory-search').placeholder")).includes("вкус"));
+await setValue("#inventory-search", "");
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 10");
+log("3a. Поиск в запасах находит напитки по вкусам и ингредиентам (например, «Шпанка» → Вишнёвая настойка)");
 
 // ---------- More → price list automatic data and exports ----------
 
@@ -312,16 +374,21 @@ assert.ok((await evaluate("getComputedStyle(document.querySelector('.price-name'
 assert.ok((await evaluate("getComputedStyle(document.querySelector('.price-liter')).fontFamily")).includes("Bit Cell"));
 await prepareScreenshot("04-prices.png");
 
+await installCanvasTextProbe();
 await click('[data-action="export-prices-png"]');
 const pricesPngPath = await waitForDownload("ambarn-price-list-", 20000, ".png");
 const pricesPng = await fs.readFile(pricesPngPath);
 assertPngSignature(pricesPng);
 assert.ok(pricesPng.length > 10000);
+const priceProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
+assert.ok(priceProbe.texts.includes("Прайс-лист"));
+assert.ok(priceProbe.texts.some((text) => text.includes("Яблочный бренди")));
+assert.equal(priceProbe.fonts.some((font) => font.includes("Bit Cell")), false, "прайс-лист в PNG должен быть без пиксельного шрифта");
 
 await click('[data-action="export-prices-pdf"]');
 const pricesPdfPath = await waitForDownload("ambarn-price-list-", 20000, ".pdf");
 const pricesPdf = await fs.readFile(pricesPdfPath);
-assert.equal(pricesPdf.subarray(0, 5).toString(), "%PDF-");
+assertPdfHasRenderedPages(pricesPdf);
 assert.ok(pricesPdf.length > 50000);
 
 await click('[data-action="export-prices-csv"]');
@@ -351,19 +418,47 @@ log("3b. More → Прайс-лист is built from prices and flavors; PNG, PDF
 
 await switchTab("inventory");
 await waitFor("document.querySelector('.inv-summary')");
+assert.equal(await textOf('.inv-toolbar-actions [data-action="open-inventory-export"]'), "Экспорт");
+assert.ok((await evaluate("document.querySelector('.inv-toolbar-actions [data-action=\"open-inventory-export\"]').className")).includes("btn-secondary"));
+assert.ok((await evaluate("document.querySelector('.inv-toolbar-actions [data-action=\"add-item\"]').className")).includes("btn-primary"));
+assert.equal(await evaluate("document.querySelectorAll('.export-bar').length"), 0);
+const openInventoryExport = async () => {
+  await click('[data-action="open-inventory-export"]');
+  await waitFor("document.querySelector('.export-choices')");
+};
+await installCanvasTextProbe();
+await openInventoryExport();
+assert.ok((await textOf(".sheet-body")).includes("К выгрузке: 10 из 10"));
+assert.equal(await evaluate("document.querySelectorAll('.export-choice').length"), 3);
 await click('[data-action="export-inventory-png"]');
+await waitFor("!document.querySelector('.export-choices')");
 const stockPngPath = await waitForDownload("ambarn-zapasy-", 30000, ".png");
 const stockPng = await fs.readFile(stockPngPath);
 assertPngSignature(stockPng);
 assert.ok(stockPng.length > 15000);
+const stockPngLength = stockPng.length;
+const stockProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
+assert.equal(stockProbe.fonts.some((font) => font.includes("Bit Cell")), false, "выгрузка запасов PNG не должна использовать Bit Cell");
+assert.ok(stockProbe.texts.includes("Запасы"));
+assert.ok(stockProbe.texts.includes("Позиции"));
+assert.ok(stockProbe.texts.includes("Стоимость запасов"));
+assert.ok(stockProbe.texts.includes("Абсолютный спирт"));
+assert.equal(stockProbe.texts.includes("Продано"), false, "в выгрузке запасов не должно быть карточки «Продано»");
+assert.ok(stockProbe.texts.some((text) => text.includes("Яблочный бренди")));
 
+await openInventoryExport();
 await click('[data-action="export-inventory-pdf"]');
+await waitFor("!document.querySelector('.export-choices')");
 const stockPdfPath = await waitForDownload("ambarn-zapasy-", 30000, ".pdf");
 const stockPdf = await fs.readFile(stockPdfPath);
-assert.equal(stockPdf.subarray(0, 5).toString(), "%PDF-");
+assertPdfHasRenderedPages(stockPdf);
 assert.ok(stockPdf.length > 50000);
+assert.equal((await evaluate("window.__exportFonts")).some((font) => font.includes("Bit Cell")), false, "выгрузка запасов PDF не должна использовать Bit Cell");
+assert.equal((await evaluate("window.__exportTexts")).includes("Продано"), false);
 
+await openInventoryExport();
 await click('[data-action="export-inventory-csv"]');
+await waitFor("!document.querySelector('.export-choices')");
 const stockCsvPath = await waitForDownload("ambarn-zapasy-", 20000, ".csv");
 const stockCsvRaw = await fs.readFile(stockCsvPath, "utf8");
 assert.ok(stockCsvRaw.startsWith("\ufeff"));
@@ -401,7 +496,65 @@ const rawStockRow = stockRows.find((row) => row[1] === "Сырьё");
 assert.ok(rawStockRow);
 assert.equal(rawStockRow[9], "");
 assert.equal(rawStockRow[10], "");
-log("3c. Export запасов: exhaustive CSV, PNG image and PDF with summary, flavors, prices and values");
+log("3c. Export запасов скрыт в неакцентной кнопке «Экспорт»; CSV, PNG и PDF содержат данные, а карточки «Продано» в выгрузке нет");
+
+// ---------- Inventory exports respect kind and search filters ----------
+
+await clearDownloads("ambarn-zapasy-");
+await click('[data-action="filter-kind"][data-kind="raw"]');
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 4");
+await openInventoryExport();
+let filteredSheetText = await textOf(".sheet-body");
+assert.ok(filteredSheetText.includes("К выгрузке: 4 из 10"));
+assert.ok(filteredSheetText.includes("Только сырьё"));
+await click('[data-action="export-inventory-csv"]');
+await waitFor("!document.querySelector('.export-choices')");
+const rawCsvRaw = await fs.readFile(await waitForDownload("ambarn-zapasy-", 20000, ".csv"), "utf8");
+const rawCsvRows = parseCsv(rawCsvRaw);
+assert.equal(rawCsvRows.length, 5);
+assert.equal(rawCsvRows.slice(1).every((row) => row[1] === "Сырьё"), true);
+assert.equal(rawCsvRows.some((row) => row[2] === "Яблочный бренди"), false);
+
+await clearDownloads("ambarn-zapasy-");
+await installCanvasTextProbe();
+await openInventoryExport();
+await click('[data-action="export-inventory-png"]');
+await waitFor("!document.querySelector('.export-choices')");
+const rawPng = await fs.readFile(await waitForDownload("ambarn-zapasy-", 30000, ".png"));
+assertPngSignature(rawPng);
+assert.ok(rawPng.length < stockPngLength, "картинка только с сырьём должна быть меньше полной выгрузки");
+const rawProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
+assert.ok(rawProbe.texts.some((text) => text.includes("Фильтр: Только сырьё")));
+assert.ok(rawProbe.texts.includes("Сырьё"));
+assert.equal(rawProbe.texts.includes("Продукты"), false);
+assert.equal(rawProbe.texts.some((text) => text.includes("Яблочный бренди")), false);
+assert.equal(rawProbe.fonts.some((font) => font.includes("Bit Cell")), false);
+
+await clearDownloads("ambarn-zapasy-");
+await setValue("#inventory-search", "Сахар");
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 1");
+await openInventoryExport();
+filteredSheetText = await textOf(".sheet-body");
+assert.ok(filteredSheetText.includes("К выгрузке: 1 из 10"));
+assert.ok(filteredSheetText.includes("Только сырьё"));
+assert.ok(filteredSheetText.includes("Поиск: «Сахар»"));
+await click('[data-action="export-inventory-csv"]');
+await waitFor("!document.querySelector('.export-choices')");
+const searchCsvRaw = await fs.readFile(await waitForDownload("ambarn-zapasy-", 20000, ".csv"), "utf8");
+const searchCsvRows = parseCsv(searchCsvRaw);
+assert.equal(searchCsvRows.length, 2);
+assert.equal(searchCsvRows[1][2], "Сахар");
+
+await setValue("#inventory-search", "нет такого напитка");
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 0 && document.querySelector('#inventory-results .empty')");
+await openInventoryExport();
+assert.ok((await textOf(".sheet-body")).includes("По текущим фильтрам ничего не найдено"));
+assert.equal(await evaluate("document.querySelectorAll('.export-choice:disabled').length"), 3);
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+await click('[data-action="reset-inventory-filters"]');
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 10");
+log("3d. Экспорт запасов учитывает выбранный вид и поиск; при пустом результате кнопки выгрузки отключены");
 
 // ---------- Reports page ----------
 
@@ -518,6 +671,17 @@ await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 720, devi
 await sleep(200);
 assert.equal(await kindFits(), true, "переключатель Вид не должен вылезать на узком экране");
 assert.equal(await kindLabelsFit(), true, "подписи Продукт и Сырьё должны быть видны полностью и на 320 px");
+const narrowToolbar = await evaluate(`(() => {
+  const bar = document.querySelector('.inv-toolbar');
+  const text = bar.children[0];
+  const buttons = [...bar.querySelectorAll('.inv-toolbar-actions .btn')];
+  return {
+    textFullWidth: Math.abs(text.getBoundingClientRect().width - bar.getBoundingClientRect().width) <= 2,
+    buttonsFit: buttons.length === 2 && buttons.every((button) => button.getBoundingClientRect().right <= innerWidth - 8 && button.getBoundingClientRect().left >= 0)
+  };
+})()`);
+assert.equal(narrowToolbar.textFullWidth, true, "на 320 px описание запасов тоже должно занимать всю ширину");
+assert.equal(narrowToolbar.buttonsFit, true, "кнопки Экспорт и Добавить должны помещаться на 320 px");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await sleep(200);
 await prepareScreenshot("07-item-form.png");
@@ -610,6 +774,35 @@ await click('[data-action="go-tab"][data-tab="recipes"]');
 await waitFor("document.querySelectorAll('.recipe-card').length === 2");
 await switchTab("aging");
 await waitFor("document.querySelectorAll('.aging-card').length === 3");
+const agingCardsText = await textOf(".list-stack");
+assert.ok(agingCardsText.includes("Стеклянный бутыль"));
+assert.ok(agingCardsText.includes("Бочка"));
+assert.ok(agingCardsText.includes("Бутылка"));
+await click('[data-action="add-aging"]');
+await waitFor("document.querySelector('#aging-form')");
+assert.equal(await evaluate("document.querySelector('#aging-form [name=\"vessel\"]').value"), "barrel");
+const vesselOptionLabels = await evaluate("[...document.querySelectorAll('#aging-form [name=\"vessel\"] option')].map((option) => option.textContent.trim())");
+for (const label of ["Не указано", "Бочка", "Бутылка", "Стеклянный бутыль", "Банка", "Пластиковая тара", "Нержавеющая ёмкость", "Керамическая ёмкость", "Другое"]) {
+  assert.ok(vesselOptionLabels.includes(label), `нет варианта тары: ${label}`);
+}
+await setValue('#aging-form [name="name"]', "Тестовая выдержка в пластике");
+await setValue('#aging-form [name="vessel"]', "plastic");
+await setValue('#aging-form [name="durationDays"]', "5");
+await submit("#aging-form");
+await waitFor("document.querySelectorAll('.aging-card').length === 4");
+state = await stored();
+const vesselAging = state.aging.find((entry) => entry.name === "Тестовая выдержка в пластике");
+assert.ok(vesselAging);
+assert.equal(vesselAging.vessel, "plastic");
+assert.ok((await textOf(".list-stack")).includes("Пластиковая тара"));
+await click(`[data-action="open-aging"][data-id="${vesselAging.id}"]`);
+await waitFor("document.querySelector('.sheet-body')");
+assert.ok((await textOf(".sheet-body")).includes("В чём выдерживается"));
+assert.ok((await textOf(".sheet-body")).includes("Пластиковая тара"));
+await prepareScreenshot("08-aging-detail.png");
+await click(".modal-overlay:last-child .sheet-close");
+await waitClosed();
+log("6c. Выдержка показывает тару, форму и детали: бочка, бутылка, бутыль, банка, пластик и другие варианты");
 
 // Dark theme.
 await switchTab("inventory");
@@ -639,7 +832,7 @@ assert.equal(await evaluate("document.querySelectorAll('#settings-modal [data-ac
 await click('[data-action="export-backup"]');
 const backupPath = await waitForDownload("ambarn-backup-");
 const backup = JSON.parse(await fs.readFile(backupPath, "utf8"));
-assert.equal(backup.version, 4);
+assert.equal(backup.version, 5);
 assert.equal(backup.data.items.length, 12);
 assert.equal(backup.data.sales.length, 5);
 assert.equal(backup.data.directories.product.some((entry) => entry.icon && entry.color), true);
@@ -663,7 +856,7 @@ await waitClosed();
 await sleep(220);
 state = await stored();
 assert.equal(state.sales.length, 5);
-log("8. Directories live in «Прочее»; backup v4 with prices, sales and styled directories exports, clears and imports");
+log("8. Directories live in «Прочее»; backup v5 with prices, sales and styled directories exports, clears and imports");
 
 // ---------- Offline and single-file PC ----------
 
@@ -704,6 +897,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v2.3 BROWSER CHECKS PASSED");
+log("ALL v2.4 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);

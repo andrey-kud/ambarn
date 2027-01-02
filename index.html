@@ -6,7 +6,7 @@
     <title>Амбар — запасы, отчёты и калькуляторы</title>
     <meta
       name="description"
-      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, цена за литр, продажи, отчёты, справочники, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт запасов в PNG, PDF и таблицу."
+      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, поиск по вкусам, цена за литр, продажи, отчёты, справочники, калькуляторы, рецепты, выдержка с указанием тары, автоматический прайс-лист и экспорт запасов в PNG, PDF и таблицу."
     />
     <meta name="theme-color" content="#f7f7f8" id="theme-color-meta" />
     <meta name="color-scheme" content="light dark" />
@@ -47,6 +47,11 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  /* Bit Cell's original metrics reserve much more vertical air than its visible caps.
+     Align the em box to the actual pixel glyph bounds (44% above baseline, ~6% below). */
+  ascent-override: 46%;
+  descent-override: 3%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -4515,6 +4520,376 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   }
 }
 
+/* ---------- v2.4: Bit Cell noticeably larger everywhere ---------- */
+
+.brand-text h1 {
+  font-size: 32px;
+}
+
+.page-title {
+  font-size: 38px;
+}
+
+.section-head h2 {
+  font-size: 36px;
+}
+
+.sheet-title {
+  font-size: 37px;
+}
+
+.chart-title {
+  font-size: 26px;
+}
+
+.empty h3 {
+  font-size: 31px;
+}
+
+.kpi-value {
+  font-size: 42px;
+}
+
+.summary-item strong {
+  font-size: 32px;
+}
+
+.item-qty {
+  font-size: 32px;
+}
+
+.detail-value {
+  font-size: 34px;
+}
+
+.donut-center strong {
+  font-size: 32px;
+}
+
+.result-main strong {
+  font-size: 52px;
+}
+
+.aging-summary strong {
+  font-size: 36px;
+}
+
+.data-stat strong {
+  font-size: 32px;
+}
+
+.cat-name {
+  font-size: 22px;
+}
+
+.cat-value {
+  font-size: 21px;
+}
+
+.recipe-name {
+  font-size: 27px;
+}
+
+.aging-name {
+  font-size: 25px;
+}
+
+.sale-side strong {
+  font-size: 21px;
+}
+
+.item-name {
+  font-size: 22px;
+}
+
+.journal-top strong {
+  font-size: 21px;
+}
+
+.sale-main strong,
+.calc-main strong {
+  font-size: 20px;
+}
+
+.menu-label {
+  font-size: 20px;
+}
+
+.more-title {
+  font-size: 27px;
+}
+
+.export-info strong {
+  font-size: 21px;
+}
+
+.price-group-head h3 {
+  font-size: 28px;
+}
+
+.price-name {
+  font-size: 23px;
+}
+
+.price-liter {
+  font-size: 25px;
+}
+
+@media (max-width: 420px) {
+  .brand-text h1 {
+    font-size: 31px;
+  }
+
+  .kpi-value {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand-text h1 {
+    font-size: 28px;
+  }
+
+  .kpi-value {
+    font-size: 33px;
+  }
+
+  .summary-item strong {
+    font-size: 27px;
+  }
+
+  .item-qty {
+    font-size: 28px;
+  }
+
+  .item-name {
+    font-size: 20px;
+  }
+
+  .journal-top strong {
+    font-size: 19px;
+  }
+
+  .more-title {
+    font-size: 23px;
+  }
+
+  .price-name {
+    font-size: 21px;
+  }
+
+  .price-liter {
+    font-size: 22px;
+  }
+}
+
+/* ---------- v2.4: toolbar export modal, neutral triggers and aging vessel ---------- */
+
+.inv-toolbar-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.inv-toolbar {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.inv-toolbar > div:first-child {
+  flex: 1 1 100%;
+}
+
+.inv-toolbar-actions .btn {
+  flex-shrink: 0;
+}
+
+.export-sheet .detail-block {
+  margin-bottom: 0;
+}
+
+.export-filter-note {
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--button-2-bg);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.export-filter-note span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.export-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.export-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 13px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--button-2-bg);
+  box-shadow: var(--glass-highlight);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.export-choice:hover {
+  border-color: var(--line-strong);
+}
+
+.export-choice:active {
+  transform: scale(0.988);
+}
+
+.export-choice:disabled {
+  opacity: 0.45;
+}
+
+.export-choice-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.export-choice-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.export-choice-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.export-choice-main strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.export-choice-main small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.export-choice-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted-2);
+}
+
+.export-choice-chevron svg {
+  width: 17px;
+  height: 17px;
+}
+
+.export-sheet-footnote {
+  margin: 14px 2px 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.aging-vessel {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.aging-vessel svg {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+.aging-vessel > span {
+  overflow-wrap: anywhere;
+}
+
+.aging-vessel.is-empty {
+  color: var(--muted-2);
+}
+
+@media (max-width: 370px) {
+  .inv-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .inv-toolbar-actions {
+    margin-left: auto;
+  }
+}
+
+/* Bit Cell glyphs occupy only the upper part of the em box. Keep their line boxes
+   proportional to the visible pixel shapes instead of the oversized font metrics. */
+.brand-text h1,
+.page-title,
+.section-head h2,
+.sheet-title,
+.chart-title,
+.empty h3,
+.kpi-value,
+.summary-item strong,
+.item-qty,
+.detail-value,
+.donut-center strong,
+.result-main strong,
+.aging-summary strong,
+.data-stat strong,
+.cat-name,
+.cat-value,
+.recipe-name,
+.aging-name,
+.sale-side strong,
+.item-name,
+.journal-top strong,
+.sale-main strong,
+.calc-main strong,
+.menu-label,
+.more-title,
+.export-info strong,
+.price-group-head h3,
+.price-name,
+.price-liter {
+  line-height: 0.9;
+}
+
     </style>
   </head>
   <body>
@@ -4782,8 +5157,8 @@ const S = (() => {
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
 const STORAGE_KEY = "ambarn.v1";
-const APP_VERSION = "2.3.0";
-const STATE_VERSION = 4;
+const APP_VERSION = "2.4.0";
+const STATE_VERSION = 5;
 
 const UNITS = ["л", "мл", "кг", "г", "шт"];
 
@@ -4837,6 +5212,26 @@ const RECIPE_KINDS = [
 ];
 
 const INGREDIENT_UNITS = ["г", "кг", "мл", "л", "шт"];
+
+const AGING_VESSELS = [
+  { id: "barrel", label: "Бочка" },
+  { id: "bottle", label: "Бутылка" },
+  { id: "demijohn", label: "Стеклянный бутыль" },
+  { id: "jar", label: "Банка" },
+  { id: "plastic", label: "Пластиковая тара" },
+  { id: "stainless", label: "Нержавеющая ёмкость" },
+  { id: "ceramic", label: "Керамическая ёмкость" },
+  { id: "other", label: "Другое" }
+];
+
+function agingVesselLabel(id) {
+  return AGING_VESSELS.find((entry) => entry.id === id)?.label || "";
+}
+
+function normalizeAgingVessel(value) {
+  const id = cleanText(value);
+  return AGING_VESSELS.some((entry) => entry.id === id) ? id : "";
+}
 
 const OPERATION_TYPES = {
   in: "Приход",
@@ -5488,6 +5883,7 @@ function normalizeState(raw) {
       name: cleanText(source?.name) || "Без названия",
       startDate: isValidDateStr(source?.startDate) ? source.startDate : todayStr(),
       durationDays: duration,
+      vessel: normalizeAgingVessel(source?.vessel),
       itemId: itemId && itemIds.has(itemId) ? itemId : null,
       notes: typeof source?.notes === "string" ? source.notes : "",
       createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
@@ -6489,10 +6885,15 @@ function sanitizeAgingInput(input) {
   if (!isValidDateStr(startDate)) throw new Error("Укажите корректную дату начала.");
   const duration = toNumber(input?.durationDays);
   if (duration === null || duration < 1) throw new Error("Срок выдержки должен быть не меньше одного дня.");
+  const vesselRaw = cleanText(input?.vessel);
+  if (vesselRaw && !AGING_VESSELS.some((entry) => entry.id === vesselRaw)) {
+    throw new Error("Выберите тару для выдержки из списка.");
+  }
   return {
     name,
     startDate,
     durationDays: Math.max(1, Math.round(duration)),
+    vessel: normalizeAgingVessel(vesselRaw),
     itemId: cleanText(input?.itemId) || null,
     notes: typeof input?.notes === "string" ? input.notes.trim() : ""
   };
@@ -6707,6 +7108,7 @@ function createDemoState() {
     name: "Вишнёвая настойка",
     startDate: addDays(today, -25),
     durationDays: 20,
+    vessel: "demijohn",
     itemId: tincture.id,
     notes: "Партия для дегустации. Проверить баланс сахара."
   });
@@ -6714,6 +7116,7 @@ function createDemoState() {
     name: "Кальвадос: выдержка в бочке",
     startDate: addDays(today, -14),
     durationDays: 14,
+    vessel: "barrel",
     itemId: calvados.id,
     notes: "Бочка 10 л, средний обжиг. Попробовать и решить, держать ли дальше."
   });
@@ -6721,13 +7124,14 @@ function createDemoState() {
     name: "Яблочный бренди",
     startDate: addDays(today, -5),
     durationDays: 30,
+    vessel: "bottle",
     itemId: brandy.id,
     notes: "Держать в подвале при стабильной температуре."
   });
   return state;
 }
 
-return { STORAGE_KEY, APP_VERSION, STATE_VERSION, UNITS, KINDS, KIND_LIST, DIRECTORY_META, RECIPE_KINDS, INGREDIENT_UNITS, OPERATION_TYPES, COLOR_PALETTE, DIRECTORY_ICON_KEYS, uid, nowIso, toNumber, round6, isVolumeUnit, volumeLiters, massKg, itemAbsoluteAlcohol, totalAbsoluteAlcohol, aggregateItems, directoryEntries, findDirectoryEntry, findCategory, categoryName, locationName, directoryUsageCount, addDirectoryEntry, updateDirectoryEntryStyle, renameDirectoryEntry, deleteDirectoryEntry, todayStr, isValidDateStr, parseLocalDate, addDays, daysBetween, agingInfo, defaultState, normalizeState, loadState, saveState, createItem, updateItem, applyOperation, sellItem, transferItem, processItem, undoOperation, redoOperation, deleteItem, clearJournal, resetData, recipeKindById, createRecipe, updateRecipe, deleteRecipe, createAging, updateAging, deleteAging, makeBackup, parseBackup, createDemoState };
+return { STORAGE_KEY, APP_VERSION, STATE_VERSION, UNITS, KINDS, KIND_LIST, DIRECTORY_META, RECIPE_KINDS, INGREDIENT_UNITS, AGING_VESSELS, agingVesselLabel, OPERATION_TYPES, COLOR_PALETTE, DIRECTORY_ICON_KEYS, uid, nowIso, toNumber, round6, isVolumeUnit, volumeLiters, massKg, itemAbsoluteAlcohol, totalAbsoluteAlcohol, aggregateItems, directoryEntries, findDirectoryEntry, findCategory, categoryName, locationName, directoryUsageCount, addDirectoryEntry, updateDirectoryEntryStyle, renameDirectoryEntry, deleteDirectoryEntry, todayStr, isValidDateStr, parseLocalDate, addDays, daysBetween, agingInfo, defaultState, normalizeState, loadState, saveState, createItem, updateItem, applyOperation, sellItem, transferItem, processItem, undoOperation, redoOperation, deleteItem, clearJournal, resetData, recipeKindById, createRecipe, updateRecipe, deleteRecipe, createAging, updateAging, deleteAging, makeBackup, parseBackup, createDemoState };
 })();
 
 
@@ -7395,7 +7799,10 @@ function renderInventoryView() {
       <h2 class="page-title">Запасы</h2>
       <p class="section-sub">Отдельные позиции продуктов и сырья. Свайп влево или «⋯» — списать часть или удалить.</p>
     </div>
-    <button type="button" class="btn btn-primary btn-small section-add" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
+    <div class="inv-toolbar-actions">
+      <button type="button" class="btn btn-secondary btn-small" data-action="open-inventory-export">${icon("download")}<span>Экспорт</span></button>
+      <button type="button" class="btn btn-primary btn-small section-add" data-action="add-item">${icon("plus")}<span>Добавить</span></button>
+    </div>
   </div>`;
   const summary = `<div class="inv-summary glass">
     <div class="summary-item"><span>Позиции</span><strong>${fmtN(state.items.length, 0)}</strong><small>продукты и сырьё</small></div>
@@ -7403,15 +7810,7 @@ function renderInventoryView() {
     <div class="summary-item"><span>Стоимость запасов</span><strong>${fmtMoney(productAgg.value)} ₽</strong><small>по цене за литр</small></div>
     <div class="summary-item"><span>Продано</span><strong>${fmtMoney(revenue)} ₽</strong><small>${(state.sales || []).length} ${plural((state.sales || []).length, "продажа", "продажи", "продаж")}</small></div>
   </div>`;
-  const exportBar = exportBarHtml({
-    title: "Экспорт запасов",
-    note: state.items.length
-      ? `${state.items.length} ${plural(state.items.length, "позиция", "позиции", "позиций")} · все данные, вкусы, цены и стоимость`
-      : "Добавьте позиции, чтобы выгрузить запасы",
-    prefix: "inventory",
-    disabled: state.items.length === 0
-  });
-  return `<div class="page">${toolbar}${summary}${exportBar}${renderInventoryListSection()}</div>`;
+  return `<div class="page">${toolbar}${summary}${renderInventoryListSection()}</div>`;
 }
 
 function kpiCard({ label, value, unit, sub, iconName, tone }) {
@@ -8032,7 +8431,7 @@ function renderInventoryListSection() {
   return `<section class="inventory-list-section">
     <div class="search-box">
       <span class="search-icon">${icon("search")}</span>
-      <input id="inventory-search" type="search" placeholder="Найти напиток, сырьё или место" aria-label="Поиск по запасам" autocomplete="off" enterkeyhint="search" value="${esc(ui.search)}">
+      <input id="inventory-search" type="search" placeholder="Поиск: напиток, вкус, сырьё" aria-label="Поиск по названию, вкусу, сырью и месту" autocomplete="off" enterkeyhint="search" value="${esc(ui.search)}">
     </div>
     ${kindChips}
     <div class="filter-row">
@@ -8063,7 +8462,8 @@ function filteredInventoryItems() {
       if (!query) return true;
       const category = categoryOf(item);
       const location = item.locationId ? S.locationName(state, item.locationId) : "";
-      return `${item.name} ${category.name} ${location} ${S.KINDS[item.kind]?.label || ""} ${item.notes || ""}`
+      const flavors = ingredientsOf(item).map((entry) => entry.name).join(" ");
+      return `${item.name} ${category.name} ${location} ${S.KINDS[item.kind]?.label || ""} ${flavors} ${item.notes || ""}`
         .toLowerCase()
         .includes(query);
     })
@@ -8077,6 +8477,25 @@ function filteredInventoryItems() {
       if (nameDifference !== 0) return nameDifference;
       return (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
     });
+}
+
+function inventoryFilterParts() {
+  const parts = [];
+  if (ui.kindFilter === "product") parts.push("Только продукты");
+  else if (ui.kindFilter === "raw") parts.push("Только сырьё");
+  if (ui.categoryFilter !== "all") {
+    const category = categoryByIdAny(ui.categoryFilter);
+    if (category) parts.push(`Вид: ${category.name}`);
+  }
+  if (ui.storageFilter === "__none") {
+    parts.push("Без места хранения");
+  } else if (ui.storageFilter !== "all") {
+    const location = S.locationName(state, ui.storageFilter);
+    if (location) parts.push(`Место: ${location}`);
+  }
+  const query = ui.search.trim();
+  if (query) parts.push(`Поиск: «${query}»`);
+  return parts;
 }
 
 function renderInventoryList() {
@@ -9590,10 +10009,53 @@ function renderPriceListView() {
   </div>`;
 }
 
+function openInventoryExport() {
+  const items = filteredInventoryItems();
+  const filters = inventoryFilterParts();
+  const total = state.items.length;
+  const disabled = items.length === 0;
+  const disabledAttr = disabled ? " disabled" : "";
+  const body = `<div class="export-sheet">
+    <div class="detail-block">
+      <p class="text-block" style="margin:0 0 10px;color:var(--muted)">${
+        disabled
+          ? total === 0
+            ? "В запасах пока нет позиций. Добавьте продукты или сырьё, чтобы сделать выгрузку."
+            : "По текущим фильтрам ничего не найдено. Измените или сбросьте фильтры на странице «Запасы»."
+          : `К выгрузке: <strong>${items.length}</strong> из ${total} ${plural(total, "позиция", "позиции", "позиций")}. В файл попадут только строки, видимые сейчас на странице.`
+      }</p>
+      <div class="export-filter-note">${filters.length ? `<span>Учтённые фильтры:</span> ${esc(filters.join(" · "))}` : "Фильтры не применены — выгружаются все позиции."}</div>
+    </div>
+    <div class="export-choices">
+      <button class="export-choice" type="button" data-action="export-inventory-png"${disabledAttr}>
+        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-main"><strong>Картинка PNG</strong><small>Красивая карточка с запасами для отправки</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+      <button class="export-choice" type="button" data-action="export-inventory-pdf"${disabledAttr}>
+        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-main"><strong>PDF</strong><small>Многостраничный документ для печати и отправки</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+      <button class="export-choice" type="button" data-action="export-inventory-csv"${disabledAttr}>
+        <span class="export-choice-icon">${icon("download")}</span>
+        <span class="export-choice-main"><strong>Таблица CSV</strong><small>Исчерпывающие данные для Excel и других таблиц</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+    </div>
+    <p class="export-sheet-footnote">Экспорт сохраняет файл на устройство. Данные не отправляются в интернет.</p>
+  </div>`;
+  const sheet = openSheet({
+    title: "Экспорт запасов",
+    subtitle: filters.length ? "Только позиции по текущим фильтрам" : "Все позиции из раздела «Запасы»",
+    body
+  });
+  return sheet;
+}
+
 // ---------- Export helpers: CSV, canvas and PDF ----------
 
 const EXPORT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-const EXPORT_PIXEL = '"Bit Cell", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 const EXPORT_COLORS = {
   background: "#f7f7f8",
   card: "#ffffff",
@@ -9609,8 +10071,8 @@ const EXPORT_MARGIN = 48;
 const EXPORT_PAGE_WIDTH = 595.28;
 const EXPORT_PAGE_HEIGHT = 841.89;
 
-function exportFont(size, weight = 400, pixel = false) {
-  return `${weight} ${size}px ${pixel ? EXPORT_PIXEL : EXPORT_SANS}`;
+function exportFont(size, weight = 400) {
+  return `${weight} ${size}px ${EXPORT_SANS}`;
 }
 
 function formatExportStamp(date = new Date()) {
@@ -9643,29 +10105,15 @@ function buildCsv(rows) {
   return `\ufeff${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }
 
-function stockItemsForExport() {
-  const kindOrder = { product: 0, raw: 1 };
-  const productOrder = new Map(state.directories.product.map((entry, index) => [entry.id, index]));
-  const rawOrder = new Map(state.directories.raw.map((entry, index) => [entry.id, index]));
-  return [...state.items].sort((a, b) => {
-    const kindDiff = (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9);
-    if (kindDiff) return kindDiff;
-    const order = a.kind === "product" ? productOrder : rawOrder;
-    const categoryDiff =
-      (order.get(a.category) ?? Number.MAX_SAFE_INTEGER) -
-      (order.get(b.category) ?? Number.MAX_SAFE_INTEGER);
-    return categoryDiff || String(a.name || "").localeCompare(String(b.name || ""), "ru");
-  });
-}
-
 function stockValueOf(item) {
   if (item.kind !== "product" || !(item.pricePerLiter > 0) || !S.isVolumeUnit(item.unit)) return null;
   return (S.volumeLiters(item.qty, item.unit) || 0) * item.pricePerLiter;
 }
 
 function exportInventoryCsv() {
-  if (!state.items.length) {
-    toast("В запасах пока нет позиций для экспорта.", "error");
+  const items = filteredInventoryItems();
+  if (!items.length) {
+    toast(state.items.length ? "По текущим фильтрам нет позиций для экспорта." : "В запасах пока нет позиций для экспорта.", "error");
     return;
   }
   const rows = [
@@ -9687,7 +10135,7 @@ function exportInventoryCsv() {
       "Обновлено"
     ]
   ];
-  for (const item of stockItemsForExport()) {
+  for (const item of items) {
     const category = categoryOf(item);
     const location = locationOf(item);
     const flavors = ingredientsOf(item);
@@ -9712,7 +10160,13 @@ function exportInventoryCsv() {
     ]);
   }
   downloadFile(`ambarn-zapasy-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
-  toast("Таблица запасов сохранена: все позиции, вкусы, цены и стоимость.", "success", "download");
+  toast(
+    inventoryFilterParts().length
+      ? `Таблица сохранена: ${items.length} ${plural(items.length, "позиция", "позиции", "позиций")} по текущим фильтрам.`
+      : "Таблица запасов сохранена: все позиции, вкусы, цены и стоимость.",
+    "success",
+    "download"
+  );
 }
 
 function exportPricesCsv() {
@@ -9854,29 +10308,21 @@ function canvasToBlob(canvas, type, quality) {
   });
 }
 
-async function ensureExportFonts() {
-  try {
-    await document.fonts.load(exportFont(40, 400, true), "Амбар 0123456789");
-    await document.fonts.ready;
-  } catch (error) {
-    // The canvas still falls back to the system font if loading fails.
-  }
-}
-
 async function exportInventoryPng() {
-  if (!state.items.length) {
-    toast("В запасах пока нет позиций для экспорта.", "error");
+  const items = filteredInventoryItems();
+  const filters = inventoryFilterParts();
+  if (!items.length) {
+    toast(state.items.length ? "По текущим фильтрам нет позиций для экспорта." : "В запасах пока нет позиций для экспорта.", "error");
     return;
   }
   try {
-    await ensureExportFonts();
-    const plan = createInventoryPlan();
+    const plan = createInventoryPlan(items, filters);
     const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "row"));
     const { canvas, ctx } = createExportCanvas(plan);
     drawInventoryPlan(ctx, plan, icons);
     const blob = await canvasToBlob(canvas, "image/png");
     downloadBlob(`ambarn-zapasy-${S.todayStr()}.png`, blob);
-    toast("Красивая картинка с запасами сохранена.", "success", "download");
+    toast(filters.length ? "Картинка с запасами сохранена с учётом фильтров." : "Красивая картинка с запасами сохранена.", "success", "download");
   } catch (error) {
     console.error(error);
     toast(error.message || "Не удалось сохранить картинку.", "error");
@@ -9884,19 +10330,20 @@ async function exportInventoryPng() {
 }
 
 async function exportInventoryPdf() {
-  if (!state.items.length) {
-    toast("В запасах пока нет позиций для экспорта.", "error");
+  const items = filteredInventoryItems();
+  const filters = inventoryFilterParts();
+  if (!items.length) {
+    toast(state.items.length ? "По текущим фильтрам нет позиций для экспорта." : "В запасах пока нет позиций для экспорта.", "error");
     return;
   }
   try {
-    await ensureExportFonts();
-    const plan = createInventoryPlan();
+    const plan = createInventoryPlan(items, filters);
     const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "row"));
     const { canvas, ctx, scale } = createExportCanvas(plan);
     drawInventoryPlan(ctx, plan, icons);
     const pages = await paginateCanvasToJpegs(canvas, plan, scale);
     downloadBlob(`ambarn-zapasy-${S.todayStr()}.pdf`, buildPdfBlob(pages));
-    toast("PDF с запасами готов к отправке.", "success", "download");
+    toast(filters.length ? "PDF с запасами готов с учётом фильтров." : "PDF с запасами готов к отправке.", "success", "download");
   } catch (error) {
     console.error(error);
     toast(error.message || "Не удалось сохранить PDF.", "error");
@@ -9910,7 +10357,6 @@ async function exportPricesPng() {
     return;
   }
   try {
-    await ensureExportFonts();
     const plan = createPricePlan(data);
     const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "priceGroup"));
     const { canvas, ctx } = createExportCanvas(plan);
@@ -9931,7 +10377,6 @@ async function exportPricesPdf() {
     return;
   }
   try {
-    await ensureExportFonts();
     const plan = createPricePlan(data);
     const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "priceGroup"));
     const { canvas, ctx, scale } = createExportCanvas(plan);
@@ -9979,7 +10424,10 @@ function buildPdfBlob(images) {
     if (typeof object === "string") {
       writeText(`${object}\n`);
     } else if (object.content) {
-      writeText(`${object.content}\n`);
+      const contentBytes = encoder.encode(`${object.content}\n`);
+      writeText(`<< /Length ${contentBytes.length} >>\nstream\n`);
+      writeBytes(contentBytes);
+      writeText("endstream\n");
     } else if (object.image) {
       writeText(
         `<< /Type /XObject /Subtype /Image /Width ${object.width} /Height ${object.height} ` +
@@ -10040,7 +10488,7 @@ async function paginateCanvasToJpegs(canvas, plan, scale) {
   return images;
 }
 
-function createInventoryPlan() {
+function createInventoryPlan(items, filterParts = []) {
   const stamp = formatExportStamp();
   const ctx = scratchCanvasContext();
   const width = EXPORT_WIDTH;
@@ -10055,23 +10503,25 @@ function createInventoryPlan() {
   let y = 0;
   blocks.push({ type: "header", y, h: 150, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
   y += 150;
-  const productAgg = S.aggregateItems(state.items.filter((item) => item.kind === "product"));
-  const revenue = (state.sales || []).reduce((sum, sale) => sum + (sale.amount || 0), 0);
-  const salesCount = (state.sales || []).length;
+  if (filterParts.length) {
+    ctx.font = exportFont(13, 600);
+    const filterLines = wrapCanvasText(ctx, `Фильтр: ${filterParts.join(" · ")}`, contentWidth - 32, 2);
+    const filterHeight = 20 + filterLines.length * 19;
+    blocks.push({ type: "filter", y, h: filterHeight, breakable: true, lines: filterLines });
+    y += filterHeight + 14;
+  }
+  const productAgg = S.aggregateItems(items.filter((item) => item.kind === "product"));
+  const totalAs = items.reduce((sum, item) => sum + (S.itemAbsoluteAlcohol(item) || 0), 0);
   blocks.push({
     type: "summary",
     y,
     h: 104,
     breakable: true,
     cells: [
-      { label: "Позиции", value: fmtN(state.items.length, 0), sub: "продукты и сырьё" },
-      { label: "Напитки", value: fmtVolume(productAgg.volumeL), sub: "объём остатка" },
+      { label: "Позиции", value: fmtN(items.length, 0), sub: "в выгрузке" },
+      { label: "Напитки", value: fmtVolume(productAgg.volumeL), sub: "объём продуктов" },
       { label: "Стоимость запасов", value: `${fmtMoney(productAgg.value)} ₽`, sub: "по цене за литр" },
-      {
-        label: "Продано",
-        value: `${fmtMoney(revenue)} ₽`,
-        sub: `${salesCount} ${plural(salesCount, "продажа", "продажи", "продаж")}`
-      }
+      { label: "Абсолютный спирт", value: totalAs > 0.0001 ? `${fmtN(totalAs, 2)} л` : "—", sub: "по крепости" }
     ]
   });
   y += 104 + 26;
@@ -10079,7 +10529,7 @@ function createInventoryPlan() {
     { kind: "product", label: "Продукты" },
     { kind: "raw", label: "Сырьё" }
   ];
-  const sorted = stockItemsForExport();
+  const sorted = items;
   for (const { kind, label } of kinds) {
     const items = sorted.filter((item) => item.kind === kind);
     if (!items.length) continue;
@@ -10090,7 +10540,7 @@ function createInventoryPlan() {
       const location = locationOf(item);
       const flavors = ingredientsOf(item);
       const asL = S.itemAbsoluteAlcohol(item);
-      ctx.font = exportFont(21, 400, true);
+      ctx.font = exportFont(16.5, 700);
       const nameLines = wrapCanvasText(ctx, item.name || category.name, textWidth, 2);
       const metaParts = [
         category.name,
@@ -10176,7 +10626,7 @@ function createPricePlan(data) {
     });
     y += 66;
     for (const row of group.rows) {
-      ctx.font = exportFont(20, 400, true);
+      ctx.font = exportFont(16.5, 700);
       const nameLines = wrapCanvasText(ctx, row.name, textWidth, 2);
       ctx.font = exportFont(13.5);
       const flavorLines = wrapCanvasText(
@@ -10241,11 +10691,11 @@ function drawExportHeader(ctx, block) {
   roundRectPath(ctx, x, 38, 64, 64, 18);
   ctx.fillStyle = EXPORT_COLORS.accent;
   ctx.fill();
-  drawCenteredLetter(ctx, "А", x + 32, 70, exportFont(43, 400, true), "#ffffff");
+  drawCenteredLetter(ctx, "А", x + 32, 70, exportFont(34, 800), "#ffffff");
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = EXPORT_COLORS.text;
-  ctx.font = exportFont(38, 400, true);
+  ctx.font = exportFont(30, 700);
   ctx.fillText(block.title, 130, 76);
   ctx.font = exportFont(14.5);
   ctx.fillStyle = EXPORT_COLORS.muted;
@@ -10283,6 +10733,16 @@ function drawInventoryPlan(ctx, plan, icons) {
   for (const block of plan.blocks) {
     if (block.type === "header") {
       drawExportHeader(ctx, block);
+    } else if (block.type === "filter") {
+      roundRectPath(ctx, margin, block.y, contentWidth, block.h, 14);
+      ctx.fillStyle = "rgba(135, 0, 71, 0.08)";
+      ctx.fill();
+      ctx.textAlign = "left";
+      ctx.font = exportFont(13, 600);
+      ctx.fillStyle = EXPORT_COLORS.accent;
+      block.lines.forEach((line, index) => {
+        ctx.fillText(line, margin + 16, block.y + 24 + index * 19);
+      });
     } else if (block.type === "summary") {
       const gap = 12;
       const cellWidth = (contentWidth - gap * 3) / 4;
@@ -10299,7 +10759,7 @@ function drawInventoryPlan(ctx, plan, icons) {
         ctx.font = exportFont(11.5, 600);
         ctx.fillText(cell.label, x + 16, block.y + 27);
         ctx.fillStyle = EXPORT_COLORS.text;
-        ctx.font = exportFont(22, 400, true);
+        ctx.font = exportFont(24, 700);
         ctx.fillText(cell.value, x + 16, block.y + 64);
         ctx.fillStyle = EXPORT_COLORS.faint;
         ctx.font = exportFont(11);
@@ -10307,7 +10767,7 @@ function drawInventoryPlan(ctx, plan, icons) {
       });
     } else if (block.type === "section") {
       ctx.textAlign = "left";
-      ctx.font = exportFont(26, 400, true);
+      ctx.font = exportFont(22, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
       ctx.fillText(block.label, margin, block.y + 36);
       const labelWidth = ctx.measureText(block.label).width;
@@ -10329,7 +10789,7 @@ function drawInventoryPlan(ctx, plan, icons) {
       let top = y + 18;
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.font = exportFont(21, 400, true);
+      ctx.font = exportFont(16.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
       block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
       top += block.nameLines.length * 25;
@@ -10356,7 +10816,7 @@ function drawInventoryPlan(ctx, plan, icons) {
       const rx = x + cardWidth - 20;
       ctx.textAlign = "right";
       ctx.fillStyle = EXPORT_COLORS.text;
-      ctx.font = exportFont(25, 400, true);
+      ctx.font = exportFont(24, 700);
       ctx.fillText(fmtQty(block.item.qty), rx, y + 40);
       ctx.font = exportFont(12.5);
       ctx.fillStyle = EXPORT_COLORS.muted;
@@ -10367,7 +10827,7 @@ function drawInventoryPlan(ctx, plan, icons) {
         ctx.fillText(`${fmtMoney(block.item.pricePerLiter)} ₽/л`, rx, y + 84);
       }
       if (block.stockValue !== null) {
-        ctx.font = exportFont(16, 400, true);
+        ctx.font = exportFont(15, 700);
         ctx.fillStyle = EXPORT_COLORS.accent;
         ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rx, y + 107);
       }
@@ -10390,7 +10850,7 @@ function drawPricePlan(ctx, plan, icons) {
     } else if (block.type === "priceGroup") {
       drawIconTile(ctx, icons.get(iconKey(block)), margin, block.y + 10, 38, block.color, 12);
       ctx.textAlign = "left";
-      ctx.font = exportFont(26, 400, true);
+      ctx.font = exportFont(21, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
       ctx.fillText(block.group.name, margin + 52, block.y + 38);
       const groupWidth = ctx.measureText(block.group.name).width;
@@ -10413,7 +10873,7 @@ function drawPricePlan(ctx, plan, icons) {
       const textX = x + 20;
       let top = y + 18;
       ctx.textAlign = "left";
-      ctx.font = exportFont(20, 400, true);
+      ctx.font = exportFont(16.5, 700);
       ctx.fillStyle = EXPORT_COLORS.text;
       block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 19 + index * 25));
       top += block.nameLines.length * 25;
@@ -10431,7 +10891,7 @@ function drawPricePlan(ctx, plan, icons) {
       const rx = x + contentWidth - 20;
       ctx.textAlign = "right";
       ctx.fillStyle = EXPORT_COLORS.accent;
-      ctx.font = exportFont(21, 400, true);
+      ctx.font = exportFont(19, 700);
       ctx.fillText(`${fmtMoney(block.row.price)} ₽/л`, rx, y + 38);
       ctx.fillStyle = EXPORT_COLORS.muted;
       ctx.font = exportFont(12.5);
@@ -10676,6 +11136,21 @@ async function deleteRecipeFlow(id) {
 
 // ---------- Aging ----------
 
+function agingVesselIcon(vessel) {
+  return (
+    {
+      barrel: "barrel",
+      bottle: "bottle",
+      demijohn: "decanter",
+      jar: "archive",
+      plastic: "archive",
+      stainless: "flask",
+      ceramic: "mug",
+      other: "archive"
+    }[vessel] || "archive"
+  );
+}
+
 function renderAgingView() {
   const now = S.todayStr();
   const entries = state.aging
@@ -10704,6 +11179,7 @@ function renderAgingView() {
   const cards = entries
     .map(({ entry, info }) => {
       const linked = entry.itemId ? state.items.find((item) => item.id === entry.itemId) : null;
+      const vesselLabel = S.agingVesselLabel(entry.vessel);
       const foot =
         info.daysLeft > 0
           ? `Осталось ${info.daysLeft} ${plural(info.daysLeft, "день", "дня", "дней")}`
@@ -10715,6 +11191,7 @@ function renderAgingView() {
           <span class="aging-title-wrap">
             <span class="aging-name">${esc(entry.name)}</span>
             ${linked ? `<span class="aging-link">Запас: «${esc(linked.name)}»</span>` : entry.itemId ? '<span class="aging-link">Позиция удалена из запасов</span>' : ""}
+            <span class="aging-vessel${vesselLabel ? "" : " is-empty"}">${icon(agingVesselIcon(entry.vessel))}<span>${esc(vesselLabel || "Тара не указана")}</span></span>
           </span>
           <span class="status-chip status-${info.status}">${info.status === "ready" ? "Готово" : "Выдерживается"}</span>
         </span>
@@ -10753,6 +11230,7 @@ function openAgingDetail(id) {
   }
   const info = S.agingInfo(entry);
   const linked = entry.itemId ? state.items.find((item) => item.id === entry.itemId) : null;
+  const vesselLabel = S.agingVesselLabel(entry.vessel) || "Не указано";
   const statusText =
     info.daysLeft > 0
       ? `Осталось ${info.daysLeft} ${plural(info.daysLeft, "день", "дня", "дней")}`
@@ -10768,6 +11246,7 @@ function openAgingDetail(id) {
       <h4>Партия</h4>
       <div class="ingredient-list">
         <div class="ingredient-row"><span>Начало выдержки</span><strong>${fmtDate(info.startDate)}</strong></div>
+        <div class="ingredient-row"><span>В чём выдерживается</span><strong>${esc(vesselLabel)}</strong></div>
         <div class="ingredient-row"><span>Срок</span><strong>${info.durationDays} ${plural(info.durationDays, "день", "дня", "дней")}</strong></div>
         <div class="ingredient-row"><span>Дата готовности</span><strong>${fmtDate(info.readyDate)}</strong></div>
         ${linked ? `<div class="ingredient-row"><span>Связанный запас</span><strong>${esc(linked.name)} · ${fmtQty(linked.qty)} ${esc(linked.unit)}</strong></div>` : entry.itemId ? '<div class="ingredient-row"><span>Связанный запас</span><strong>Позиция удалена</strong></div>' : ""}
@@ -10779,7 +11258,7 @@ function openAgingDetail(id) {
       <button class="btn btn-secondary" type="button" data-action="edit-aging" data-id="${esc(entry.id)}">${icon("edit")}<span>Редактировать</span></button>
       <button class="btn btn-danger-ghost" type="button" data-action="delete-aging" data-id="${esc(entry.id)}">${icon("trash")}<span>Удалить</span></button>
     </div>`;
-  openSheet({ title: entry.name, subtitle: "Срок выдержки", body });
+  openSheet({ title: entry.name, subtitle: `Срок выдержки · ${vesselLabel}`, body });
 }
 
 function openAgingForm(existing = null, prefill = null) {
@@ -10787,6 +11266,7 @@ function openAgingForm(existing = null, prefill = null) {
     name: prefill?.name || "",
     startDate: prefill?.startDate || S.todayStr(),
     durationDays: prefill?.durationDays ?? 30,
+    vessel: existing ? existing.vessel || "" : prefill?.vessel || "barrel",
     itemId: prefill?.itemId || "",
     notes: prefill?.notes || ""
   };
@@ -10801,6 +11281,13 @@ function openAgingForm(existing = null, prefill = null) {
         )
     )
     .join("");
+  const vesselOptions = [`<option value="">Не указано</option>`]
+    .concat(
+      S.AGING_VESSELS.map(
+        (vessel) => `<option value="${esc(vessel.id)}"${vessel.id === base.vessel ? " selected" : ""}>${esc(vessel.label)}</option>`
+      )
+    )
+    .join("");
   const body = `<form id="aging-form" class="form" novalidate>
     <label class="field">
       <span class="field-label">Название партии или напитка</span>
@@ -10813,6 +11300,10 @@ function openAgingForm(existing = null, prefill = null) {
       </label>
       ${numberField({ name: "durationDays", label: "Срок выдержки", unit: "дней", value: inputNumber(base.durationDays), placeholder: "30", min: "1" })}
     </div>
+    <label class="field">
+      <span class="field-label">В чём выдерживается</span>
+      <select name="vessel">${vesselOptions}</select>
+    </label>
     <label class="field">
       <span class="field-label">Связанный запас <span class="optional">необязательно</span></span>
       <select name="itemId">${itemOptions}</select>
@@ -10842,6 +11333,7 @@ function openAgingForm(existing = null, prefill = null) {
       name: data.get("name"),
       startDate: data.get("startDate"),
       durationDays: data.get("durationDays"),
+      vessel: data.get("vessel"),
       itemId: data.get("itemId"),
       notes: data.get("notes")
     };
@@ -10908,9 +11400,11 @@ function makeAgingIcs(entry) {
   const dateCompact = `${year}${month}${day}`;
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const summary = `Амбар: ${entry.name} — проверить готовность`;
+  const vesselLabel = S.agingVesselLabel(entry.vessel);
   const description = [
     `Срок выдержки: ${info.durationDays} дн.`,
     `Начало: ${fmtDate(info.startDate)}`,
+    vesselLabel ? `В чём выдерживается: ${vesselLabel}` : "",
     `Дата готовности: ${fmtDate(info.readyDate)}`,
     entry.notes ? `Заметки: ${entry.notes}` : ""
   ]
@@ -11351,7 +11845,8 @@ const actions = {
   "recipe-to-aging": (element) => {
     const recipe = state.recipes.find((candidate) => candidate.id === element.dataset.id);
     if (!recipe) return;
-    openAgingForm(null, { name: recipe.name, notes: `По рецепту «${recipe.name}»` });
+    const vessel = recipe.kind === "wine" ? "demijohn" : recipe.kind === "infusion" ? "jar" : "barrel";
+    openAgingForm(null, { name: recipe.name, vessel, notes: `По рецепту «${recipe.name}»` });
   },
   "open-aging": (element) => openAgingDetail(element.dataset.id),
   "add-aging": () => openAgingForm(),
@@ -11364,9 +11859,19 @@ const actions = {
   "open-settings": () => openSettings(),
   "open-directories": () => openDirectoriesHub(),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
-  "export-inventory-png": () => exportInventoryPng(),
-  "export-inventory-pdf": () => exportInventoryPdf(),
-  "export-inventory-csv": () => exportInventoryCsv(),
+  "open-inventory-export": () => openInventoryExport(),
+  "export-inventory-png": () => {
+    if (activeModal) closeModal();
+    exportInventoryPng();
+  },
+  "export-inventory-pdf": () => {
+    if (activeModal) closeModal();
+    exportInventoryPdf();
+  },
+  "export-inventory-csv": () => {
+    if (activeModal) closeModal();
+    exportInventoryCsv();
+  },
   "export-prices-png": () => exportPricesPng(),
   "export-prices-pdf": () => exportPricesPdf(),
   "export-prices-csv": () => exportPricesCsv(),

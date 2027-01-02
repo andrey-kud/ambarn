@@ -6,6 +6,11 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  /* Bit Cell's original metrics reserve much more vertical air than its visible caps.
+     Align the em box to the actual pixel glyph bounds (44% above baseline, ~6% below). */
+  ascent-override: 46%;
+  descent-override: 3%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -4472,4 +4477,374 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   .price-half {
     font-size: 10.5px;
   }
+}
+
+/* ---------- v2.4: Bit Cell noticeably larger everywhere ---------- */
+
+.brand-text h1 {
+  font-size: 32px;
+}
+
+.page-title {
+  font-size: 38px;
+}
+
+.section-head h2 {
+  font-size: 36px;
+}
+
+.sheet-title {
+  font-size: 37px;
+}
+
+.chart-title {
+  font-size: 26px;
+}
+
+.empty h3 {
+  font-size: 31px;
+}
+
+.kpi-value {
+  font-size: 42px;
+}
+
+.summary-item strong {
+  font-size: 32px;
+}
+
+.item-qty {
+  font-size: 32px;
+}
+
+.detail-value {
+  font-size: 34px;
+}
+
+.donut-center strong {
+  font-size: 32px;
+}
+
+.result-main strong {
+  font-size: 52px;
+}
+
+.aging-summary strong {
+  font-size: 36px;
+}
+
+.data-stat strong {
+  font-size: 32px;
+}
+
+.cat-name {
+  font-size: 22px;
+}
+
+.cat-value {
+  font-size: 21px;
+}
+
+.recipe-name {
+  font-size: 27px;
+}
+
+.aging-name {
+  font-size: 25px;
+}
+
+.sale-side strong {
+  font-size: 21px;
+}
+
+.item-name {
+  font-size: 22px;
+}
+
+.journal-top strong {
+  font-size: 21px;
+}
+
+.sale-main strong,
+.calc-main strong {
+  font-size: 20px;
+}
+
+.menu-label {
+  font-size: 20px;
+}
+
+.more-title {
+  font-size: 27px;
+}
+
+.export-info strong {
+  font-size: 21px;
+}
+
+.price-group-head h3 {
+  font-size: 28px;
+}
+
+.price-name {
+  font-size: 23px;
+}
+
+.price-liter {
+  font-size: 25px;
+}
+
+@media (max-width: 420px) {
+  .brand-text h1 {
+    font-size: 31px;
+  }
+
+  .kpi-value {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand-text h1 {
+    font-size: 28px;
+  }
+
+  .kpi-value {
+    font-size: 33px;
+  }
+
+  .summary-item strong {
+    font-size: 27px;
+  }
+
+  .item-qty {
+    font-size: 28px;
+  }
+
+  .item-name {
+    font-size: 20px;
+  }
+
+  .journal-top strong {
+    font-size: 19px;
+  }
+
+  .more-title {
+    font-size: 23px;
+  }
+
+  .price-name {
+    font-size: 21px;
+  }
+
+  .price-liter {
+    font-size: 22px;
+  }
+}
+
+/* ---------- v2.4: toolbar export modal, neutral triggers and aging vessel ---------- */
+
+.inv-toolbar-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.inv-toolbar {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.inv-toolbar > div:first-child {
+  flex: 1 1 100%;
+}
+
+.inv-toolbar-actions .btn {
+  flex-shrink: 0;
+}
+
+.export-sheet .detail-block {
+  margin-bottom: 0;
+}
+
+.export-filter-note {
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--button-2-bg);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.export-filter-note span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.export-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.export-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 13px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--button-2-bg);
+  box-shadow: var(--glass-highlight);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.export-choice:hover {
+  border-color: var(--line-strong);
+}
+
+.export-choice:active {
+  transform: scale(0.988);
+}
+
+.export-choice:disabled {
+  opacity: 0.45;
+}
+
+.export-choice-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.export-choice-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.export-choice-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.export-choice-main strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.export-choice-main small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.export-choice-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted-2);
+}
+
+.export-choice-chevron svg {
+  width: 17px;
+  height: 17px;
+}
+
+.export-sheet-footnote {
+  margin: 14px 2px 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.aging-vessel {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.aging-vessel svg {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+.aging-vessel > span {
+  overflow-wrap: anywhere;
+}
+
+.aging-vessel.is-empty {
+  color: var(--muted-2);
+}
+
+@media (max-width: 370px) {
+  .inv-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .inv-toolbar-actions {
+    margin-left: auto;
+  }
+}
+
+/* Bit Cell glyphs occupy only the upper part of the em box. Keep their line boxes
+   proportional to the visible pixel shapes instead of the oversized font metrics. */
+.brand-text h1,
+.page-title,
+.section-head h2,
+.sheet-title,
+.chart-title,
+.empty h3,
+.kpi-value,
+.summary-item strong,
+.item-qty,
+.detail-value,
+.donut-center strong,
+.result-main strong,
+.aging-summary strong,
+.data-stat strong,
+.cat-name,
+.cat-value,
+.recipe-name,
+.aging-name,
+.sale-side strong,
+.item-name,
+.journal-top strong,
+.sale-main strong,
+.calc-main strong,
+.menu-label,
+.more-title,
+.export-info strong,
+.price-group-head h3,
+.price-name,
+.price-liter {
+  line-height: 0.9;
 }
