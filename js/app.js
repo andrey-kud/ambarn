@@ -12,6 +12,7 @@ const ICONS = {
     '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
   recipes:
     '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5Z"/><path d="M5 4.5A2.5 2.5 0 0 0 7.5 7H19"/><path d="M9 11h6M9 15h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 4.5 2c-.7.5-1.4 1-1.4 2.3"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>',
   aging: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -30,6 +31,7 @@ const ICONS = {
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   bottle:
     '<path d="M10 2.5h4v4l2.3 3.2a4 4 0 0 1 .7 2.3v6.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18.5V12a4 4 0 0 1 .7-2.3L10 6.5v-4Z"/><path d="M7 12.5h10M8.5 16h7"/>',
+  jar: '<path d="M7 3h10M8 3v3M16 3v3M6 9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9Z"/><path d="M6 12h12"/>',
   barrel:
     '<ellipse cx="12" cy="5" rx="6" ry="2.5"/><path d="M6 5v14c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5"/><path d="M6 10c1.7 1 3.7 1.5 6 1.5s4.3-.5 6-1.5M6 15c1.7 1 3.7 1.5 6 1.5s4.3-.5 6-1.5"/>',
   apple:
@@ -88,7 +90,89 @@ const ICONS = {
   blend: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 4 9-4"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-  dot: '<circle cx="12" cy="12" r="2"/>'
+  dot: '<circle cx="12" cy="12" r="2"/>',
+  plastic_bottle:
+    '<path d="M10 2.5h4v2.8l1.5 1.8c.3.4.5.9.5 1.4V19a2.5 2.5 0 0 1-2.5 2.5h-3A2.5 2.5 0 0 1 8 19V8.5c0-.5.2-1 .5-1.4L10 5.3V2.5Z"/><path d="M8 10h8M8 14h8M8 18h8"/><path d="M10 2.5h4"/>',
+  juice_bottle:
+    '<path d="M9.5 2.5h5v3.2l2.2 3.4c.2.3.3.7.3 1.1v9.3a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10.2c0-.4.1-.8.3-1.1l2.2-3.4V2.5Z"/><rect x="8.5" y="11" width="7" height="5" rx="1"/><path d="M11 13h2"/>',
+  demijohn:
+    '<path d="M9 3h6M10 3v3c0 1-.4 1.8-1.2 2.5C6.5 10.5 5 13 5 15.5 5 19 8 21 12 21s7-2 7-5.5c0-2.5-1.5-5-3.8-7C14.4 7.8 14 7 14 6V3"/><path d="M9 5.5H7M15 5.5h2"/><path d="M7 15h10M8 18h8"/>',
+  jug:
+    '<path d="M7 4h6l1.5 4c1.5 1.5 2.5 3.5 2.5 6 0 3.5-3 6-7 6s-7-2.5-7-6c0-2.5 1-4.5 2.5-6L7 4Z"/><path d="M14.5 9c2 .5 3.5 2 3.5 4.5S16.5 18 14.5 18"/><path d="M6 15h8"/>',
+  can:
+    '<ellipse cx="12" cy="6" rx="6" ry="2.5"/><path d="M6 6v12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M6 10c1.7 1 3.7 1.5 6 1.5s4.3-.5 6-1.5"/><path d="M9 15h6"/>',
+  bag:
+    '<path d="M7 6h10l1.5 14a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2L7 6Z"/><path d="M9 6V4a3 3 0 0 1 6 0v2"/><path d="M9 10h6"/>',
+  crate:
+    '<rect x="3" y="7" width="18" height="13" rx="1.5"/><path d="M3 11h18M3 15h18M7 7v13M12 7v13M17 7v13"/><path d="M5 4h14"/>',
+  bucket:
+    '<path d="M5 8h14l-1.3 11.2a1.8 1.8 0 0 1-1.8 1.6H8.1a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><path d="M6 11.5h12"/>',
+  peach:
+    '<path d="M12 7.5c-1.5-1.7-4.5-2-6.5.5C3.5 10.5 4 15 7.5 18c2 1.7 3.5 2.5 4.5 2.5s2.5-.8 4.5-2.5C20 15 20.5 10.5 18.5 8c-2-2.5-5-2.2-6.5-.5Z"/><path d="M12 7.5c0-2 .7-3.5 2.5-4.5M12 7.5c-.5 2.2-.5 4.8 0 7.5"/><path d="M16 4.5c1-.5 2-.5 3 0"/>',
+  apricot:
+    '<circle cx="12" cy="14" r="6.5"/><path d="M12 7.5c0-2 .8-3.5 2.5-4.5M12 7.5c-1.2-.6-2.2-1.5-3-3"/><path d="M12 9c-1.8 1.4-2.8 3.2-3 5.5"/>',
+  citrus:
+    '<circle cx="12" cy="13" r="7.5"/><path d="M12 5.5V4M12 5.5c1.2-1.5 2.8-2 4.7-1.5"/><path d="M12 13h7.5M12 13L7 18.5M12 13l5 5.5M12 13l-5-5.5M12 13v7.5"/>',
+  watermelon:
+    '<path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M6 14.5c1.4 2.4 3.6 4 6 4s4.6-1.6 6-4"/><path d="M9.2 16h.01M12 17h.01M14.8 16h.01"/>',
+  melon:
+    '<ellipse cx="12" cy="13" rx="7" ry="8"/><path d="M12 5c-2 3-2 13 0 16M8.3 6.3c1 3.7 1 9.7 0 13.4M15.7 6.3c-1 3.7-1 9.7 0 13.4"/><path d="M12 5c.8-1.5 2-2.5 4-3"/>',
+  pineapple:
+    '<ellipse cx="12" cy="14.5" rx="5.5" ry="6.5"/><path d="M12 8V3.5M10 7.2C9.5 5 8.3 3.5 6.5 2.5M14 7.2c.5-2.2 1.7-3.7 3.5-4.7"/><path d="M7 11.5l10 5M7 15.5l8.5 4M9.2 9.5l8.2 4.2"/>',
+  banana:
+    '<path d="M5 6c0 6 5 11 12 12 1.5.2 2.5-.7 2.2-2C17 9 10 6 7 4.5 5.8 4 4.8 4.7 5 6Z"/><path d="M7 4.5 5.8 3"/><path d="M7 8c2.5 2.2 5.8 4 9.5 4.5"/>',
+  raspberry:
+    '<circle cx="12" cy="7.5" r="1.8"/><circle cx="9.2" cy="10" r="1.8"/><circle cx="14.8" cy="10" r="1.8"/><circle cx="10.2" cy="13" r="1.8"/><circle cx="13.8" cy="13" r="1.8"/><circle cx="11" cy="16" r="1.8"/><circle cx="13" cy="16" r="1.8"/><circle cx="12" cy="19" r="1.8"/><path d="M12 5.7c1-2 2.8-3 5-3M12 5.7c-1-2-2.8-3-5-3"/>',
+  blueberry:
+    '<circle cx="9.5" cy="15" r="4.7"/><circle cx="16.5" cy="16" r="3.7"/><path d="M9.5 10.3c.3-1.5 1.2-2.7 2.5-3.5"/><path d="M7.7 12.5l1.2 1M8 15.7l1.5.6M10.3 17.5l1.2-1M15 12.6l1 .8M15.2 15.2l1.2.5M17.1 16.6l.9-.8"/>',
+  currant:
+    '<path d="M12 3v7M12 7l-4-2M12 7l4-2"/><circle cx="7" cy="13" r="3.1"/><circle cx="17" cy="13" r="3.1"/><circle cx="12" cy="18" r="3.1"/><path d="M12 10v2"/>',
+  gooseberry:
+    '<ellipse cx="12" cy="14" rx="5.5" ry="7"/><path d="M12 7V5M12 5c1-1.5 2.5-2.5 4.5-3"/><path d="M8 11h8M8 15h8M9.5 9h5"/>',
+  sea_buckthorn:
+    '<path d="M4 20c3-2 5-5 6-9M10 11c2 1 3 3 3 6"/><circle cx="8" cy="9" r="1.9"/><circle cx="12" cy="6" r="1.9"/><circle cx="15" cy="11" r="1.9"/><circle cx="7" cy="14" r="1.9"/><circle cx="13" cy="16" r="1.9"/><circle cx="18" cy="7" r="1.9"/><path d="M18 7c1-2 2-3 3-4"/>',
+  cranberry:
+    '<circle cx="8" cy="14" r="4.5"/><circle cx="16" cy="15" r="4"/><path d="M8 9.5c1-2.2 2.7-3.8 5-4.8M12.3 9.7c.7 0 1.4 0 2.1-.2"/><path d="M6.5 13h.01M9.5 13h.01M14.8 14h.01M17.2 14h.01"/>',
+  tomato:
+    '<circle cx="12" cy="14" r="6.5"/><path d="M7.5 8.8c1.5.9 3 .8 4.5-.3-1 1.1-1.4 2.1-1.4 3.1M16.5 8.8c-1.5.9-3 .8-4.5-.3 1 1.1 1.4 2.1 1.4 3.1M12 8.5V5.5"/><path d="M9.5 5c1 .8 1.7 1.8 2.1 3.2M14.5 5c-1 .8-1.7 1.8-2.1 3.2"/>',
+  cucumber:
+    '<path d="M5 20c0-7 5-13 12-16 1.6-.8 2.8 0 2.3 1.7C17.8 12.8 12.1 18.4 6.8 20.2 5.8 20.6 5 20.4 5 20Z"/><path d="M8 17.5c2.5-1.2 4.7-3 6.5-5.2"/><path d="M9.4 19h.01M11.5 16.5h.01M14 14h.01M15.5 11.5h.01"/>',
+  cabbage:
+    '<circle cx="12" cy="13.2" r="7.8"/><path d="M7.2 7.8c2.1 2.2 4.8 3.1 8.1 2.8M4.9 11.2c2.5 1.6 5 2.1 7.6 1.6M4.8 16.5c2.4-.6 4.7-1.7 6.7-3.4M8.8 20.2c1.8-1.3 3.4-3 4.5-5.1M16.1 6.2c-1.6 2.1-2 4.7-1.3 7.6M19.1 12.4c-1.5 1.5-3.2 2.5-5.1 3.1"/>',
+  onion:
+    '<path d="M12 7c-4.1 0-7.2 3.5-7.2 7.8 0 3.4 3 5.7 7.2 5.7s7.2-2.3 7.2-5.7C19.2 10.5 16.1 7 12 7Z"/><path d="M12 7c-1.5-1.4-2.3-2.9-2.3-4.7M12 7c1.5-1.4 2.3-2.9 2.3-4.7"/><path d="M8.2 10.8c-1.3 2.1-1.3 4.9 0 7M15.8 10.8c1.3 2.1 1.3 4.9 0 7M12 7.5V20"/>',
+  garlic:
+    '<path d="M12 7.8c-1.5 0-2.5 1.2-3 2.4-2.6.6-4.5 2.7-4.5 5.2 0 3 3 4.9 7.5 4.9s7.5-1.9 7.5-4.9c0-2.5-1.9-4.6-4.5-5.2-.5-1.2-1.5-2.4-3-2.4Z"/><path d="M12 7.8V5.2c0-1.2.4-2.3 1.2-3.2"/><path d="M12 8v12M9.2 11c1 2.5 1 5.5 0 8M14.8 11c-1 2.5-1 5.5 0 8"/>',
+  carrot:
+    '<path d="M8 7h8l-1.5 12.4c-.1.9-.8 1.6-2.5 1.6s-2.4-.7-2.5-1.6L8 7Z"/><path d="M8.7 10.3h6.6M9.5 13.6h5.1"/><path d="M9.2 7c-1.5-1.5-2.2-3-2-5 1.5.5 2.7 1.5 3.5 3M12 7V2M14.8 7c1.5-1.5 2.2-3 2-5-1.5.5-2.7 1.5-3.5 3"/>',
+  beet:
+    '<path d="M12 7.4c-3.5 0-6 2.8-6 6.4 0 3.5 2.5 6.3 6 6.3s6-2.8 6-6.3c0-3.6-2.5-6.4-6-6.4Z"/><path d="M12 7.4c0-2 .7-3.5 2-4.9M12 7.4c0-2-.7-3.5-2-4.9M12 7.4V3"/><path d="M9.3 14c.5 2 1.5 3.5 3 4.5M14.7 14c-.5 2-1.5 3.5-3 4.5"/>',
+  zucchini:
+    '<path d="M4.8 14.3c2.6-4.2 7.5-6.7 12.6-6.2 1.6.2 2.5 1.1 2.4 2.4-.1 1.3-1 2.2-2.4 2.7-2.5 1-5.3 1.5-7.9 2.4-1.3.5-2.5 1.1-3.5 1.9-.9.7-1.8.5-2.2-.4-.5-1 .1-2.1 1-2.8Z"/><path d="M7.8 13.7c2.5-.9 5.1-1.4 7.7-1.6"/><path d="M17.3 8.3c1.3-.9 2.6-1.3 4-1.3"/>',
+  eggplant:
+    '<path d="M13 5c2.5 0 4 2 4 4.5 0 3.1-1 5.6-2.9 7.9C12.6 19.6 10.6 21 8.2 21c-2.6 0-4.2-1.8-4.2-4.3 0-3.6 3.4-7.1 6.5-9.9C11.3 6.2 12 5 13 5Z"/><path d="M11.4 6.2c.8-1.2 2.1-2 3.8-2.3M13 5c1-1.6.5-3-1-4"/><path d="M9 12c1.5 1.5 2.5 3 3 5"/>',
+  pumpkin:
+    '<path d="M12 6c-2.5 0-4.5 2.6-4.5 6.5S9.5 19 12 19s4.5-2.6 4.5-6.5S14.5 6 12 6Z"/><path d="M7.5 6.8C4.7 7.5 3 9.9 3 12.8c0 2.6 1.4 4.8 4 5.8M16.5 6.8c2.8.7 4.5 3.1 4.5 6 0 2.6-1.4 4.8-4 5.8"/><path d="M12 6V3M12 6c1.5-1 2.5-2.3 3-4"/><path d="M12 6v13"/>',
+  mushroom:
+    '<path d="M4 11a8 8 0 0 1 16 0c0 1.4-.8 2.4-2 2.4H6c-1.2 0-2-1-2-2.4Z"/><path d="M9 13.4c0 3.7-.6 5.8-1.4 7.1h8.8c-.8-1.3-1.4-3.4-1.4-7.1"/><path d="M8.2 7.8h.01M12 6.2h.01M15.8 7.8h.01"/>',
+  pig:
+    '<path d="M5 12c0-3.7 3-6.4 7-6.4s7 2.7 7 6.4c0 3.7-3 6.4-7 6.4S5 15.7 5 12Z"/><path d="M6 8.6 4.5 4.8 8.5 6.3M18 8.6l1.5-3.8-4 1.5"/><circle cx="9" cy="11.4" r="1"/><circle cx="15" cy="11.4" r="1"/><path d="M9.8 14h4.4l-.7 2h-3l-.7-2Z"/><path d="M12 16v2"/>',
+  cow:
+    '<path d="M5.8 8 4 4.2c2.2-.2 3.9.5 5 2.1M18.2 8 20 4.2c-2.2-.2-3.9.5-5 2.1"/><path d="M6 8.8C7.4 7.1 9.4 6.3 12 6.3s4.6.8 6 2.5c1 2.1 1 4.7 0 6.8-1.4 1.7-3.4 2.5-6 2.5s-4.6-.8-6-2.5c-1-2.1-1-4.7 0-6.8Z"/><circle cx="8.7" cy="10.8" r=".9"/><circle cx="15.3" cy="10.8" r=".9"/><ellipse cx="12" cy="14" rx="2.7" ry="1.9"/><path d="M10.6 13.9h.01M13.4 13.9h.01"/><path d="M10.2 18.3c.4 1 1.1 1.7 1.8 2v1.2"/>',
+  ram:
+    '<path d="M7.4 9.8C5.8 9.4 4.6 8 4.6 6.4c0-1.5 1.2-2.7 2.7-2.7 1.1 0 2.1.7 2.5 1.7M16.6 9.8c1.6-.4 2.8-1.8 2.8-3.4 0-1.5-1.2-2.7-2.7-2.7-1.1 0-2.1.7-2.5 1.7"/><path d="M7.4 9.8C8.8 7.9 10.3 7 12 7s3.2.9 4.6 2.8c1 2 1 4.4-.2 6.3-1.1 1.8-2.7 2.7-4.2 2.7s-3.1-.9-4.2-2.7c-1.2-1.9-1.2-4.3-.2-6.3Z"/><circle cx="9" cy="11.6" r=".9"/><circle cx="15" cy="11.6" r=".9"/><path d="M11.2 15c.5.3 1.1.3 1.6 0M12 17v2"/>',
+  turkey:
+    '<path d="M12 9c2.6 0 4.7 2 4.7 4.7 0 2.9-2.1 5.1-4.7 5.1s-4.7-2.2-4.7-5.1C7.3 11 9.4 9 12 9Z"/><circle cx="12" cy="7.3" r="2.2"/><path d="M9.8 7.6 5 5.8M9.8 8.7 5.2 9.7M14.2 7.6 19 5.8M14.2 8.7l4.6 1M11.2 5.4 10 2.5M12.8 5.4l1.2-2.9"/><path d="M10.4 17.4 9.2 21h5.6l-1.2-3.6"/><path d="M12 14c.7.9 1 1.9 1 3.1"/>',
+  chicken:
+    '<path d="M8 10.2c0-2.5 1.8-4.6 4-4.6s4 2.1 4 4.6c0 3.4-1.6 6.3-4 8.3-2.4-2-4-4.9-4-8.3Z"/><path d="M10.2 5.8c0-2-.6-3.2-1.8-4M13.8 5.8c0-2 .6-3.2 1.8-4M12 5.7V3.5"/><circle cx="10.2" cy="9.4" r=".8"/><circle cx="13.8" cy="9.4" r=".8"/><path d="M10.6 12.2 9.2 13.2M13.4 12.2l1.4 1M12 13.2v2"/><path d="M12 18.5c0 1.5-.9 2.5-2.4 2.5"/>',
+  meat_steak:
+    '<path d="M4.2 9.2C4.8 6 7.8 3.8 11.4 4c3.3.2 6 2 7.2 4.7 1.3 2.9.4 6.2-2.2 8.2-2.3 1.8-5.5 2.2-8.1 1.1-2.7-1.1-4.6-3.7-4.1-6.6.1-.8.4-1.5 0-2.2Z"/><path d="M7.8 9.2c1.7-.8 3.5-1 5.3-.6M8 13.4c1.7-.8 3.5-1 5.3-.7M9.5 16.6c1.4-.7 2.9-1 4.4-.9"/>',
+  sausage:
+    '<path d="M4 16.5C5.8 12 9.8 8 14.8 5.6c1.9-.9 3.8-.2 4.3 1.5.5 1.8-.7 3.2-2.5 4-3.6 1.8-6.4 4.6-8.2 8.2-.8 1.8-2.2 3-4 2.5-1.8-.5-2.4-2.5-1.4-4.4.2-.4.5-.7.8-1Z"/><path d="M8.6 12.1l3.3 3.3M11.8 9l3.3 3.3"/><path d="M17.2 5.4l1-1M18.2 6.4l1-1"/>',
+  fish:
+    '<path d="M3 12c2.5-4 6-6 10-5.5 2.5.3 4.5 1.8 6 4-1.5 2.2-3.5 3.7-6 4-4 .5-7.5-1.5-10-2.5Z"/><path d="M19 12l2.5 3.5v-7L19 12Z"/><circle cx="7.2" cy="11.3" r=".8"/><path d="M10 9.5c1.2 1.5 1.2 3.5 0 5M13 9c1.2 1.8 1.2 4.2 0 6"/>',
+  fish_steak:
+    '<path d="M5 12c0-3.6 2.8-6.5 6.5-6.5 4 0 7.5 2.8 7.5 6.5s-3.5 6.5-7.5 6.5C7.8 18.5 5 15.6 5 12Z"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1-5 0Z"/><path d="M12 7v2.5M12 14.5V17M7 9.5l2.2 1.4M14.8 13.1 17 14.5M7 14.5l2.2-1.4M14.8 10.9 17 9.5"/><path d="M18.5 12c1.3-1 2.5-1.5 3.5-1.7v3.4c-1-.2-2.2-.7-3.5-1.7Z"/>'
 };
 
 function icon(name, className = "") {
@@ -122,7 +206,49 @@ const ICON_LABELS = {
   pear: "Груша",
   plum: "Слива",
   honey: "Мёд",
-  leaf: "Лист"
+  leaf: "Лист",
+  jar: "Банка",
+  plastic_bottle: "Пластиковая бутылка",
+  juice_bottle: "Бутылка сока",
+  demijohn: "Бутыль",
+  jug: "Кувшин",
+  can: "Жестяная банка",
+  bag: "Пакет",
+  crate: "Ящик",
+  bucket: "Ведро",
+  raspberry: "Малина",
+  blueberry: "Голубика",
+  currant: "Смородина",
+  gooseberry: "Крыжовник",
+  sea_buckthorn: "Облепиха",
+  cranberry: "Клюква",
+  citrus: "Цитрус",
+  watermelon: "Арбуз",
+  melon: "Дыня",
+  pineapple: "Ананас",
+  banana: "Банан",
+  peach: "Персик",
+  apricot: "Абрикос",
+  tomato: "Помидор",
+  cucumber: "Огурец",
+  cabbage: "Капуста",
+  onion: "Лук",
+  garlic: "Чеснок",
+  carrot: "Морковь",
+  beet: "Свёкла",
+  zucchini: "Кабачок",
+  eggplant: "Баклажан",
+  pumpkin: "Тыква",
+  mushroom: "Гриб",
+  pig: "Свинья",
+  cow: "Корова",
+  ram: "Баран",
+  turkey: "Индейка",
+  chicken: "Курица",
+  meat_steak: "Мясной стейк",
+  sausage: "Колбаса",
+  fish: "Рыба",
+  fish_steak: "Рыбный стейк"
 };
 
 // ---------- Text and number helpers ----------
@@ -254,9 +380,11 @@ function fmtMoney(value, digits = 2) {
 // ---------- App state and UI state ----------
 
 let state = S.loadState();
+const startingWorkspace = state.settings?.workspace === "preserves" ? "preserves" : "alcohol";
 
 const ui = {
-  tab: "inventory",
+  workspace: startingWorkspace,
+  tab: startingWorkspace === "preserves" ? "preserves" : "inventory",
   inventoryTab: "overview",
   chartMetric: null,
   kindFilter: "all",
@@ -265,11 +393,18 @@ const ui = {
   search: "",
   inventorySort: "default",
   journalFilter: "all",
-  reportMetric: null
+  reportMetric: null,
+  preserveSearch: "",
+  preserveTypeFilter: "all",
+  preserveLocationFilter: "all",
+  preserveStatusFilter: "all",
+  preserveSort: "default",
+  preserveJournalFilter: "all",
+  preserveReportMetric: "qty"
 };
 
 const VIEW_META = {
-  inventory: { title: "Запасы", subtitle: "Амбар · продукты и сырьё" },
+  inventory: { title: "Ассортимент", subtitle: "Продукты и сырьё" },
   reports: { title: "Отчёты", subtitle: "Дашборды и продажи" },
   journal: { title: "Журнал", subtitle: "Движения и списания" },
   calc: { title: "Расчёт", subtitle: "Калькуляторы для винокурни" },
@@ -277,7 +412,32 @@ const VIEW_META = {
   aging: { title: "Выдержка", subtitle: "Сроки и готовность" },
   more: { title: "Прочее", subtitle: "Инструменты и настройки" },
   prices: { title: "Прайс-лист", subtitle: "Цены и вкусы напитков" },
-  directories: { title: "Справочники", subtitle: "Виды, места и вкусы" }
+  directories: { title: "Справочники", subtitle: "Виды, места и вкусы" },
+  preserves: { title: "Ассортимент", subtitle: "Домашние заготовки" },
+  preserveReports: { title: "Отчёты", subtitle: "Сводка по запасам" },
+  preserveRecipes: { title: "Рецепты", subtitle: "Домашние рецепты" },
+  preserveSchedule: { title: "Сроки", subtitle: "Готовность и срок годности" },
+  preserveJournal: { title: "Журнал", subtitle: "Движения запасов" },
+  preserveMore: { title: "Прочее", subtitle: "Справочники и настройки" },
+  preserveDirectories: { title: "Справочники", subtitle: "Виды, тара и места" },
+  instruction: { title: "Инструкция", subtitle: "Короткая памятка" }
+};
+
+const WORKSPACE_TABS = {
+  alcohol: [
+    { tab: "inventory", icon: "inventory", label: "Ассортимент" },
+    { tab: "reports", icon: "reports", label: "Отчёты" },
+    { tab: "journal", icon: "journal", label: "Журнал" },
+    { tab: "aging", icon: "aging", label: "Выдержка" },
+    { tab: "more", icon: "more", label: "Прочее" }
+  ],
+  preserves: [
+    { tab: "preserves", icon: "jar", label: "Ассортимент" },
+    { tab: "preserveReports", icon: "reports", label: "Отчёты" },
+    { tab: "preserveSchedule", icon: "calendar", label: "Сроки" },
+    { tab: "preserveJournal", icon: "journal", label: "Журнал" },
+    { tab: "preserveMore", icon: "more", label: "Прочее" }
+  ]
 };
 
 const CALCULATORS = [
@@ -457,7 +617,7 @@ function closeModal(restoreFocus = true) {
   }
 }
 
-function openSheet({ title, subtitle = "", body = "", onClose = null }) {
+function openSheet({ title, subtitle = "", body = "", footer = "", onClose = null }) {
   if (activeModal) {
     closeModal(false);
   } else {
@@ -477,10 +637,12 @@ function openSheet({ title, subtitle = "", body = "", onClose = null }) {
       <button class="sheet-close" type="button" data-close aria-label="Закрыть">${icon("close")}</button>
     </header>
     <div class="sheet-body">${body}</div>
+    ${footer ? `<footer class="sheet-footer">${footer}</footer>` : ""}
   </section>`;
   const api = {
     overlay,
     body: overlay.querySelector(".sheet-body"),
+    footer: overlay.querySelector(".sheet-footer"),
     onClose
   };
   document.getElementById("modal-root").appendChild(overlay);
@@ -613,17 +775,51 @@ function categoryIcon(entry, kind) {
 
 // ---------- Top-level render ----------
 
+function rootTabFor(view) {
+  if (["recipes", "prices", "calc", "directories"].includes(view)) return "more";
+  if (view === "instruction") return ui.workspace === "preserves" ? "preserveMore" : "more";
+  if (["preserveRecipes", "preserveDirectories"].includes(view)) return "preserveMore";
+  return view;
+}
+
+function renderWorkspaceSwitch() {
+  const container = document.getElementById("workspace-switch");
+  if (!container) return;
+  const modes = [
+    { id: "alcohol", icon: "bottle", label: "Алкоголь" },
+    { id: "preserves", icon: "jar", label: "Запасы" }
+  ];
+  container.innerHTML = modes
+    .map(
+      (mode) =>
+        `<button type="button" class="workspace-option${ui.workspace === mode.id ? " is-active" : ""}" data-action="set-workspace" data-workspace="${mode.id}" aria-pressed="${ui.workspace === mode.id}">${icon(mode.icon)}<span>${mode.label}</span></button>`
+    )
+    .join("");
+}
+
+function renderTabbar() {
+  const tabbar = document.getElementById("tabbar");
+  if (!tabbar) return;
+  const tabs = WORKSPACE_TABS[ui.workspace] || WORKSPACE_TABS.alcohol;
+  const activeRootTab = rootTabFor(ui.tab);
+  tabbar.style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
+  tabbar.innerHTML = tabs
+    .map(
+      (tab) =>
+        `<button class="tab${tab.tab === activeRootTab ? " is-active" : ""}" type="button" data-tab="${tab.tab}"${tab.tab === activeRootTab ? ' aria-current="page"' : ""}>
+          <span class="tab-icon">${icon(tab.icon)}</span>
+          <span class="tab-label">${esc(tab.label)}</span>
+        </button>`
+    )
+    .join("");
+}
+
 function render() {
-  const meta = VIEW_META[ui.tab] || VIEW_META.inventory;
-  document.getElementById("view-title").textContent = meta.title;
+  const meta = VIEW_META[ui.tab] || (ui.workspace === "preserves" ? VIEW_META.preserves : VIEW_META.inventory);
+  document.getElementById("view-title").textContent = "Амбар";
   document.getElementById("view-subtitle").textContent = meta.subtitle;
-  const activeRootTab = ["recipes", "prices", "calc", "directories"].includes(ui.tab) ? "more" : ui.tab;
-  document.querySelectorAll("#tabbar .tab").forEach((button) => {
-    const active = button.dataset.tab === activeRootTab;
-    button.classList.toggle("is-active", active);
-    if (active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
+  renderWorkspaceSwitch();
+  renderTabbar();
   const view = document.getElementById("view");
   const renderers = {
     inventory: renderInventoryView,
@@ -634,9 +830,17 @@ function render() {
     aging: renderAgingView,
     more: renderMoreView,
     prices: renderPriceListView,
-    directories: renderDirectoriesView
+    directories: renderDirectoriesView,
+    preserves: renderPreservesView,
+    preserveReports: renderPreserveReportsView,
+    preserveRecipes: renderPreserveRecipesView,
+    preserveSchedule: renderPreserveScheduleView,
+    preserveJournal: renderPreserveJournalView,
+    preserveMore: renderPreserveMoreView,
+    preserveDirectories: renderPreserveDirectoriesView,
+    instruction: renderInstructionView
   };
-  view.innerHTML = (renderers[ui.tab] || renderers.inventory)();
+  view.innerHTML = (renderers[ui.tab] || (ui.workspace === "preserves" ? renderers.preserves : renderers.inventory))();
 }
 
 function switchTab(tab) {
@@ -644,6 +848,22 @@ function switchTab(tab) {
   closeModal(false);
   closeSwipes();
   ui.tab = tab;
+  render();
+  window.scrollTo(0, 0);
+  const view = document.getElementById("view");
+  if (view) view.focus({ preventScroll: true });
+}
+
+function setWorkspace(workspace) {
+  const next = workspace === "preserves" ? "preserves" : "alcohol";
+  if (ui.workspace === next) return;
+  if (activeModal) closeModal(false);
+  closeSwipes();
+  ui.workspace = next;
+  state.settings.workspace = next;
+  S.saveState(state);
+  requestPersistence();
+  ui.tab = next === "preserves" ? "preserves" : "inventory";
   render();
   window.scrollTo(0, 0);
   const view = document.getElementById("view");
@@ -665,7 +885,7 @@ function renderInventoryView() {
   const revenue = (state.sales || []).reduce((sum, sale) => sum + (sale.amount || 0), 0);
   const toolbar = `<div class="inv-toolbar">
     <div>
-      <h2 class="page-title">Запасы</h2>
+      <h2 class="page-title">Ассортимент</h2>
       <p class="section-sub">Отдельные позиции продуктов и сырья. Свайп влево или «⋯» — списать часть или удалить.</p>
     </div>
     <div class="inv-toolbar-actions">
@@ -802,12 +1022,13 @@ function renderDonut(segments, total, metric) {
       (segment) => `<div class="legend-item">
         <span class="legend-dot" style="background:${segment.color}"></span>
         <span class="legend-name">${esc(segment.label)}</span>
-        <strong>${metric === "volume" ? fmtVolume(segment.value) : metric === "money" ? `${fmtMoney(segment.value)} ₽` : `${fmtN(segment.value, 0)} поз.`}</strong>
+        <strong>${metric === "volume" ? fmtVolume(segment.value) : metric === "money" ? `${fmtMoney(segment.value)} ₽` : metric === "qty" ? `${fmtQty(segment.value)} шт` : `${fmtN(segment.value, 0)} поз.`}</strong>
       </div>`
     )
     .join("");
-  const centerValue = metric === "volume" || metric === "money" ? fmtN(total, 2) : fmtN(Math.round(total), 0);
-  const centerUnit = metric === "volume" ? "л" : metric === "money" ? "₽" : "поз.";
+  const centerValue =
+    metric === "volume" || metric === "money" ? fmtN(total, 2) : metric === "qty" ? fmtQty(total) : fmtN(Math.round(total), 0);
+  const centerUnit = metric === "volume" ? "л" : metric === "money" ? "₽" : metric === "qty" ? "шт" : "поз.";
   return `<div class="donut-layout">
     <div class="donut-box">
       <svg viewBox="0 0 140 140" class="donut-svg" role="img" aria-label="Диаграмма структуры запасов">
@@ -2713,8 +2934,8 @@ function ingredientRowsHtml(recipe, factor = 1) {
 
 // ---------- More, directories hub and price list ----------
 
-function renderBackToMore() {
-  return `<div class="subpage-bar"><button class="back-link" type="button" data-action="go-tab" data-tab="more">${icon("arrowLeft")}<span>Прочее</span></button></div>`;
+function renderBackToMore(targetTab = "more", label = "Прочее") {
+  return `<div class="subpage-bar"><button class="back-link" type="button" data-action="go-tab" data-tab="${esc(targetTab)}">${icon("arrowLeft")}<span>${esc(label)}</span></button></div>`;
 }
 
 function renderMoreView() {
@@ -2749,6 +2970,11 @@ function renderMoreView() {
           <span class="more-icon">${icon("cash")}</span>
           <span class="more-main"><strong class="more-title">Прайс-лист</strong><small>Цены напитков и их вкусы. Экспорт в картинку, PDF и таблицу.</small></span>
           <span class="more-count">${priceOffers}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="instruction">
+          <span class="more-icon">${icon("help")}</span>
+          <span class="more-main"><strong class="more-title">Инструкция</strong><small>Как пользоваться приложением</small></span>
           <span class="more-chevron">${icon("chevron")}</span>
         </button>
         <button class="more-row glass" type="button" data-action="open-settings">
@@ -2927,8 +3153,8 @@ function openInventoryExport() {
       <p class="text-block" style="margin:0 0 10px;color:var(--muted)">${
         disabled
           ? total === 0
-            ? "В запасах пока нет позиций. Добавьте продукты или сырьё, чтобы сделать выгрузку."
-            : "По текущим фильтрам ничего не найдено. Измените или сбросьте фильтры на странице «Запасы»."
+            ? "В ассортименте пока нет позиций. Добавьте продукты или сырьё, чтобы сделать выгрузку."
+            : "По текущим фильтрам ничего не найдено. Измените или сбросьте фильтры на странице «Ассортимент»."
           : `К выгрузке: <strong>${items.length}</strong> из ${total} ${plural(total, "позиция", "позиции", "позиций")}. В файл попадут только строки, видимые сейчас на странице.`
       }</p>
       <div class="export-filter-note">${filters.length ? `<span>Учтённые фильтры:</span> ${esc(filters.join(" · "))}` : "Фильтры не применены — выгружаются все позиции."}</div>
@@ -2953,11 +3179,75 @@ function openInventoryExport() {
     <p class="export-sheet-footnote">Экспорт сохраняет файл на устройство. Данные не отправляются в интернет.</p>
   </div>`;
   const sheet = openSheet({
-    title: "Экспорт запасов",
-    subtitle: filters.length ? "Только позиции по текущим фильтрам" : "Все позиции из раздела «Запасы»",
+    title: "Экспорт ассортимента",
+    subtitle: filters.length ? "Только позиции по текущим фильтрам" : "Все позиции из раздела «Ассортимент»",
     body
   });
   return sheet;
+}
+
+function preserveFilterParts() {
+  const parts = [];
+  if (ui.preserveTypeFilter !== "all") {
+    const type = S.findDirectoryEntry(state, "preserveType", ui.preserveTypeFilter);
+    if (type) parts.push(`Вид: ${type.name}`);
+  }
+  if (ui.preserveLocationFilter === "__none") {
+    parts.push("Без места хранения");
+  } else if (ui.preserveLocationFilter !== "all") {
+    const location = S.findDirectoryEntry(state, "storage", ui.preserveLocationFilter);
+    if (location) parts.push(`Место: ${location.name}`);
+  }
+  if (ui.preserveStatusFilter !== "all") {
+    const labels = { ok: "В порядке", soon: "Скоро истекает", expired: "Просрочено", none: "Без срока" };
+    if (labels[ui.preserveStatusFilter]) parts.push(`Срок: ${labels[ui.preserveStatusFilter]}`);
+  }
+  const query = ui.preserveSearch.trim();
+  if (query) parts.push(`Поиск: «${query}»`);
+  return parts;
+}
+
+function openPreserveExport() {
+  const entries = filteredPreserves();
+  const filters = preserveFilterParts();
+  const total = state.preserves.length;
+  const disabled = entries.length === 0;
+  const disabledAttr = disabled ? " disabled" : "";
+  const body = `<div class="export-sheet">
+    <div class="detail-block">
+      <p class="text-block" style="margin:0 0 10px;color:var(--muted)">${
+        disabled
+          ? total === 0
+            ? "В подвале пока нет запасов. Добавьте первый запас, чтобы сделать выгрузку."
+            : "По текущим фильтрам ничего не найдено. Измените или сбросьте фильтры на странице «Ассортимент»."
+          : `К выгрузке: <strong>${entries.length}</strong> из ${total} ${plural(total, "запас", "запаса", "запасов")}. В файл попадут только строки, видимые сейчас на странице.`
+      }</p>
+      <div class="export-filter-note">${filters.length ? `<span>Учтённые фильтры:</span> ${esc(filters.join(" · "))}` : "Фильтры не применены — выгружаются все запасы."}</div>
+    </div>
+    <div class="export-choices">
+      <button class="export-choice" type="button" data-action="export-preserve-png"${disabledAttr}>
+        <span class="export-choice-icon">${icon("export")}</span>
+        <span class="export-choice-main"><strong>Картинка PNG</strong><small>Красивая карточка с запасами для отправки</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+      <button class="export-choice" type="button" data-action="export-preserve-pdf"${disabledAttr}>
+        <span class="export-choice-icon">${icon("export")}</span>
+        <span class="export-choice-main"><strong>PDF</strong><small>Многостраничный документ для печати и отправки</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+      <button class="export-choice" type="button" data-action="export-preserve-csv"${disabledAttr}>
+        <span class="export-choice-icon">${icon("export")}</span>
+        <span class="export-choice-main"><strong>Таблица CSV</strong><small>Данные, тара, количество и сроки для Excel</small></span>
+        <span class="export-choice-chevron">${icon("chevron")}</span>
+      </button>
+    </div>
+    <p class="export-sheet-footnote">Экспорт сохраняет файл на устройство. Данные не отправляются в интернет.</p>
+  </div>`;
+  return openSheet({
+    title: "Экспорт ассортимента в подвале",
+    subtitle: filters.length ? "Только запасы по текущим фильтрам" : "Все запасы из раздела «Ассортимент»",
+    body
+  });
 }
 
 function openInventorySort() {
@@ -3086,11 +3376,70 @@ function exportInventoryCsv() {
       formatCsvDate(item.updatedAt)
     ]);
   }
-  downloadFile(`ambarn-zapasy-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
+  downloadFile(`ambar-zapasy-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
   toast(
     inventoryFilterParts().length
       ? `Таблица сохранена: ${items.length} ${plural(items.length, "позиция", "позиции", "позиций")} по текущим фильтрам.`
       : "Таблица запасов сохранена: все позиции, вкусы, цены и стоимость.",
+    "success",
+    "download"
+  );
+}
+
+function exportPreservesCsv() {
+  const entries = filteredPreserves();
+  if (!entries.length) {
+    toast(state.preserves.length ? "По текущим фильтрам нет запасов для экспорта." : "В подвале пока нет запасов для экспорта.", "error");
+    return;
+  }
+  const rows = [
+    [
+      "ID",
+      "Название",
+      "Вид запаса",
+      "Тара",
+      "Объём тары, л",
+      "Количество, шт",
+      "Общий объём, л",
+      "Дата заготовки",
+      "Срок хранения, мес.",
+      "Годен до",
+      "Статус",
+      "Место хранения",
+      "Заметка",
+      "Создано",
+      "Обновлено"
+    ]
+  ];
+  for (const entry of entries) {
+    const type = preserveTypeOf(entry);
+    const container = preserveContainerOf(entry);
+    const location = preserveLocationOf(entry);
+    const info = S.preserveExpiry(entry);
+    const totalVolume = entry.containerVolumeL ? entry.qty * entry.containerVolumeL : null;
+    rows.push([
+      entry.id,
+      entry.name,
+      type.name,
+      container.name,
+      csvNumber(entry.containerVolumeL, 2),
+      csvNumber(entry.qty, 3),
+      csvNumber(totalVolume, 2),
+      entry.madeDate || "",
+      csvNumber(entry.shelfLifeMonths, 0),
+      info.bestBefore || "",
+      PRESERVE_STATUS_LABELS[info.status] || "",
+      location?.name || "",
+      entry.notes || "",
+      formatCsvDate(entry.createdAt),
+      formatCsvDate(entry.updatedAt)
+    ]);
+  }
+  downloadFile(`ambar-zapasy-v-podvale-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
+  toast(
+    preserveFilterParts().length
+      ? `Таблица сохранена: ${entries.length} ${plural(entries.length, "запас", "запаса", "запасов")} по текущим фильтрам.`
+      : "Таблица запасов в подвале сохранена: виды, тара, количество и сроки.",
     "success",
     "download"
   );
@@ -3113,7 +3462,7 @@ function exportPricesCsv() {
       csvNumber(row.priceHalf, 2)
     ]);
   }
-  downloadFile(`ambarn-price-list-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
+  downloadFile(`ambar-price-list-${S.todayStr()}.csv`, buildCsv(rows), "text/csv;charset=utf-8");
   toast("Таблица прайс-листа сохранена.", "success", "download");
 }
 
@@ -3248,7 +3597,7 @@ async function exportInventoryPng() {
     const { canvas, ctx } = createExportCanvas(plan);
     drawInventoryPlan(ctx, plan, icons);
     const blob = await canvasToBlob(canvas, "image/png");
-    downloadBlob(`ambarn-zapasy-${S.todayStr()}.png`, blob);
+    downloadBlob(`ambar-zapasy-${S.todayStr()}.png`, blob);
     toast(filters.length ? "Картинка с запасами сохранена с учётом фильтров." : "Красивая картинка с запасами сохранена.", "success", "download");
   } catch (error) {
     console.error(error);
@@ -3269,7 +3618,49 @@ async function exportInventoryPdf() {
     const { canvas, ctx, scale } = createExportCanvas(plan);
     drawInventoryPlan(ctx, plan, icons);
     const pages = await paginateCanvasToJpegs(canvas, plan, scale);
-    downloadBlob(`ambarn-zapasy-${S.todayStr()}.pdf`, buildPdfBlob(pages));
+    downloadBlob(`ambar-zapasy-${S.todayStr()}.pdf`, buildPdfBlob(pages));
+    toast(filters.length ? "PDF с запасами готов с учётом фильтров." : "PDF с запасами готов к отправке.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить PDF.", "error");
+  }
+}
+
+async function exportPreservesPng() {
+  const entries = filteredPreserves();
+  const filters = preserveFilterParts();
+  if (!entries.length) {
+    toast(state.preserves.length ? "По текущим фильтрам нет запасов для экспорта." : "В подвале пока нет запасов для экспорта.", "error");
+    return;
+  }
+  try {
+    const plan = createPreservePlan(entries, filters);
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "preserveRow"));
+    const { canvas, ctx } = createExportCanvas(plan);
+    drawPreservePlan(ctx, plan, icons);
+    const blob = await canvasToBlob(canvas, "image/png");
+    downloadBlob(`ambar-zapasy-v-podvale-${S.todayStr()}.png`, blob);
+    toast(filters.length ? "Картинка с запасами сохранена с учётом фильтров." : "Красивая картинка с запасами сохранена.", "success", "download");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Не удалось сохранить картинку.", "error");
+  }
+}
+
+async function exportPreservesPdf() {
+  const entries = filteredPreserves();
+  const filters = preserveFilterParts();
+  if (!entries.length) {
+    toast(state.preserves.length ? "По текущим фильтрам нет запасов для экспорта." : "В подвале пока нет запасов для экспорта.", "error");
+    return;
+  }
+  try {
+    const plan = createPreservePlan(entries, filters);
+    const icons = await loadCanvasIcons(plan.blocks.filter((block) => block.type === "preserveRow"));
+    const { canvas, ctx, scale } = createExportCanvas(plan);
+    drawPreservePlan(ctx, plan, icons);
+    const pages = await paginateCanvasToJpegs(canvas, plan, scale);
+    downloadBlob(`ambar-zapasy-v-podvale-${S.todayStr()}.pdf`, buildPdfBlob(pages));
     toast(filters.length ? "PDF с запасами готов с учётом фильтров." : "PDF с запасами готов к отправке.", "success", "download");
   } catch (error) {
     console.error(error);
@@ -3289,7 +3680,7 @@ async function exportPricesPng() {
     const { canvas, ctx } = createExportCanvas(plan);
     drawPricePlan(ctx, plan, icons);
     const blob = await canvasToBlob(canvas, "image/png");
-    downloadBlob(`ambarn-price-list-${S.todayStr()}.png`, blob);
+    downloadBlob(`ambar-price-list-${S.todayStr()}.png`, blob);
     toast("Картинка прайс-листа сохранена — её удобно отправить.", "success", "download");
   } catch (error) {
     console.error(error);
@@ -3309,7 +3700,7 @@ async function exportPricesPdf() {
     const { canvas, ctx, scale } = createExportCanvas(plan);
     drawPricePlan(ctx, plan, icons);
     const pages = await paginateCanvasToJpegs(canvas, plan, scale);
-    downloadBlob(`ambarn-price-list-${S.todayStr()}.pdf`, buildPdfBlob(pages));
+    downloadBlob(`ambar-price-list-${S.todayStr()}.pdf`, buildPdfBlob(pages));
     toast("PDF прайс-листа готов к отправке.", "success", "download");
   } catch (error) {
     console.error(error);
@@ -3430,7 +3821,7 @@ function createInventoryPlan(items, filterParts = []) {
   const textWidth = contentWidth - padX * 2 - iconSize - iconGap - priceWidth - rightWidth - columnGap;
   const blocks = [];
   let y = 0;
-  blocks.push({ type: "header", y, h: EXPORT_HEADER_HEIGHT, title: "Запасы", subtitle: `Сводка и список позиций · ${stamp}` });
+  blocks.push({ type: "header", y, h: EXPORT_HEADER_HEIGHT, title: VIEW_META.inventory.title, subtitle: `Сводка и список позиций · ${stamp}` });
   y += EXPORT_HEADER_HEIGHT;
   if (filterParts.length) {
     ctx.font = exportFont(12, 600);
@@ -3751,6 +4142,226 @@ function drawInventoryPlan(ctx, plan, icons) {
         ctx.font = exportFont(14.5, 700);
         ctx.fillStyle = EXPORT_COLORS.accent;
         ctx.fillText(`${fmtMoney(block.stockValue)} ₽`, rightEdge, y + 61);
+      }
+    } else if (block.type === "footer") {
+      drawExportFooter(ctx, block);
+    }
+  }
+}
+
+function createPreservePlan(entries, filterParts = []) {
+  const stamp = formatExportStamp();
+  const ctx = scratchCanvasContext();
+  const width = EXPORT_WIDTH;
+  const margin = EXPORT_MARGIN;
+  const contentWidth = width - margin * 2;
+  const padX = 16;
+  const iconSize = 38;
+  const iconGap = 12;
+  const rightWidth = 126;
+  const textWidth = contentWidth - padX * 2 - iconSize - iconGap - rightWidth;
+  const blocks = [];
+  let y = 0;
+  blocks.push({ type: "header", y, h: EXPORT_HEADER_HEIGHT, title: VIEW_META.preserves.title, subtitle: `Сводка и список запасов · ${stamp}` });
+  y += EXPORT_HEADER_HEIGHT;
+  if (filterParts.length) {
+    ctx.font = exportFont(12, 600);
+    const filterLines = wrapCanvasText(ctx, `Фильтр: ${filterParts.join(" · ")}`, contentWidth - 28, 2);
+    const filterHeight = 16 + filterLines.length * 16;
+    blocks.push({ type: "filter", y, h: filterHeight, breakable: true, lines: filterLines });
+    y += filterHeight + 10;
+  }
+  const aggregate = S.preserveAggregate(entries);
+  const counts = preserveStatusCounts(entries);
+  blocks.push({
+    type: "summary",
+    y,
+    h: 86,
+    breakable: true,
+    cells: [
+      { label: "Позиции", value: fmtN(entries.length, 0), sub: "в выгрузке" },
+      { label: "Тара", value: `${fmtQty(aggregate.qty)} шт`, sub: "банки и бутылки" },
+      { label: "Объём", value: fmtVolume(aggregate.volumeL), sub: "по объёму тары" },
+      { label: "Требуют внимания", value: fmtN(counts.expired + counts.soon, 0), sub: `${counts.expired} просрочено · ${counts.soon} скоро` }
+    ]
+  });
+  y += 86 + 14;
+  let sections;
+  if (currentPreserveSort() === "default") {
+    const groups = new Map();
+    for (const entry of entries) {
+      const key = entry.typeId || "__none";
+      if (!groups.has(key)) groups.set(key, { label: preserveTypeOf(entry).name || "Без категории", entries: [] });
+      groups.get(key).entries.push(entry);
+    }
+    const typeOrder = new Map(state.directories.preserveType.map((entry, index) => [entry.id, index]));
+    sections = [...groups.entries()]
+      .sort((a, b) => (typeOrder.get(a[0]) ?? 999) - (typeOrder.get(b[0]) ?? 999) || a[1].label.localeCompare(b[1].label, "ru"))
+      .map(([, section]) => section);
+  } else {
+    sections = [{ label: "Список запасов", entries }];
+  }
+  for (const section of sections) {
+    if (!section.entries.length) continue;
+    blocks.push({ type: "section", y, h: 42, breakable: false, label: section.label, count: section.entries.length });
+    y += 42;
+    for (const entry of section.entries) {
+      const type = preserveTypeOf(entry);
+      const container = preserveContainerOf(entry);
+      const location = preserveLocationOf(entry);
+      const info = S.preserveExpiry(entry);
+      const volume = entry.containerVolumeL ? entry.qty * entry.containerVolumeL : null;
+      ctx.font = exportFont(15.5, 700);
+      const nameLines = wrapCanvasText(ctx, entry.name || type.name, textWidth, 2);
+      const metaParts = [type.name, location ? location.name : "Без места", `${container.name}${entry.containerVolumeL ? ` · ${fmtN(entry.containerVolumeL, 2)} л` : ""}`];
+      if (entry.madeDate) metaParts.push(`Заготовлено ${fmtDate(entry.madeDate)}`);
+      ctx.font = exportFont(12.5);
+      const metaLines = wrapCanvasText(ctx, metaParts.join(" · "), textWidth, 2);
+      const detailParts = [preserveStatusText(info)];
+      if (entry.notes) detailParts.push(`Заметка: ${entry.notes}`);
+      ctx.font = exportFont(12);
+      const detailLines = wrapCanvasText(ctx, detailParts.join(" · "), textWidth, 3);
+      const cardH = Math.max(
+        84,
+        12 +
+          nameLines.length * 20 +
+          3 +
+          metaLines.length * 16.5 +
+          (detailLines.length ? 2 + detailLines.length * 16 : 0) +
+          12
+      );
+      blocks.push({
+        type: "preserveRow",
+        y,
+        h: cardH + 6,
+        cardH,
+        breakable: true,
+        entry,
+        icon: type.icon && ICONS[type.icon] ? type.icon : "archive",
+        color: type.color || EXPORT_COLORS.accent,
+        nameLines,
+        metaLines,
+        detailLines,
+        volume
+      });
+      y += cardH + 6;
+    }
+    y += 4;
+  }
+  y += 4;
+  blocks.push({
+    type: "footer",
+    y,
+    h: EXPORT_FOOTER_HEIGHT,
+    breakable: false,
+    text: `Сформировано в приложении «Амбар» · ${stamp}`
+  });
+  y += EXPORT_FOOTER_HEIGHT;
+  return { width, height: y, blocks, stamp };
+}
+
+function drawPreservePlan(ctx, plan, icons) {
+  ctx.fillStyle = EXPORT_COLORS.background;
+  ctx.fillRect(0, 0, plan.width, plan.height);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const margin = EXPORT_MARGIN;
+  const contentWidth = plan.width - margin * 2;
+  for (const block of plan.blocks) {
+    if (block.type === "header") {
+      drawExportHeader(ctx, block);
+    } else if (block.type === "filter") {
+      roundRectPath(ctx, margin, block.y, contentWidth, block.h, 12);
+      ctx.fillStyle = "rgba(135, 0, 71, 0.08)";
+      ctx.fill();
+      ctx.textAlign = "left";
+      ctx.font = exportFont(12, 600);
+      ctx.fillStyle = EXPORT_COLORS.accent;
+      block.lines.forEach((line, index) => {
+        ctx.fillText(line, margin + 14, block.y + 17 + index * 16);
+      });
+    } else if (block.type === "summary") {
+      const gap = 8;
+      const cellWidth = (contentWidth - gap * 3) / 4;
+      block.cells.forEach((cell, index) => {
+        const x = margin + index * (cellWidth + gap);
+        roundRectPath(ctx, x, block.y, cellWidth, 86, 14);
+        ctx.fillStyle = EXPORT_COLORS.card;
+        ctx.fill();
+        ctx.strokeStyle = EXPORT_COLORS.line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.textAlign = "left";
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        ctx.font = exportFont(10.5, 600);
+        ctx.fillText(cell.label, x + 14, block.y + 22);
+        ctx.fillStyle = EXPORT_COLORS.text;
+        ctx.font = exportFont(21, 700);
+        ctx.fillText(cell.value, x + 14, block.y + 51);
+        ctx.fillStyle = EXPORT_COLORS.faint;
+        ctx.font = exportFont(10);
+        ctx.fillText(cell.sub, x + 14, block.y + 71);
+      });
+    } else if (block.type === "section") {
+      ctx.textAlign = "left";
+      ctx.font = exportFont(18.5, 700);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.fillText(block.label, margin, block.y + 28);
+      const labelWidth = ctx.measureText(block.label).width;
+      ctx.font = exportFont(12);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.fillText(`· ${block.count}`, margin + labelWidth + 12, block.y + 27);
+    } else if (block.type === "preserveRow") {
+      const x = margin;
+      const y = block.y;
+      const cardWidth = contentWidth;
+      roundRectPath(ctx, x, y, cardWidth, block.cardH, 14);
+      ctx.fillStyle = EXPORT_COLORS.card;
+      ctx.fill();
+      ctx.strokeStyle = EXPORT_COLORS.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      drawIconTile(ctx, icons.get(iconKey(block)), x + 16, y + 12, 38, block.color, 11);
+      const textX = x + 16 + 38 + 12;
+      let top = y + 12;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = exportFont(15.5, 700);
+      ctx.fillStyle = EXPORT_COLORS.text;
+      block.nameLines.forEach((line, index) => ctx.fillText(line, textX, top + 15 + index * 20));
+      top += block.nameLines.length * 20;
+      if (block.metaLines.length) {
+        top += 3;
+        ctx.font = exportFont(12.5);
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        block.metaLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16.5));
+        top += block.metaLines.length * 16.5;
+      }
+      if (block.detailLines.length) {
+        top += 2;
+        ctx.font = exportFont(12);
+        ctx.fillStyle = EXPORT_COLORS.muted;
+        block.detailLines.forEach((line, index) => ctx.fillText(line, textX, top + 12 + index * 16));
+      }
+      const rightEdge = x + cardWidth - 16;
+      const qtyText = fmtQty(block.entry.qty);
+      const unitText = "шт";
+      ctx.textAlign = "left";
+      ctx.font = exportFont(12.5, 600);
+      const unitWidth = ctx.measureText(unitText).width;
+      ctx.font = exportFont(21, 700);
+      const qtyWidth = ctx.measureText(qtyText).width;
+      const qtyStart = rightEdge - qtyWidth - 3 - unitWidth;
+      ctx.fillStyle = EXPORT_COLORS.text;
+      ctx.fillText(qtyText, qtyStart, y + 28);
+      ctx.font = exportFont(12.5, 600);
+      ctx.fillStyle = EXPORT_COLORS.muted;
+      ctx.fillText(unitText, qtyStart + qtyWidth + 3, y + 28);
+      if (block.volume !== null) {
+        ctx.textAlign = "right";
+        ctx.font = exportFont(14.5, 700);
+        ctx.fillStyle = EXPORT_COLORS.accent;
+        ctx.fillText(`${fmtN(block.volume, 2)} л`, rightEdge, y + 61);
       }
     } else if (block.type === "footer") {
       drawExportFooter(ctx, block);
@@ -4327,11 +4938,11 @@ function makeAgingIcs(entry) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Ambarn//Tracker//RU",
+    "PRODID:-//Ambar//Tracker//RU",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${entry.id}-${info.readyDate}@ambarn.local`,
+    `UID:${entry.id}-${info.readyDate}@ambar.local`,
     `DTSTAMP:${stamp}`,
     `DTSTART:${dateCompact}T100000`,
     `DTEND:${dateCompact}T101500`,
@@ -4355,7 +4966,7 @@ function exportAgingIcs(id) {
     return;
   }
   const info = S.agingInfo(entry);
-  downloadFile(`ambarn-vyderzhka-${info.readyDate}.ics`, makeAgingIcs(entry), "text/calendar;charset=utf-8");
+  downloadFile(`ambar-vyderzhka-${info.readyDate}.ics`, makeAgingIcs(entry), "text/calendar;charset=utf-8");
   toast("Файл .ics сохранён. Откройте его, чтобы добавить напоминание в Календарь.", "success", "calendar");
 }
 
@@ -4367,7 +4978,10 @@ function directoryEditorHtml(type) {
   const rows = entries
     .map((entry) => {
       const usage = S.directoryUsageCount(state, type, entry.id);
-      const usageLabel = `${usage} ${plural(usage, "позиция", "позиции", "позиций")}`;
+      const usageLabel =
+        type === "preserveType" || type === "preserveContainer"
+          ? `${usage} ${plural(usage, "запас", "запаса", "запасов")}`
+          : `${usage} ${plural(usage, "позиция", "позиции", "позиций")}`;
       const iconKey = entry.icon && ICONS[entry.icon] ? entry.icon : categoryIcon(entry, type === "storage" ? "raw" : type);
       return `<div class="dir-row">
         <button type="button" class="dir-preview" data-dir-style="${esc(entry.id)}" style="${categoryStyle(entry)}" aria-label="Иконка и цвет пункта «${esc(entry.name)}»">${icon(iconKey)}</button>
@@ -4377,47 +4991,125 @@ function directoryEditorHtml(type) {
       </div>`;
     })
     .join("");
+  const usedHint =
+    type === "preserveType"
+      ? "запасы получат другой вид или «Без категории»"
+      : type === "preserveContainer"
+        ? "запасы получат другую тару или останутся без тары"
+      : type === "storage"
+        ? "место очистится и у позиций, и у запасов"
+        : type === "ingredient"
+          ? "вкус уберётся из продуктов"
+          : "позиции перейдут в другую категорию или останутся без категории";
   return `<div class="dir-editor">
     <p class="dir-intro">${
       type === "storage"
         ? "Место выбирается в карточке позиции и отображается в списке запасов."
         : type === "ingredient"
           ? "Ингредиент выбирается в форме продукта; можно отметить несколько вкусов. Переименование сразу обновляет названия во всех карточках."
-          : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."
+          : type === "preserveType"
+            ? "Вид запаса выбирается в форме запаса. Переименование сразу обновляет название во всех карточках."
+            : type === "preserveContainer"
+              ? "Тара выбирается в форме запаса. Переименование сразу обновляет название во всех карточках."
+              : "Категория выбирается в форме позиции. Переименование сразу обновляет название во всех карточках."
     } Нажмите на иконку слева, чтобы выбрать иконку и цвет.</p>
-    <form id="dir-add-form" class="dir-add" novalidate>
-      <input name="dirName" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" aria-label="Новый пункт справочника" autocomplete="off">
-      <button class="btn btn-primary btn-small" type="submit">${icon("plus")}<span>Добавить</span></button>
-    </form>
-    <div class="form-error" id="dir-error"></div>
+    <button class="btn btn-primary btn-block dir-add-button" type="button" data-dir-add-open>${icon("plus")}<span>Добавить</span></button>
     <div class="dir-list">${rows}</div>
-    <p class="settings-list-note">${meta.subtitle} Удалить можно любой пункт, в том числе используемый: позиции перейдут в другую категорию (или останутся без категории), место хранения очистится, а вкус будет убран из продуктов.</p>
+    <p class="settings-list-note">${meta.subtitle} Удалить можно любой пункт, в том числе используемый: ${usedHint}.</p>
   </div>`;
+}
+
+function openDirectoryAdd(type) {
+  const meta = S.DIRECTORY_META[type];
+  if (!meta) return;
+  const selected = {
+    color: S.DIRECTORY_DEFAULT_COLOR,
+    icon: S.defaultDirectoryEntryIcon(type)
+  };
+  const body = `<div class="style-editor" id="dir-add-editor">
+    <div class="style-preview glass" id="dir-add-preview" style="${categoryStyle(selected)}">
+      <span class="style-preview-icon" id="dir-add-preview-icon">${icon(selected.icon)}</span>
+      <div><strong id="dir-add-preview-name">Новое название</strong><span>${esc(meta.singular)}</span></div>
+    </div>
+    <label class="field">
+      <span class="field-label">Название</span>
+      <input id="dir-new-name" type="text" maxlength="80" placeholder="${esc(meta.addPlaceholder)}" autocomplete="off">
+    </label>
+    <div class="field">
+      <span class="field-label">Цвет</span>
+      <div class="color-picker" role="group" aria-label="Цвет">
+        ${S.COLOR_PALETTE.map(
+          (color) => `<button type="button" class="color-swatch${color.toLowerCase() === selected.color.toLowerCase() ? " is-active" : ""}" data-add-color="${color}" style="background:${color}" aria-label="Цвет ${color}" title="${color}"></button>`
+        ).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label">Иконка</span>
+      <div class="icon-picker" role="group" aria-label="Иконка">
+        ${S.DIRECTORY_ICON_KEYS.map(
+          (key) => `<button type="button" class="icon-choice${key === selected.icon ? " is-active" : ""}" data-add-icon="${key}" aria-label="${esc(ICON_LABELS[key] || key)}" title="${esc(ICON_LABELS[key] || key)}">${icon(key)}</button>`
+        ).join("")}
+      </div>
+    </div>
+    <p class="calc-note">Цвет по умолчанию — жёлтый, иконка — «${esc(ICON_LABELS[selected.icon] || selected.icon)}». Их можно изменить до сохранения.</p>
+  </div>`;
+  const footer = `<div class="form-error" id="dir-add-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" id="dir-add-cancel">Назад</button>
+      <button class="btn btn-primary" type="button" id="dir-add-save">Сохранить</button>
+    </div>`;
+  const sheet = openSheet({ title: "Добавить", subtitle: meta.title, body, footer });
+  const nameInput = sheet.body.querySelector("#dir-new-name");
+  const errorEl = sheet.footer.querySelector("#dir-add-error");
+  const updatePreview = () => {
+    const preview = sheet.body.querySelector("#dir-add-preview");
+    const previewIcon = sheet.body.querySelector("#dir-add-preview-icon");
+    const previewName = sheet.body.querySelector("#dir-add-preview-name");
+    if (preview) preview.setAttribute("style", categoryStyle(selected));
+    if (previewIcon) previewIcon.innerHTML = icon(selected.icon);
+    if (previewName) previewName.textContent = nameInput.value.trim() || "Новое название";
+  };
+  nameInput.addEventListener("input", updatePreview);
+  sheet.overlay.addEventListener("click", (event) => {
+    const iconButton = event.target.closest("[data-add-icon]");
+    if (iconButton) {
+      selected.icon = iconButton.dataset.addIcon;
+      sheet.body.querySelectorAll("[data-add-icon]").forEach((button) => button.classList.toggle("is-active", button === iconButton));
+      updatePreview();
+      return;
+    }
+    const colorButton = event.target.closest("[data-add-color]");
+    if (colorButton) {
+      selected.color = colorButton.dataset.addColor;
+      sheet.body.querySelectorAll("[data-add-color]").forEach((button) => button.classList.toggle("is-active", button === colorButton));
+      updatePreview();
+      return;
+    }
+    if (event.target.closest("#dir-add-cancel")) {
+      openDirectoryEditor(type);
+      return;
+    }
+    if (event.target.closest("#dir-add-save")) {
+      clearFormError(errorEl);
+      try {
+        const entry = S.addDirectoryEntry(state, type, nameInput.value, selected);
+        S.saveState(state);
+        requestPersistence();
+        render();
+        openDirectoryEditor(type);
+        toast(`«${entry.name}» добавлено в справочник`, "check");
+      } catch (error) {
+        showFormError(errorEl, error.message || "Не удалось добавить пункт.");
+      }
+    }
+  });
+  focusSheetField(sheet, "#dir-new-name");
 }
 
 function openDirectoryEditor(type) {
   const meta = S.DIRECTORY_META[type];
   if (!meta) return;
   const sheet = openSheet({ title: meta.title, subtitle: "Заполнение и редактирование справочника", body: directoryEditorHtml(type) });
-  sheet.body.addEventListener("submit", (event) => {
-    const form = event.target.closest("#dir-add-form");
-    if (!form) return;
-    event.preventDefault();
-    const errorEl = sheet.body.querySelector("#dir-error");
-    clearFormError(errorEl);
-    const input = form.elements.namedItem("dirName");
-    try {
-      const entry = S.addDirectoryEntry(state, type, input.value);
-      S.saveState(state);
-      requestPersistence();
-      render();
-      sheet.body.innerHTML = directoryEditorHtml(type);
-      toast(`«${entry.name}» добавлено в справочник`, "check");
-      setTimeout(() => sheet.body.querySelector('#dir-add-form input[name="dirName"]')?.focus({ preventScroll: true }), 50);
-    } catch (error) {
-      showFormError(errorEl, error.message || "Не удалось добавить пункт.");
-    }
-  });
   sheet.body.addEventListener("change", (event) => {
     const input = event.target.closest("[data-dir-input]");
     if (!input) return;
@@ -4435,6 +5127,10 @@ function openDirectoryEditor(type) {
     }
   });
   sheet.body.addEventListener("click", (event) => {
+    if (event.target.closest("[data-dir-add-open]")) {
+      openDirectoryAdd(type);
+      return;
+    }
     const styleButton = event.target.closest("[data-dir-style]");
     if (styleButton) {
       openDirectoryStyleEditor(type, styleButton.dataset.dirStyle);
@@ -4470,14 +5166,6 @@ function openDirectoryStyleEditor(type, id) {
       <div><strong>${esc(entry.name)}</strong><span>${esc(S.DIRECTORY_META[type].singular)}</span></div>
     </div>
     <div class="field">
-      <span class="field-label">Иконка</span>
-      <div class="icon-picker" role="group" aria-label="Иконка">
-        ${S.DIRECTORY_ICON_KEYS.map(
-          (key) => `<button type="button" class="icon-choice${key === selected.icon ? " is-active" : ""}" data-style-icon="${key}" aria-label="${esc(ICON_LABELS[key] || key)}" title="${esc(ICON_LABELS[key] || key)}">${icon(key)}</button>`
-        ).join("")}
-      </div>
-    </div>
-    <div class="field">
       <span class="field-label">Цвет</span>
       <div class="color-picker" role="group" aria-label="Цвет">
         ${S.COLOR_PALETTE.map(
@@ -4485,20 +5173,28 @@ function openDirectoryStyleEditor(type, id) {
         ).join("")}
       </div>
     </div>
-    <p class="calc-note">Иконка и цвет сразу появятся в списке запасов, в формах и на цветных диаграммах.</p>
-    <div class="form-actions">
-      <button class="btn btn-secondary" type="button" id="style-cancel">Назад</button>
-      <button class="btn btn-primary" type="button" id="style-save">Сохранить</button>
+    <div class="field">
+      <span class="field-label">Иконка</span>
+      <div class="icon-picker" role="group" aria-label="Иконка">
+        ${S.DIRECTORY_ICON_KEYS.map(
+          (key) => `<button type="button" class="icon-choice${key === selected.icon ? " is-active" : ""}" data-style-icon="${key}" aria-label="${esc(ICON_LABELS[key] || key)}" title="${esc(ICON_LABELS[key] || key)}">${icon(key)}</button>`
+        ).join("")}
+      </div>
     </div>
+    <p class="calc-note">Иконка и цвет сразу появятся в списке запасов, в формах и на цветных диаграммах.</p>
   </div>`;
-  const sheet = openSheet({ title: "Иконка и цвет", subtitle: entry.name, body });
+  const footer = `<div class="form-actions">
+    <button class="btn btn-secondary" type="button" id="style-cancel">Назад</button>
+    <button class="btn btn-primary" type="button" id="style-save">Сохранить</button>
+  </div>`;
+  const sheet = openSheet({ title: "Иконка и цвет", subtitle: entry.name, body, footer });
   const updatePreview = () => {
     const preview = sheet.body.querySelector("#style-preview");
     const previewIcon = sheet.body.querySelector("#style-preview-icon");
     if (preview) preview.setAttribute("style", categoryStyle(selected));
     if (previewIcon) previewIcon.innerHTML = icon(selected.icon);
   };
-  sheet.body.addEventListener("click", (event) => {
+  sheet.overlay.addEventListener("click", (event) => {
     const iconButton = event.target.closest("[data-style-icon]");
     if (iconButton) {
       selected.icon = iconButton.dataset.styleIcon;
@@ -4532,11 +5228,1435 @@ function openDirectoryStyleEditor(type, id) {
   });
 }
 
+// ---------- Preserves (cellar) ----------
+
+const PRESERVE_STATUS_LABELS = {
+  expired: "Просрочено",
+  soon: "Скоро истекает",
+  ok: "В порядке",
+  none: "Срок не указан"
+};
+
+const PRESERVE_SORTS = {
+  default: {
+    label: "по видам",
+    title: "По видам",
+    note: "Овощные, фруктовые, мясные, рыбные, грибные запасы и соки"
+  },
+  alpha: { label: "по алфавиту", title: "По алфавиту", note: "Названия от А до Я" },
+  recent: { label: "по последнему", title: "По последнему", note: "Сначала недавно добавленные" },
+  expiry: { label: "по сроку", title: "По сроку годности", note: "Сначала то, что портится раньше" }
+};
+
+function currentPreserveSort() {
+  return Object.prototype.hasOwnProperty.call(PRESERVE_SORTS, ui.preserveSort) ? ui.preserveSort : "default";
+}
+
+function preserveTypeOf(entry) {
+  return (
+    S.findDirectoryEntry(state, "preserveType", entry.typeId) || {
+      id: "",
+      name: "Без категории",
+      color: "#a58a95",
+      icon: "archive"
+    }
+  );
+}
+
+function preserveLocationOf(entry) {
+  return entry.locationId ? S.findDirectoryEntry(state, "storage", entry.locationId) : null;
+}
+
+function preserveContainerOf(entry) {
+  return (
+    (entry.container && S.findDirectoryEntry(state, "preserveContainer", entry.container)) || {
+      id: "",
+      name: "Без тары",
+      color: "#78909c",
+      icon: "archive"
+    }
+  );
+}
+
+function preserveStatusText(info) {
+  if (info.status === "none") return "Срок не указан";
+  if (info.status === "expired") return `Просрочено · ${-info.daysLeft} дн.`;
+  if (info.status === "soon") {
+    return info.daysLeft === 0 ? "Истекает сегодня" : `Скоро истекает · ${info.daysLeft} дн.`;
+  }
+  return `Годен до ${fmtDate(info.bestBefore)}`;
+}
+
+function preserveTypeOptions() {
+  let html = `<option value="all">Все виды</option>`;
+  for (const entry of S.directoryEntries(state, "preserveType")) {
+    html += `<option value="${esc(entry.id)}"${ui.preserveTypeFilter === entry.id ? " selected" : ""}>${esc(entry.name)}</option>`;
+  }
+  return html;
+}
+
+function preserveLocationOptions() {
+  let html = `<option value="all">Все места</option><option value="__none"${ui.preserveLocationFilter === "__none" ? " selected" : ""}>Без места</option>`;
+  for (const entry of S.directoryEntries(state, "storage")) {
+    html += `<option value="${esc(entry.id)}"${ui.preserveLocationFilter === entry.id ? " selected" : ""}>${esc(entry.name)}</option>`;
+  }
+  return html;
+}
+
+function filteredPreserves() {
+  if (ui.preserveTypeFilter !== "all" && !S.findDirectoryEntry(state, "preserveType", ui.preserveTypeFilter)) {
+    ui.preserveTypeFilter = "all";
+  }
+  if (
+    ui.preserveLocationFilter !== "all" &&
+    ui.preserveLocationFilter !== "__none" &&
+    !S.findDirectoryEntry(state, "storage", ui.preserveLocationFilter)
+  ) {
+    ui.preserveLocationFilter = "all";
+  }
+  if (!["all", "ok", "soon", "expired", "none"].includes(ui.preserveStatusFilter)) ui.preserveStatusFilter = "all";
+  if (!Object.prototype.hasOwnProperty.call(PRESERVE_SORTS, ui.preserveSort)) ui.preserveSort = "default";
+  const query = ui.preserveSearch.trim().toLowerCase();
+  const today = S.todayStr();
+  const typeOrder = new Map(state.directories.preserveType.map((entry, index) => [entry.id, index]));
+  const nameCompare = (a, b) =>
+    a.name.localeCompare(b.name, "ru", { sensitivity: "base" }) ||
+    (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
+
+  const matched = state.preserves.filter((entry) => {
+    if (ui.preserveTypeFilter !== "all" && entry.typeId !== ui.preserveTypeFilter) return false;
+    if (ui.preserveLocationFilter === "__none") {
+      if (entry.locationId) return false;
+    } else if (ui.preserveLocationFilter !== "all" && entry.locationId !== ui.preserveLocationFilter) return false;
+    if (ui.preserveStatusFilter !== "all" && S.preserveExpiry(entry, today).status !== ui.preserveStatusFilter) return false;
+    if (!query) return true;
+    const type = preserveTypeOf(entry);
+    const location = preserveLocationOf(entry);
+    const text = [
+      entry.name,
+      type.name,
+      location?.name || "",
+      preserveContainerOf(entry).name,
+      entry.notes || ""
+    ]
+      .join(" ")
+      .toLowerCase();
+    return text.includes(query);
+  });
+  const sort = currentPreserveSort();
+  if (sort === "alpha") return matched.slice().sort(nameCompare);
+  if (sort === "recent") {
+    return matched.slice().sort(
+      (a, b) =>
+        (new Date(b.createdAt).getTime() || 0) - (new Date(a.createdAt).getTime() || 0) ||
+        nameCompare(a, b)
+    );
+  }
+  if (sort === "expiry") {
+    return matched.slice().sort((a, b) => {
+      const aDate = S.preserveExpiry(a, today).bestBefore || "9999-12-31";
+      const bDate = S.preserveExpiry(b, today).bestBefore || "9999-12-31";
+      return aDate.localeCompare(bDate) || nameCompare(a, b);
+    });
+  }
+  return matched.slice().sort(
+    (a, b) =>
+      (typeOrder.get(a.typeId) ?? 999) - (typeOrder.get(b.typeId) ?? 999) ||
+      nameCompare(a, b)
+  );
+}
+
+function renderPreserveCard(entry) {
+  const type = preserveTypeOf(entry);
+  const location = preserveLocationOf(entry);
+  const info = S.preserveExpiry(entry);
+  const iconKey = type.icon && ICONS[type.icon] ? type.icon : "archive";
+  const volume = entry.containerVolumeL ? entry.qty * entry.containerVolumeL : null;
+  return `<div class="swipe-item" data-swipe-item data-id="${esc(entry.id)}">
+    <div class="swipe-actions">
+      <button type="button" class="swipe-btn is-out" data-action="preserve-quick-out" data-id="${esc(entry.id)}">${icon("minus")}<span>Списать</span></button>
+      <button type="button" class="swipe-btn is-delete" data-action="delete-preserve" data-id="${esc(entry.id)}">${icon("trash")}<span>Удалить</span></button>
+    </div>
+    <div class="item-card glass preserve-card">
+      <button type="button" class="item-card-main" data-action="open-preserve" data-id="${esc(entry.id)}">
+        <span class="item-icon" style="${categoryStyle(type)}">${icon(iconKey)}</span>
+        <span class="item-main">
+          <span class="item-name">${esc(entry.name)}</span>
+          <span class="item-meta"><span class="meta-kind">${esc(type.name)}</span>${location ? `<span class="meta-pin">${icon("pin")}<span>${esc(location.name)}</span></span>` : ""}</span>
+          <span class="item-meta"><span>${esc(preserveContainerOf(entry).name)}${entry.containerVolumeL ? ` · ${fmtN(entry.containerVolumeL, 2)} л` : ""}</span>${entry.madeDate ? `<span>· ${fmtDate(entry.madeDate, false)}</span>` : ""}</span>
+          <span class="preserve-expiry status-${info.status}">${esc(preserveStatusText(info))}</span>
+          ${entry.notes ? `<span class="preserve-note">${esc(entry.notes)}</span>` : ""}
+        </span>
+        <span class="item-side">
+          <span class="item-qty">${fmtQty(entry.qty)}<small>шт</small></span>
+          ${volume !== null ? `<span class="item-cost">${fmtN(volume, 2)} л</span>` : ""}
+        </span>
+      </button>
+      <button type="button" class="item-menu-btn" data-action="preserve-menu" data-id="${esc(entry.id)}" aria-label="Действия с запасом «${esc(entry.name)}»">${icon("more")}</button>
+    </div>
+  </div>`;
+}
+
+function renderPreserveList() {
+  const items = filteredPreserves();
+  if (!items.length) {
+    return `<div class="empty glass">
+      <span class="empty-icon">${icon("search")}</span>
+      <h3>Ничего не найдено</h3>
+      <p>Попробуйте изменить запрос, статус или сбросить фильтры.</p>
+      <button class="btn btn-secondary" type="button" data-action="reset-preserve-filters">Сбросить фильтры</button>
+    </div>`;
+  }
+  return `<div class="list-stack">${items.map(renderPreserveCard).join("")}</div>`;
+}
+
+function preserveStatusCounts(entries) {
+  const counts = { all: entries.length, ok: 0, soon: 0, expired: 0, none: 0 };
+  const today = S.todayStr();
+  for (const entry of entries) {
+    const status = S.preserveExpiry(entry, today).status;
+    counts[status] += 1;
+  }
+  return counts;
+}
+
+function renderPreserveListSection() {
+  const activeFilters =
+    ui.preserveSearch.trim() !== "" ||
+    ui.preserveTypeFilter !== "all" ||
+    ui.preserveLocationFilter !== "all" ||
+    ui.preserveStatusFilter !== "all";
+  const counts = preserveStatusCounts(state.preserves);
+  const statusChips = [
+    ["all", "Все"],
+    ["ok", "В порядке"],
+    ["soon", "Скоро истекает"],
+    ["expired", "Просрочено"],
+    ["none", "Без срока"]
+  ]
+    .map(
+      ([value, label]) =>
+        `<button class="chip${ui.preserveStatusFilter === value ? " is-active" : ""}" type="button" data-action="filter-preserve-status" data-status="${value}">${esc(label)} <span class="count">${counts[value]}</span></button>`
+    )
+    .join("");
+  return `<section class="inventory-list-section">
+    <div class="search-box">
+      <span class="search-icon">${icon("search")}</span>
+      <input id="preserve-search" type="search" placeholder="Поиск: запас, вид, место" aria-label="Поиск по запасам" autocomplete="off" enterkeyhint="search" value="${esc(ui.preserveSearch)}">
+    </div>
+    <div class="filter-row">
+      <select id="filter-preserve-type" aria-label="Фильтр по виду запаса">${preserveTypeOptions()}</select>
+      <select id="filter-preserve-location" aria-label="Фильтр по месту хранения">${preserveLocationOptions()}</select>
+      <button type="button" class="icon-btn filter-reset${activeFilters ? " is-active" : ""}" data-action="reset-preserve-filters" aria-label="Сбросить фильтры и поиск">${icon("close")}</button>
+    </div>
+    <div class="chips preserve-status-chips" aria-label="Статус срока">${statusChips}</div>
+    <div class="sort-row">
+      <button type="button" class="sort-button" data-action="open-preserve-sort">
+        ${icon("sort")}<span>Сортировка: ${esc(PRESERVE_SORTS[currentPreserveSort()].label)}</span>${icon("chevronDown")}
+      </button>
+    </div>
+    <div id="preserve-results">${renderPreserveList()}</div>
+  </section>`;
+}
+
+function renderPreservesView() {
+  const aggregate = S.preserveAggregate(state.preserves);
+  const counts = preserveStatusCounts(state.preserves);
+  const toolbar = `<div class="inv-toolbar">
+    <div>
+      <h2 class="page-title">Ассортимент</h2>
+      <p class="section-sub">Овощные, фруктовые, мясные, рыбные и грибные запасы, соки и соленья. Свайп влево или «⋯» — списать или удалить.</p>
+    </div>
+    <div class="inv-toolbar-actions">
+      <button type="button" class="btn btn-secondary btn-small" data-action="open-preserve-export">${icon("export")}<span>Экспорт</span></button>
+      <button type="button" class="btn btn-primary btn-small section-add" data-action="add-preserve">${icon("plus")}<span>Добавить</span></button>
+    </div>
+  </div>`;
+  const summary = `<div class="inv-summary glass">
+    <div class="summary-item"><span>Позиции</span><strong>${fmtN(aggregate.positions, 0)}</strong><small>видов заготовок</small></div>
+    <div class="summary-item"><span>Тара</span><strong>${fmtQty(aggregate.qty)} шт</strong><small>банки и бутылки</small></div>
+    <div class="summary-item"><span>Объём</span><strong>${fmtVolume(aggregate.volumeL)}</strong><small>по объёму тары</small></div>
+    <div class="summary-item"><span>Сроки</span><strong>${counts.expired + counts.soon}</strong><small>${counts.expired} просрочено · ${counts.soon} скоро</small></div>
+  </div>`;
+  if (!state.preserves.length) {
+    return `<div class="page">${toolbar}${summary}
+      <div class="empty glass">
+        <span class="empty-icon">${icon("jar")}</span>
+        <h3>В подвале пока пусто</h3>
+        <p>Добавьте первый запас: овощи, фрукты, мясо, рыбу, грибы, сок или варенье. Укажите тару, объём и срок хранения.</p>
+        <button class="btn btn-primary" type="button" data-action="add-preserve">${icon("plus")}<span>Добавить запас</span></button>
+      </div>
+    </div>`;
+  }
+  return `<div class="page">${toolbar}${summary}${renderPreserveListSection()}</div>`;
+}
+
+function renderPreserveScheduleView() {
+  const today = S.todayStr();
+  const entries = state.preserves.map((entry) => ({ entry, info: S.preserveExpiry(entry, today) }));
+  if (!entries.length) {
+    return `<div class="page">
+      <section class="section">
+        <div class="section-head"><div><h2>Сроки</h2><p class="section-sub">Здесь появятся запасы, у которых указаны дата заготовки и срок хранения.</p></div></div>
+        <div class="empty glass">
+          <span class="empty-icon">${icon("calendar")}</span>
+          <h3>Сроков пока нет</h3>
+          <p>Добавьте запас с датой заготовки и сроком хранения — «Амбар» подскажет, когда её лучше открыть.</p>
+          <button class="btn btn-primary" type="button" data-action="add-preserve">${icon("plus")}<span>Добавить запас</span></button>
+        </div>
+      </section>
+    </div>`;
+  }
+  const groups = ["expired", "soon", "ok", "none"];
+  const sections = groups
+    .map((status) => {
+      const groupEntries = entries
+        .filter(({ info }) => info.status === status)
+        .sort((a, b) => {
+          const aDate = a.info.bestBefore || "9999-12-31";
+          const bDate = b.info.bestBefore || "9999-12-31";
+          return aDate.localeCompare(bDate) || a.entry.name.localeCompare(b.entry.name, "ru", { sensitivity: "base" });
+        });
+      if (!groupEntries.length) return "";
+      return `<div class="preserve-group status-${status}">
+        <div class="preserve-group-head"><h3>${esc(PRESERVE_STATUS_LABELS[status])}</h3><span>${groupEntries.length}</span></div>
+        <div class="list-stack">${groupEntries.map(({ entry }) => renderPreserveCard(entry)).join("")}</div>
+      </div>`;
+    })
+    .join("");
+  return `<div class="page">
+    <section class="section">
+      <div class="section-head"><div><h2>Сроки</h2><p class="section-sub">Группы по сроку годности: сначала то, что уже требует внимания.</p></div><button class="btn btn-primary btn-small section-add" type="button" data-action="add-preserve">${icon("plus")}<span>Добавить</span></button></div>
+      ${sections}
+    </section>
+  </div>`;
+}
+
+function describePreserveOperation(operation) {
+  const qty = `${fmtQty(operation.qty)} шт`;
+  if (operation.type === "in") return `Принято ${qty}`;
+  if (operation.type === "out") return `Списано ${qty}`;
+  if (operation.type === "loss") return `Списано в потери ${qty}`;
+  if (operation.type === "adjust") {
+    return operation.delta >= 0
+      ? `Прибавлено ${fmtQty(operation.delta)} шт`
+      : `Убавлено ${fmtQty(Math.abs(operation.delta))} шт`;
+  }
+  if (operation.type === "transfer") {
+    const from = operation.meta?.fromLocationId ? S.locationName(state, operation.meta.fromLocationId) : "";
+    const to = operation.meta?.toLocationId ? S.locationName(state, operation.meta.toLocationId) : "";
+    return `Перемещено: ${from || "Без места"} → ${to || "Без места"}`;
+  }
+  return "Движение запаса";
+}
+
+function renderPreserveJournalView() {
+  const operations = state.preserveOperations.slice().sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  const availableTypes = new Set(operations.map((operation) => operation.type));
+  if (ui.preserveJournalFilter !== "all" && !availableTypes.has(ui.preserveJournalFilter)) ui.preserveJournalFilter = "all";
+  const typeEntries = Object.entries(S.OPERATION_TYPES).filter(([type]) => availableTypes.has(type));
+  let chips = `<button class="chip ${ui.preserveJournalFilter === "all" ? "is-active" : ""}" type="button" data-action="filter-preserve-journal" data-filter="all">Все <span class="count">${operations.length}</span></button>`;
+  for (const [type, label] of typeEntries) {
+    const count = operations.filter((operation) => operation.type === type).length;
+    chips += `<button class="chip ${ui.preserveJournalFilter === type ? "is-active" : ""}" type="button" data-action="filter-preserve-journal" data-filter="${type}">${esc(label)} <span class="count">${count}</span></button>`;
+  }
+  const filtered = operations.filter((operation) => ui.preserveJournalFilter === "all" || operation.type === ui.preserveJournalFilter);
+  if (!operations.length) {
+    return `<div class="page">
+      <section class="section">
+        <div class="section-head"><div><h2>Журнал запасов</h2><p class="section-sub">Каждое движение — с датой, комментарием и остатком.</p></div></div>
+        <div class="empty glass">
+          <span class="empty-icon">${icon("journal")}</span>
+          <h3>Журнал пока пуст</h3>
+          <p>Приход, списание и перемещение запасов появятся здесь.</p>
+          <button class="btn btn-primary" type="button" data-action="go-tab" data-tab="preserves">${icon("jar")}<span>К запасам</span></button>
+        </div>
+      </section>
+    </div>`;
+  }
+  const groups = new Map();
+  for (const operation of filtered) {
+    const key = localDayKey(operation.at);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(operation);
+  }
+  const groupKeys = [...groups.keys()].sort((a, b) => b.localeCompare(a));
+  const groupsHtml = groupKeys
+    .map(
+      (key) => `<div class="journal-day">
+        <h3 class="day-title">${esc(formatDayTitle(key))}</h3>
+        <div class="list-stack">
+          ${groups
+            .get(key)
+            .map((operation) => {
+              const label = S.OPERATION_TYPES[operation.type] || "Операция";
+              const after =
+                operation.after !== null && operation.after !== undefined
+                  ? `<p class="journal-after">Остаток после операции: ${fmtQty(operation.after)} шт</p>`
+                  : "";
+              const undone = operation.meta?.undone === true;
+              return `<article class="journal-card glass type-${esc(operation.type)}${undone ? " is-undone" : ""}">
+                <span class="journal-icon">${icon(operationIcon(operation.type))}</span>
+                <div class="journal-main">
+                  <div class="journal-top"><strong>${esc(operation.preserveName)}</strong><span class="op-chip">${esc(label)}</span></div>
+                  <p class="journal-desc">${esc(describePreserveOperation(operation))}</p>
+                  ${operation.note ? `<p class="journal-note">${esc(operation.note)}</p>` : ""}
+                  ${after}
+                </div>
+                <div class="journal-side">
+                  <time>${esc(formatTime(operation.at))}</time>
+                  ${undone
+                    ? `<button class="journal-undo journal-redo" type="button" data-action="redo-preserve-operation" data-id="${esc(operation.id)}">${icon("redo")}<span>Вернуть</span></button>`
+                    : `<button class="journal-undo" type="button" data-action="undo-preserve-operation" data-id="${esc(operation.id)}">${icon("undo")}<span>Отменить</span></button>`}
+                </div>
+              </article>`;
+            })
+            .join("")}
+        </div>
+      </div>`
+    )
+    .join("");
+  const body = filtered.length
+    ? groupsHtml
+    : `<div class="empty glass"><span class="empty-icon">${icon("journal")}</span><h3>Нет операций этого типа</h3><p>Покажите все записи, чтобы увидеть остальные движения по запасам.</p><button class="btn btn-secondary" type="button" data-action="filter-preserve-journal" data-filter="all">Показать все</button></div>`;
+  return `<div class="page">
+    <section class="section">
+      <div class="section-head"><div><h2>Журнал запасов</h2><p class="section-sub">Каждое движение — с датой, комментарием и остатком.</p></div></div>
+      <div class="chips" aria-label="Типы операций">${chips}</div>
+      ${body}
+    </section>
+  </div>`;
+}
+
+function resolvePreserveReportMetric() {
+  return ui.preserveReportMetric === "volume" ? "volume" : "qty";
+}
+
+function preserveReportMetricValue(entry, metric) {
+  if (metric === "volume") return entry.containerVolumeL ? entry.qty * entry.containerVolumeL : 0;
+  return entry.qty;
+}
+
+function buildPreserveTypeSegments(metric, maxSegments = 8) {
+  const groups = new Map();
+  for (const entry of state.preserves) {
+    const value = preserveReportMetricValue(entry, metric);
+    if (!(value > 0)) continue;
+    const type = preserveTypeOf(entry);
+    const key = entry.typeId || "__none";
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        label: type.name || "Без категории",
+        color: type.color || "#78909c",
+        icon: type.icon || "archive",
+        value: 0
+      });
+    }
+    groups.get(key).value += value;
+  }
+  let segments = [...groups.values()].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "ru"));
+  if (segments.length > maxSegments) {
+    const rest = segments.slice(maxSegments - 1);
+    const restValue = rest.reduce((sum, segment) => sum + segment.value, 0);
+    segments = segments.slice(0, maxSegments - 1);
+    segments.push({ key: "__other", label: "Прочие", color: "#78909c", icon: "archive", value: restValue });
+  }
+  return segments;
+}
+
+function buildPreserveLocationRows(metric) {
+  const buckets = new Map();
+  for (const entry of state.preserves) {
+    const value = preserveReportMetricValue(entry, metric);
+    if (!(value > 0)) continue;
+    const key = entry.locationId || "__none";
+    const location = preserveLocationOf(entry);
+    if (!buckets.has(key)) {
+      buckets.set(key, {
+        key,
+        label: location?.name || "Без места",
+        color: location?.color || "#78909c",
+        icon: location?.icon || "pin",
+        value: 0,
+        positions: 0
+      });
+    }
+    const bucket = buckets.get(key);
+    bucket.value += value;
+    bucket.positions += 1;
+  }
+  return [...buckets.values()]
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "ru"))
+    .map((row) => ({
+      ...row,
+      valueLabel: metric === "volume" ? fmtVolume(row.value) : `${fmtQty(row.value)} шт`,
+      sub: `${row.positions} ${plural(row.positions, "позиция", "позиции", "позиций")}`
+    }));
+}
+
+function buildPreserveContainerRows() {
+  const groups = new Map();
+  for (const entry of state.preserves) {
+    const id = entry.container || "other";
+    if (!groups.has(id)) {
+      const container = preserveContainerOf(entry);
+      groups.set(id, {
+        key: id,
+        label: container.name,
+        color: container.color || "#78909c",
+        icon: container.icon || "archive",
+        value: 0,
+        positions: 0
+      });
+    }
+    const group = groups.get(id);
+    group.value += entry.qty;
+    group.positions += 1;
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "ru"))
+    .map((row) => ({
+      ...row,
+      valueLabel: `${fmtQty(row.value)} шт`,
+      sub: `${row.positions} ${plural(row.positions, "позиция", "позиции", "позиций")}`
+    }));
+}
+
+function groupPreservesByType(entries) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const key = entry.typeId || "__none";
+    if (!groups.has(key)) {
+      const type = preserveTypeOf(entry);
+      groups.set(key, {
+        typeId: entry.typeId || "",
+        name: type.name || "Без категории",
+        color: type.color || "#78909c",
+        icon: type.icon || "archive",
+        entries: []
+      });
+    }
+    groups.get(key).entries.push(entry);
+  }
+  return [...groups.values()]
+    .map((group) => ({ ...group, agg: S.preserveAggregate(group.entries) }))
+    .sort((a, b) => b.agg.volumeL - a.agg.volumeL || b.agg.qty - a.agg.qty || a.name.localeCompare(b.name, "ru"));
+}
+
+function renderPreserveReportBars(rows, action, dataKey) {
+  const max = Math.max(...rows.map((row) => row.value), 0);
+  return `<div class="bars-list">${rows
+    .map((row) => {
+      const width = max > 0 ? Math.max(4, (row.value / max) * 100) : 4;
+      return `<button class="bar-row" type="button" data-action="${esc(action)}" data-${esc(dataKey)}="${esc(row.key)}">
+        <span class="bar-head">
+          <span class="bar-label">
+            <span class="bar-dot" style="background:${row.color}"></span>
+            ${row.icon ? `<span class="bar-icon" style="color:${row.color}">${icon(row.icon)}</span>` : ""}
+            <span>${esc(row.label)}</span>
+          </span>
+          <strong>${esc(row.valueLabel)}</strong>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:${width.toFixed(1)}%;background:${row.color}"></span></span>
+        ${row.sub ? `<span class="bar-sub">${esc(row.sub)}</span>` : ""}
+      </button>`;
+    })
+    .join("")}</div>`;
+}
+
+function renderPreserveTypeBalanceCard(group) {
+  const iconKey = group.icon && ICONS[group.icon] ? group.icon : "archive";
+  const countLabel = `${group.entries.length} ${plural(group.entries.length, "позиция", "позиции", "позиций")}`;
+  const inner = `<span class="cat-kpi-top">
+      <span class="cat-kpi-cat"><span class="cat-icon" style="${categoryStyle({ color: group.color })}">${icon(iconKey)}</span><span class="cat-kind">Запасы</span></span>
+      <span class="cat-count">${countLabel}</span>
+    </span>
+    <span class="cat-name">${esc(group.name)}</span>
+    <span class="cat-value">${esc(fmtQty(group.agg.qty))} шт</span>
+    ${group.agg.volumeL > 0.0001 ? `<span class="cat-sub">Объём: ${esc(fmtVolume(group.agg.volumeL))}</span>` : ""}`;
+  if (!group.typeId) {
+    return `<div class="cat-kpi glass" style="cursor:default">${inner}</div>`;
+  }
+  return `<button class="cat-kpi glass" type="button" data-action="preserve-report-type" data-type="${esc(group.typeId)}">${inner}</button>`;
+}
+
+function renderPreserveReportsView() {
+  const entries = state.preserves;
+  const aggregate = S.preserveAggregate(entries);
+  const counts = preserveStatusCounts(entries);
+  const metric = resolvePreserveReportMetric();
+  const typeSegments = buildPreserveTypeSegments(metric);
+  const typeTotal = typeSegments.reduce((sum, segment) => sum + segment.value, 0);
+  const locationRows = buildPreserveLocationRows(metric);
+  const containerRows = buildPreserveContainerRows();
+  const typeGroups = groupPreservesByType(entries);
+
+  const kpi = `<div class="kpi-grid">
+    ${kpiCard({
+      label: "Позиции",
+      value: fmtN(entries.length, 0),
+      sub: "запасов в подвале",
+      iconName: "jar",
+      tone: "rose"
+    })}
+    ${kpiCard({
+      label: "Тара",
+      value: fmtQty(aggregate.qty),
+      unit: "шт",
+      sub: "банки, бутылки и пакеты",
+      iconName: "bottle",
+      tone: "wine"
+    })}
+    ${kpiCard({
+      label: "Объём",
+      value: aggregate.volumeL > 0 ? fmtN(aggregate.volumeL, 2) : "0",
+      unit: "л",
+      sub: "по объёму тары",
+      iconName: "droplet",
+      tone: "ruby"
+    })}
+    ${kpiCard({
+      label: "Требуют внимания",
+      value: fmtN(counts.expired + counts.soon, 0),
+      unit: "поз.",
+      sub: `${counts.expired} просрочено · ${counts.soon} скоро`,
+      iconName: "clock",
+      tone: "blush"
+    })}
+  </div>`;
+
+  const typesCard = `<section class="chart-card glass" aria-label="Запасы по видам">
+    <div class="chart-head">
+      <div><h3 class="chart-title">Запасы по видам</h3><p class="chart-sub">${metric === "volume" ? "Объём заготовок по видам" : "Количество тары по видам"}</p></div>
+      <div class="metric-switch" role="group" aria-label="Показатель диаграммы запасов">
+        <button type="button" class="${metric === "qty" ? "is-active" : ""}" data-action="preserve-report-metric" data-metric="qty">Штуки</button>
+        <button type="button" class="${metric === "volume" ? "is-active" : ""}" data-action="preserve-report-metric" data-metric="volume">Объём</button>
+      </div>
+    </div>
+    ${
+      typeSegments.length > 0
+        ? renderDonut(typeSegments, typeTotal, metric)
+        : renderChartEmpty(
+            metric === "volume"
+              ? "Укажите объём тары у запасов, чтобы увидеть объём по видам."
+              : "Добавьте запасы, чтобы увидеть распределение по видам."
+          )
+    }
+    <p class="chart-note">${
+      metric === "volume"
+        ? "Объём = количество тары × объём одной тары. Запасы без объёма тары не учитываются."
+        : "Количество банок, бутылок и пакетов. Переключатель меняет показатель на объём."
+    }</p>
+  </section>`;
+
+  const locationsCard = `<section class="chart-card glass" aria-label="Где хранятся запасы">
+    <div class="chart-head"><div><h3 class="chart-title">Где хранятся запасы</h3><p class="chart-sub">${metric === "volume" ? "Объём по местам хранения" : "Количество тары по местам хранения"}</p></div></div>
+    ${
+      locationRows.length > 0
+        ? renderPreserveReportBars(locationRows, "preserve-report-location", "location")
+        : renderChartEmpty("Добавьте запасы и укажите место хранения.")
+    }
+    <p class="chart-note">Нажмите на место хранения, чтобы открыть его запасы.</p>
+  </section>`;
+
+  const statusRows = [
+    { key: "expired", label: "Просрочено", color: "#e53935", icon: "alert", value: counts.expired },
+    { key: "soon", label: "Скоро истекает", color: "#fb8c00", icon: "clock", value: counts.soon },
+    { key: "ok", label: "В порядке", color: "#43a047", icon: "check", value: counts.ok },
+    { key: "none", label: "Без срока", color: "#78909c", icon: "calendar", value: counts.none }
+  ].map((row) => ({ ...row, valueLabel: `${row.value} поз.` }));
+  const statusCard = `<section class="chart-card glass" aria-label="Сроки годности">
+    <div class="chart-head"><div><h3 class="chart-title">Сроки годности</h3><p class="chart-sub">Сколько видов запасов в каждой группе</p></div></div>
+    ${
+      entries.length > 0
+        ? renderPreserveReportBars(statusRows, "preserve-report-status", "status")
+        : renderChartEmpty("Добавьте запасы, чтобы увидеть распределение по срокам.")
+    }
+    <p class="chart-note">«Скоро истекает» — до конца срока осталось 30 дней или меньше. Нажмите на группу, чтобы открыть её.</p>
+  </section>`;
+
+  const containersCard = `<section class="chart-card glass" aria-label="Тара запасов">
+    <div class="chart-head"><div><h3 class="chart-title">Тара</h3><p class="chart-sub">Банки, бутылки, пакеты и другое</p></div></div>
+    ${
+      containerRows.length > 0
+        ? renderColoredBars(containerRows)
+        : renderChartEmpty("Добавьте запасы, чтобы увидеть, какая тара используется.")
+    }
+    <p class="chart-note">Количество тары по видам. Объём каждой тары указывается в карточке запаса.</p>
+  </section>`;
+
+  const balances = `<section class="section">
+    <div class="section-head"><div><h2>Остатки по видам</h2><p class="section-sub">Нажмите на карточку, чтобы открыть запасы этого вида.</p></div></div>
+    ${
+      typeGroups.length > 0
+        ? `<div class="cat-grid">${typeGroups.map(renderPreserveTypeBalanceCard).join("")}</div>`
+        : `<div class="empty glass"><span class="empty-icon">${icon("jar")}</span><h3>Запасов пока нет</h3><p>Добавьте первый запас в разделе «Запасы».</p></div>`
+    }
+  </section>`;
+
+  return `<div class="page">
+    <div class="section-head"><div><h2>Отчёты</h2><p class="section-sub">Структура запасов по видам, местам хранения, таре и срокам годности.</p></div></div>
+    ${kpi}
+    <div class="chart-grid">${typesCard}${locationsCard}${statusCard}${containersCard}</div>
+    ${balances}
+  </div>`;
+}
+
+function openPreserveFromReport({ type = "all", location = "all", status = "all" } = {}) {
+  ui.preserveSearch = "";
+  ui.preserveTypeFilter = type;
+  ui.preserveLocationFilter = location;
+  ui.preserveStatusFilter = status;
+  closeSwipes();
+  ui.tab = "preserves";
+  render();
+  window.scrollTo(0, 0);
+}
+
+function preserveRecipeTypeOf(recipe) {
+  return (
+    S.findDirectoryEntry(state, "preserveType", recipe.typeId) || {
+      id: "",
+      name: "Без вида",
+      color: "#78909c",
+      icon: "archive"
+    }
+  );
+}
+
+function preserveRecipeOutputLabel(recipe) {
+  return recipe.outputQty ? `${fmtQty(recipe.outputQty)} ${recipe.outputUnit}` : "выход не указан";
+}
+
+function renderPreserveRecipesView() {
+  const back = renderBackToMore("preserveMore");
+  if (state.preserveRecipes.length === 0) {
+    return `<div class="page">${back}
+      <section class="section">
+        <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Рецепты солений, варенья, соков, тушёнки, рыбы и других домашних запасов.</p></div></div>
+        <div class="empty glass">
+          <span class="empty-icon">${icon("recipes")}</span>
+          <h3>Рецептов пока нет</h3>
+          <p>Запишите проверенный рецепт: ингредиенты, технологию и заметки. Он останется в приложении и будет доступен в режиме «Запасы».</p>
+          <button class="btn btn-primary" type="button" data-action="add-preserve-recipe">${icon("plus")}<span>Новый рецепт</span></button>
+        </div>
+      </section>
+    </div>`;
+  }
+  const cards = state.preserveRecipes
+    .map((recipe) => {
+      const type = preserveRecipeTypeOf(recipe);
+      const output = preserveRecipeOutputLabel(recipe);
+      const preview = recipe.ingredients.length
+        ? recipe.ingredients.map((ingredient) => `${ingredient.name} ${fmtQty(ingredient.qty)} ${ingredient.unit}`).join(" · ")
+        : "Ингредиенты не указаны";
+      return `<button class="recipe-card glass" type="button" data-action="open-preserve-recipe" data-id="${esc(recipe.id)}">
+        <span class="recipe-top"><span class="kind-chip"><span class="detail-tag-dot" style="background:${type.color}"></span>${esc(type.name)}</span><span class="recipe-output">${esc(output)}</span></span>
+        <span class="recipe-name">${esc(recipe.name)}</span>
+        <span class="recipe-ingredients">${esc(preview)}</span>
+      </button>`;
+    })
+    .join("");
+  return `<div class="page">${back}
+    <section class="section">
+      <div class="section-head"><div><h2>Рецепты</h2><p class="section-sub">Нажмите на рецепт, чтобы открыть состав и технологию.</p></div><button class="btn btn-primary btn-small section-add" type="button" data-action="add-preserve-recipe">${icon("plus")}<span>Новый</span></button></div>
+      <div class="list-stack">${cards}</div>
+    </section>
+  </div>`;
+}
+
+function openPreserveRecipe(id) {
+  const recipe = state.preserveRecipes.find((candidate) => candidate.id === id);
+  if (!recipe) {
+    toast("Рецепт не найден.", "error");
+    return;
+  }
+  const type = preserveRecipeTypeOf(recipe);
+  const output = preserveRecipeOutputLabel(recipe);
+  const body = `<div class="detail-tags">
+      <span class="detail-tag"><span class="detail-tag-dot" style="background:${type.color}"></span>${esc(type.name)}</span>
+      <span class="detail-tag">${icon("jar")}<span>${esc(output)}</span></span>
+    </div>
+    <div class="detail-block">
+      <h4>Ингредиенты</h4>
+      <div class="ingredient-list">${ingredientRowsHtml(recipe, 1)}</div>
+    </div>
+    ${recipe.steps ? `<div class="detail-block"><h4>Технология</h4><p class="text-block">${esc(recipe.steps)}</p></div>` : ""}
+    ${recipe.notes ? `<div class="detail-block"><h4>Заметки</h4><p class="text-block">${esc(recipe.notes)}</p></div>` : ""}
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" type="button" data-action="edit-preserve-recipe" data-id="${esc(recipe.id)}">${icon("edit")}<span>Редактировать</span></button>
+      <button class="btn btn-danger-ghost" type="button" data-action="delete-preserve-recipe" data-id="${esc(recipe.id)}">${icon("trash")}<span>Удалить</span></button>
+    </div>`;
+  openSheet({ title: recipe.name, subtitle: `${type.name} · ${output}`, body });
+}
+
+function openPreserveRecipeForm(existing = null) {
+  const entries = S.directoryEntries(state, "preserveType");
+  const base = existing || {
+    name: "",
+    typeId: entries[0]?.id || "",
+    outputQty: null,
+    outputUnit: "шт",
+    ingredients: [],
+    steps: "",
+    notes: ""
+  };
+  const typeOptions =
+    `<option value="">Без вида</option>` +
+    entries
+      .map((entry) => `<option value="${esc(entry.id)}"${entry.id === base.typeId ? " selected" : ""}>${esc(entry.name)}</option>`)
+      .join("");
+  const unitOptions = S.PRESERVE_RECIPE_UNITS.map(
+    (unit) => `<option value="${esc(unit)}"${unit === base.outputUnit ? " selected" : ""}>${esc(unit)}</option>`
+  ).join("");
+  const body = `<form id="preserve-recipe-form" class="form" novalidate>
+    <label class="field">
+      <span class="field-label">Название</span>
+      <input name="name" type="text" maxlength="120" placeholder="Например, Огурцы солёные" value="${esc(base.name)}" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">Вид запаса</span>
+      <select name="typeId">${typeOptions}</select>
+    </label>
+    <div class="field-row">
+      ${numberField({ name: "outputQty", label: "Выход", value: base.outputQty ?? "", placeholder: "например, 5", min: "0" })}
+      <label class="field">
+        <span class="field-label">Единица выхода</span>
+        <select name="outputUnit">${unitOptions}</select>
+      </label>
+    </div>
+    <div class="field">
+      <span class="field-label">Ингредиенты <span class="optional">на указанный выход</span></span>
+      <div class="ingredients-editor" id="preserve-recipe-ingredients">${(base.ingredients.length ? base.ingredients : [{}]).map((ingredient) => ingredientEditorRow(ingredient)).join("")}</div>
+      <button class="add-row-btn" type="button" id="preserve-recipe-add-ingredient">${icon("plus")}<span>Добавить ингредиент</span></button>
+      <p class="field-hint">Можно указать состав и технологию, а затем повторять рецепт при заготовке.</p>
+    </div>
+    <label class="field">
+      <span class="field-label">Технология <span class="optional">необязательно</span></span>
+      <textarea name="steps" rows="4" maxlength="4000" placeholder="Шаги по порядку...">${esc(base.steps)}</textarea>
+    </label>
+    <label class="field">
+      <span class="field-label">Заметки <span class="optional">необязательно</span></span>
+      <textarea name="notes" rows="2" maxlength="1500" placeholder="Особенности, сроки хранения, наблюдения...">${esc(base.notes)}</textarea>
+    </label>
+  </form>`;
+  const footer = `<div class="form-error" id="preserve-recipe-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit" form="preserve-recipe-form" id="preserve-recipe-save">${existing ? "Сохранить" : "Создать рецепт"}</button>
+    </div>`;
+  const sheet = openSheet({
+    title: existing ? "Редактировать рецепт" : "Новый рецепт",
+    subtitle: "Домашние заготовки",
+    body,
+    footer
+  });
+  const form = sheet.body.querySelector("#preserve-recipe-form");
+  const errorEl = sheet.footer.querySelector("#preserve-recipe-error");
+  const editor = form.querySelector("#preserve-recipe-ingredients");
+  editor.addEventListener("click", (event) => {
+    const removeButton = event.target.closest(".ingredient-remove");
+    if (!removeButton) return;
+    const row = removeButton.closest(".ingredient-edit-row");
+    if (!row) return;
+    if (editor.children.length > 1) row.remove();
+    else {
+      row.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+      row.querySelector("select").value = "г";
+    }
+  });
+  form.querySelector("#preserve-recipe-add-ingredient").addEventListener("click", () => {
+    editor.insertAdjacentHTML("beforeend", ingredientEditorRow());
+    const rows = editor.querySelectorAll(".ingredient-edit-row");
+    const lastRow = rows[rows.length - 1];
+    lastRow?.querySelector('input[name="ingredientName"]')?.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    const ingredients = [...editor.querySelectorAll(".ingredient-edit-row")]
+      .map((row) => ({
+        name: row.querySelector('input[name="ingredientName"]')?.value || "",
+        qty: row.querySelector('input[name="ingredientQty"]')?.value || "",
+        unit: row.querySelector('select[name="ingredientUnit"]')?.value || "г"
+      }))
+      .filter((ingredient) => ingredient.name.trim());
+    const input = {
+      name: data.get("name"),
+      typeId: data.get("typeId"),
+      outputQty: data.get("outputQty"),
+      outputUnit: data.get("outputUnit"),
+      ingredients,
+      steps: data.get("steps"),
+      notes: data.get("notes")
+    };
+    try {
+      if (existing) {
+        S.updatePreserveRecipe(state, existing.id, input);
+        closeModal();
+        commit("Рецепт обновлён", "check");
+      } else {
+        S.createPreserveRecipe(state, input);
+        closeModal();
+        commit("Рецепт создан", "check");
+      }
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось сохранить рецепт.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="name"]');
+}
+
+async function deletePreserveRecipeFlow(id) {
+  const recipe = state.preserveRecipes.find((candidate) => candidate.id === id);
+  if (!recipe) return;
+  const ok = await confirmDialog({
+    title: "Удалить рецепт?",
+    text: `Рецепт «${recipe.name}» будет удалён. Запасы и журнал останутся на месте.`,
+    confirmLabel: "Удалить",
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    S.deletePreserveRecipe(state, id);
+    closeModal();
+    commit("Рецепт удалён", "trash");
+  } catch (error) {
+    toast(error.message || "Не удалось удалить рецепт.", "error");
+  }
+}
+
+function renderInstructionView() {
+  const back = renderBackToMore(ui.workspace === "preserves" ? "preserveMore" : "more");
+  return `<div class="page">${back}
+    <section class="section">
+      <div class="section-head"><div><h2>Инструкция</h2><p class="section-sub">Короткая памятка по работе с приложением.</p></div></div>
+      <div class="instruction-list">
+        <section class="chart-card glass instruction-card">
+          <h3 class="chart-title">Два режима</h3>
+          <p>В шапке под названием экрана расположен переключатель <strong>«Алкоголь | Запасы»</strong>. Режим «Алкоголь» — для напитков и сырья, «Запасы» — для домашних заготовок в подвале. Выбранный режим сохраняется после перезагрузки.</p>
+        </section>
+        <section class="chart-card glass instruction-card">
+          <h3 class="chart-title">Режим «Алкоголь»</h3>
+          <ol>
+            <li><strong>Ассортимент</strong> — продукты и сырьё. Кнопка «Добавить» создаёт позицию; свайп влево или «⋯» открывает действия.</li>
+            <li><strong>Продажа</strong> — «⋯» → «Продано». <strong>Списание</strong> — часть остатка или весь остаток.</li>
+            <li><strong>Журнал</strong> хранит движения с отменой и возвратом. <strong>Отчёты</strong> показывают стоимость, продажи и диаграммы.</li>
+            <li>В <strong>Прочем</strong> находятся справочники, калькуляторы, рецепты напитков, прайс-лист, инструкция и настройки.</li>
+          </ol>
+        </section>
+        <section class="chart-card glass instruction-card">
+          <h3 class="chart-title">Режим «Запасы»</h3>
+          <ol>
+            <li><strong>Ассортимент</strong> — список домашних запасов. Укажите название, вид, тару, объём тары, количество, дату заготовки и срок хранения.</li>
+            <li><strong>Сроки</strong> группируют запасы по сроку годности. <strong>Журнал</strong> фиксирует приход, списание, потери, перемещение и правку количества.</li>
+            <li><strong>Отчёты</strong> показывают структуру по видам, местам хранения, срокам и таре. Кнопка <strong>«Экспорт»</strong> сохраняет PNG, PDF или CSV.</li>
+            <li>В <strong>Прочем</strong> находятся справочники видов запасов и тары, рецепты заготовок, инструкция и настройки.</li>
+          </ol>
+        </section>
+        <section class="chart-card glass instruction-card">
+          <h3 class="chart-title">Справочники и резервные копии</h3>
+          <p>В разделе «Справочники» кнопка <strong>«Добавить»</strong> открывает форму: название, цвет (по умолчанию жёлтый) и иконка. Цвет выбирается выше иконок, кнопки «Назад» и «Сохранить» всегда видны. Любой пункт можно переименовать, перекрасить или удалить, даже если он используется.</p>
+          <p>Резервная копия создаётся в <strong>Настройках</strong>: она сохраняет оба режима, справочники, рецепты, журналы и сроки. Перед сменой устройства или очисткой браузера экспортируйте копию.</p>
+        </section>
+        <section class="chart-card glass instruction-card">
+          <h3 class="chart-title">Подробная PDF-инструкция</h3>
+          <p>Пошаговые сценарии, скриншоты и шпаргалка — в PDF-инструкции версии 2.5.0 на 16 страниц. В одиночном файле ambar.html ссылка работает, если рядом находится папка docs.</p>
+          <div class="instruction-links">
+            <a class="btn btn-secondary btn-small" href="docs/ambar-instrukciya.pdf" target="_blank" rel="noopener">${icon("recipes")}<span>Открыть PDF-инструкцию</span></a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>`;
+}
+
+function renderPreserveMoreView() {
+  const typeCount = state.directories.preserveType.length;
+  const containerCount = state.directories.preserveContainer.length;
+  const storageCount = state.directories.storage.length;
+  return `<div class="page">
+    <section class="section">
+      <div class="section-head"><div><h2>Прочее</h2><p class="section-sub">Справочники и настройки для учёта запасов.</p></div></div>
+      <div class="more-list">
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="preserveDirectories">
+          <span class="more-icon">${icon("archive")}</span>
+          <span class="more-main"><strong class="more-title">Справочники</strong><small>Виды запасов, тара и места хранения</small></span>
+          <span class="more-count">${typeCount + containerCount + storageCount}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="preserveRecipes">
+          <span class="more-icon">${icon("recipes")}</span>
+          <span class="more-main"><strong class="more-title">Рецепты</strong><small>Соленья, соки, тушёнка, рыба и другие заготовки</small></span>
+          <span class="more-count">${state.preserveRecipes.length}</span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="go-tab" data-tab="instruction">
+          <span class="more-icon">${icon("help")}</span>
+          <span class="more-main"><strong class="more-title">Инструкция</strong><small>Как пользоваться приложением</small></span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+        <button class="more-row glass" type="button" data-action="open-settings">
+          <span class="more-icon">${icon("settings")}</span>
+          <span class="more-main"><strong class="more-title">Настройки</strong><small>Оформление, резервные копии, установка и данные</small></span>
+          <span class="more-chevron">${icon("chevron")}</span>
+        </button>
+      </div>
+    </section>
+  </div>`;
+}
+
+function renderPreserveDirectoriesView() {
+  const rows = [
+    {
+      type: "preserveType",
+      icon: "archive",
+      title: "Виды запасов",
+      note: "Овощные, фруктовые, мясные, рыбные, грибные и другие"
+    },
+    {
+      type: "preserveContainer",
+      icon: "jar",
+      title: "Тара",
+      note: "Банки, бутылки, пакеты, ящики и другие виды тары"
+    },
+    { type: "storage", icon: "pin", title: "Места хранения", note: "Общие места с алкогольным режимом — например, подвал" }
+  ];
+  return `<div class="page">${renderBackToMore("preserveMore")}
+    <section class="section">
+      <div class="section-head"><div><h2>Справочники</h2><p class="section-sub">Виды запасов, тара и места хранения. Внутри можно добавлять, переименовывать и удалять любые пункты, менять иконку и цвет.</p></div></div>
+      <div class="settings directories-page">
+        <div class="settings-actions">
+          ${rows
+            .map(
+              (row) => `<button class="setting-row" type="button" data-action="open-directory" data-dir="${row.type}">
+                <span class="setting-icon">${icon(row.icon)}</span>
+                <span class="directory-row-main"><strong>${esc(row.title)}</strong><small>${esc(row.note)}</small></span>
+                <span class="setting-meta">${state.directories[row.type].length}</span>
+              </button>`
+            )
+            .join("")}
+        </div>
+        <p class="settings-list-note">Удалить можно любой пункт. Если удалить используемый вид запаса, позиции получат другой вид или «Без категории»; тара заменится на другую или останется без тары; при удалении места оно очистится и у запасов, и у алкоголя.</p>
+      </div>
+    </section>
+  </div>`;
+}
+
+function preserveTypeOptionsFor(selectedId) {
+  const entries = S.directoryEntries(state, "preserveType");
+  if (!entries.length) return `<option value="">Без категории</option>`;
+  return entries
+    .map(
+      (entry) =>
+        `<option value="${esc(entry.id)}"${entry.id === selectedId ? " selected" : ""}>${esc(entry.name)}</option>`
+    )
+    .join("");
+}
+
+function openPreserveForm(existing = null, prefill = null) {
+  const entries = S.directoryEntries(state, "preserveType");
+  const containerEntries = S.directoryEntries(state, "preserveContainer");
+  const preferredType = existing?.typeId || prefill?.typeId || "";
+  const typeId = entries.some((entry) => entry.id === preferredType) ? preferredType : entries[0]?.id || "";
+  const preferredContainer =
+    [existing?.container, prefill?.container].find((id) => id && containerEntries.some((entry) => entry.id === id)) ||
+    containerEntries.find((entry) => entry.id === "jar")?.id ||
+    containerEntries[0]?.id ||
+    "";
+  const defaultLocation =
+    existing?.locationId || prefill?.locationId || (S.findDirectoryEntry(state, "storage", "loc_cellar")?.id || "");
+  const base = existing || {
+    name: prefill?.name || "",
+    typeId,
+    container: preferredContainer,
+    containerVolumeL: prefill?.containerVolumeL ?? null,
+    qty: prefill?.qty ?? "",
+    madeDate: prefill?.madeDate || S.todayStr(),
+    shelfLifeMonths: prefill?.shelfLifeMonths ?? null,
+    locationId: defaultLocation,
+    notes: prefill?.notes || ""
+  };
+  const typeOptions = preserveTypeOptionsFor(existing ? base.typeId || "" : typeId);
+  const containerOptions = containerEntries.length
+    ? containerEntries
+        .map(
+          (entry) =>
+            `<option value="${esc(entry.id)}"${entry.id === preferredContainer ? " selected" : ""}>${esc(entry.name)}</option>`
+        )
+        .join("")
+    : `<option value="">Без тары</option>`;
+  const body = `<form id="preserve-form" class="form" novalidate>
+    <label class="field">
+      <span class="field-label">Название</span>
+      <input name="name" type="text" maxlength="120" placeholder="Например, Огурцы солёные" value="${esc(base.name || "")}" autocomplete="off" required>
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Вид запаса</span>
+        <select name="typeId">${typeOptions}</select>
+      </label>
+      <label class="field">
+        <span class="field-label">Тара</span>
+        <select name="container">${containerOptions}</select>
+      </label>
+    </div>
+    <div class="field-row">
+      ${numberField({ name: "containerVolumeL", label: "Объём тары", unit: "л", value: base.containerVolumeL ?? "", placeholder: "например, 1", min: "0" })}
+      ${numberField({ name: "qty", label: "Количество", unit: "шт", value: base.qty ?? "", placeholder: "например, 5", min: "0" })}
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Дата заготовки <span class="optional">необязательно</span></span>
+        <input name="madeDate" type="date" value="${esc(base.madeDate || "")}">
+      </label>
+      ${numberField({ name: "shelfLifeMonths", label: "Срок хранения", unit: "мес.", value: base.shelfLifeMonths ?? "", placeholder: "например, 12", min: "0" })}
+    </div>
+    <label class="field">
+      <span class="field-label">Место хранения</span>
+      <select name="locationId">${locationOptionsFor(base.locationId || "")}</select>
+    </label>
+    <label class="field">
+      <span class="field-label">Заметка <span class="optional">необязательно</span></span>
+      <textarea name="notes" rows="3" maxlength="1500" placeholder="Рецепт, особенности, когда открывать...">${esc(base.notes || "")}</textarea>
+    </label>
+    <p class="calc-note">Срок годности посчитается по дате заготовки и сроку хранения. Если дату или срок не указывать, запас всё равно сохранится — просто без напоминания о сроке.</p>
+    <div class="form-error" id="preserve-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">${existing ? "Сохранить" : "Добавить запас"}</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({
+    title: existing ? "Редактировать запас" : "Новый запас",
+    subtitle: "Укажите тару, количество и срок хранения",
+    body
+  });
+  const form = sheet.body.querySelector("#preserve-form");
+  const errorEl = form.querySelector("#preserve-error");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    const input = {
+      name: data.get("name"),
+      typeId: data.get("typeId"),
+      container: data.get("container"),
+      containerVolumeL: data.get("containerVolumeL"),
+      qty: data.get("qty"),
+      madeDate: data.get("madeDate"),
+      shelfLifeMonths: data.get("shelfLifeMonths"),
+      locationId: data.get("locationId"),
+      notes: data.get("notes")
+    };
+    try {
+      if (existing) {
+        S.updatePreserve(state, existing.id, input);
+        closeModal();
+        commit("Запас обновлён", "check");
+      } else {
+        S.createPreserve(state, input);
+        closeModal();
+        commit("Запас добавлен", "jar");
+      }
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось сохранить запас.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="name"]');
+}
+
+function openPreserveDetail(id) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) {
+    toast("Запас не найден — возможно, он уже удалён.", "error");
+    return;
+  }
+  const type = preserveTypeOf(entry);
+  const location = preserveLocationOf(entry);
+  const info = S.preserveExpiry(entry);
+  const volume = entry.containerVolumeL ? entry.qty * entry.containerVolumeL : null;
+  const body = `<div class="detail-hero">
+      <div class="detail-metric"><span class="detail-label">Количество</span><strong class="detail-value">${fmtQty(entry.qty)}<small>шт</small></strong></div>
+      <div class="detail-metric"><span class="detail-label">Объём</span><strong class="detail-value">${volume !== null ? fmtN(volume, 2) : "—"}<small>л</small></strong></div>
+    </div>
+    <div class="detail-tags">
+      <span class="detail-tag"><span class="detail-tag-dot" style="background:${type.color || "#a58a95"}"></span>${esc(type.name)}</span>
+      <span class="detail-tag">${icon("pin")}<span>${location ? esc(location.name) : "Без места"}</span></span>
+      <span class="detail-tag">${icon(preserveContainerOf(entry).icon || "archive")}<span>${esc(preserveContainerOf(entry).name)}${entry.containerVolumeL ? ` · ${fmtN(entry.containerVolumeL, 2)} л` : ""}</span></span>
+      <span class="preserve-expiry status-${info.status}">${esc(preserveStatusText(info))}</span>
+    </div>
+    <div class="detail-block">
+      <h4>Партия</h4>
+      <div class="ingredient-list">
+        <div class="ingredient-row"><span>Дата заготовки</span><strong>${entry.madeDate ? fmtDate(entry.madeDate) : "Не указана"}</strong></div>
+        <div class="ingredient-row"><span>Срок хранения</span><strong>${entry.shelfLifeMonths ? `${entry.shelfLifeMonths} мес.` : "Не указан"}</strong></div>
+        <div class="ingredient-row"><span>Годен до</span><strong>${info.bestBefore ? fmtDate(info.bestBefore) : "Не указан"}</strong></div>
+        <div class="ingredient-row"><span>Место хранения</span><strong>${location ? esc(location.name) : "Без места"}</strong></div>
+      </div>
+    </div>
+    ${entry.notes ? `<div class="detail-block"><h4>Заметки</h4><p class="text-block">${esc(entry.notes)}</p></div>` : ""}
+    <div class="op-grid">
+      <button class="op-btn" type="button" data-action="preserve-op" data-op="in" data-id="${esc(entry.id)}">${icon("arrowDown")}<span>Принять</span></button>
+      <button class="op-btn" type="button" data-action="preserve-op" data-op="out" data-id="${esc(entry.id)}">${icon("arrowUp")}<span>Списать</span></button>
+      <button class="op-btn" type="button" data-action="preserve-op" data-op="loss" data-id="${esc(entry.id)}">${icon("alert")}<span>Потери</span></button>
+      <button class="op-btn" type="button" data-action="preserve-transfer" data-id="${esc(entry.id)}">${icon("transfer")}<span>Переместить</span></button>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-secondary" type="button" data-action="edit-preserve" data-id="${esc(entry.id)}">${icon("edit")}<span>Изменить</span></button>
+      <button class="btn btn-danger-ghost" type="button" data-action="delete-preserve" data-id="${esc(entry.id)}">${icon("trash")}<span>Удалить</span></button>
+    </div>`;
+  openSheet({ title: entry.name, subtitle: `${type.name}${entry.container ? ` · ${preserveContainerOf(entry).name}` : ""}`, body });
+}
+
+function openPreserveMenu(id) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) {
+    toast("Запас не найден.", "error");
+    return;
+  }
+  const type = preserveTypeOf(entry);
+  const info = S.preserveExpiry(entry);
+  const body = `<div class="detail-hero">
+      <div class="detail-metric"><span class="detail-label">Остаток</span><strong class="detail-value">${fmtQty(entry.qty)}<small>шт</small></strong></div>
+      <div class="detail-metric"><span class="detail-label">Объём</span><strong class="detail-value">${entry.containerVolumeL ? fmtN(entry.qty * entry.containerVolumeL, 2) : "—"}<small>л</small></strong></div>
+    </div>
+    <div class="detail-tags"><span class="detail-tag"><span class="detail-tag-dot" style="background:${type.color || "#a58a95"}"></span>${esc(type.name)}</span><span class="preserve-expiry status-${info.status}">${esc(preserveStatusText(info))}</span></div>
+    <div class="menu-list">
+      <button class="menu-row" type="button" data-action="preserve-op" data-op="in" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("plus")}</span>
+        <span class="menu-main"><span class="menu-label">Принять запас</span><span class="menu-sub">Добавить банки или бутылки в запас</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="preserve-op" data-op="out" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("minus")}</span>
+        <span class="menu-main"><span class="menu-label">Списать</span><span class="menu-sub">Открыли, съели или подарили</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="preserve-op" data-op="loss" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("alert")}</span>
+        <span class="menu-main"><span class="menu-label">Потери</span><span class="menu-sub">Испортилось или разбилось</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="preserve-transfer" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("transfer")}</span>
+        <span class="menu-main"><span class="menu-label">Переместить</span><span class="menu-sub">В другое место хранения</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row" type="button" data-action="edit-preserve" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("edit")}</span>
+        <span class="menu-main"><span class="menu-label">Изменить</span><span class="menu-sub">Название, вид, тара, срок и место</span></span>
+        ${icon("chevron")}
+      </button>
+      <button class="menu-row is-danger" type="button" data-action="delete-preserve" data-id="${esc(entry.id)}">
+        <span class="menu-icon">${icon("trash")}</span>
+        <span class="menu-main"><span class="menu-label">Удалить запас</span><span class="menu-sub">Убрать позицию из списка</span></span>
+        ${icon("chevron")}
+      </button>
+    </div>`;
+  openSheet({ title: entry.name, subtitle: "Быстрые действия", body });
+}
+
+function openPreserveSort() {
+  const current = currentPreserveSort();
+  const body = `<div class="sort-options">
+    ${Object.entries(PRESERVE_SORTS)
+      .map(
+        ([id, option]) => `<button type="button" class="sort-option${id === current ? " is-active" : ""}" data-action="set-preserve-sort" data-sort="${id}" aria-pressed="${id === current}">
+          <span class="sort-radio" aria-hidden="true"></span>
+          <span class="sort-option-text"><strong>${esc(option.title)}</strong><small>${esc(option.note)}</small></span>
+        </button>`
+      )
+      .join("")}
+  </div>
+  <p class="export-sheet-footnote">Порядок применяется к списку с учётом поиска и фильтров.</p>`;
+  openSheet({ title: "Сортировка запасов", subtitle: "Выберите порядок списка", body });
+}
+
+function openPreserveOperationModal(id, type) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) {
+    toast("Запас не найден.", "error");
+    return;
+  }
+  if (!["in", "out", "loss"].includes(type)) return;
+  const configs = {
+    in: {
+      title: "Принять запас",
+      subtitle: "Добавим количество к этой позиции.",
+      label: "Сколько добавить",
+      confirm: "Добавить",
+      placeholder: "Новый запас, возврат, подарок...",
+      toast: "Запас принят",
+      icon: "plus"
+    },
+    out: {
+      title: "Списать запас",
+      subtitle: "Открыли банку, съели или подарили.",
+      label: "Сколько списать",
+      confirm: "Списать",
+      placeholder: "Открыли к ужину, подарок...",
+      toast: "Списание записано",
+      icon: "minus"
+    },
+    loss: {
+      title: "Списать в потери",
+      subtitle: "Испортившееся, вздувшееся или разбитое.",
+      label: "Сколько списать",
+      confirm: "Списать в потери",
+      placeholder: "Вздулась банка, разбилась...",
+      toast: "Потери записаны",
+      icon: "alert"
+    }
+  };
+  const config = configs[type];
+  const body = `<form id="preserve-operation-form" class="form" novalidate>
+    <div class="op-banner"><span>Сейчас в наличии</span><strong>${fmtQty(entry.qty)} шт</strong></div>
+    <label class="field">
+      <span class="field-label">${config.label}, шт</span>
+      <input name="amount" type="text" inputmode="decimal" enterkeyhint="done" placeholder="например, 1" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="${esc(config.placeholder)}" autocomplete="off">
+    </label>
+    <p class="calc-note">${type === "in" ? "Операция попадёт в журнал запасов." : "Остаток уменьшится сразу. Если списать всё, позиция исчезнет из списка, а операция останется в журнале."}</p>
+    <div class="form-error" id="preserve-operation-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">${config.confirm}</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `${config.title}: ${entry.name}`, subtitle: config.subtitle, body });
+  const form = sheet.body.querySelector("#preserve-operation-form");
+  const errorEl = form.querySelector("#preserve-operation-error");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      const result = S.applyPreserveOperation(state, entry.id, type, data.get("amount"), data.get("note"));
+      closeModal();
+      if (result.removed) commit("Запас списан полностью и убран из списка", "trash");
+      else commit(config.toast, config.icon);
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось записать операцию.");
+    }
+  });
+  focusSheetField(sheet, 'input[name="amount"]');
+}
+
+function openPreserveTransferModal(id) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) {
+    toast("Запас не найден.", "error");
+    return;
+  }
+  const currentLocation = preserveLocationOf(entry);
+  const body = `<form id="preserve-transfer-form" class="form" novalidate>
+    <div class="op-banner"><span>Сейчас</span><strong>${currentLocation ? esc(currentLocation.name) : "Без места"}</strong></div>
+    <label class="field">
+      <span class="field-label">Новое место хранения</span>
+      <select name="locationId">${locationOptionsFor(entry.locationId || "")}</select>
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий <span class="optional">необязательно</span></span>
+      <input name="note" type="text" maxlength="160" placeholder="Например, переставили в подвал..." autocomplete="off">
+    </label>
+    <p class="calc-note">Количество банок не изменится. Перемещение сохранится в журнале запасов.</p>
+    <div class="form-error" id="preserve-transfer-error"></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" data-close>Отмена</button>
+      <button class="btn btn-primary" type="submit">Переместить</button>
+    </div>
+  </form>`;
+  const sheet = openSheet({ title: `Переместить: ${entry.name}`, subtitle: "Новое место хранения", body });
+  const form = sheet.body.querySelector("#preserve-transfer-form");
+  const errorEl = form.querySelector("#preserve-transfer-error");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearFormError(errorEl);
+    const data = new FormData(form);
+    try {
+      S.transferPreserve(state, entry.id, { locationId: data.get("locationId"), note: data.get("note") });
+      closeModal();
+      commit("Запас перемещён", "transfer");
+    } catch (error) {
+      showFormError(errorEl, error.message || "Не удалось переместить запас.");
+    }
+  });
+  focusSheetField(sheet, 'select[name="locationId"]');
+}
+
+async function deletePreserveFlow(id) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) return;
+  const ok = await confirmDialog({
+    title: "Удалить запас?",
+    text: `Запас «${entry.name}» (${fmtQty(entry.qty)} шт) будет удалён из списка. История операций в журнале сохранится.`,
+    confirmLabel: "Удалить",
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    S.deletePreserve(state, id);
+    closeModal();
+    commit("Запас удалён", "trash");
+  } catch (error) {
+    toast(error.message || "Не удалось удалить запас.", "error");
+  }
+}
+
+function undoPreserveOperationFlow(operationId) {
+  try {
+    S.undoPreserveOperation(state, operationId);
+    commit("Операция с запасами отменена — данные восстановлены", "undo");
+  } catch (error) {
+    toast(error.message || "Не удалось отменить операцию.", "error");
+  }
+}
+
+function redoPreserveOperationFlow(operationId) {
+  try {
+    S.redoPreserveOperation(state, operationId);
+    commit("Операция с запасами снова активна", "redo");
+  } catch (error) {
+    toast(error.message || "Не удалось вернуть операцию.", "error");
+  }
+}
+
 // ---------- Settings and backup ----------
 
 function openSettings() {
-  const total = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length;
+  const total =
+    state.items.length +
+    state.operations.length +
+    (state.sales || []).length +
+    state.recipes.length +
+    state.aging.length +
+    state.preserves.length +
+    state.preserveOperations.length +
+    state.preserveRecipes.length;
   const isEmpty = total === 0;
+  const preserveMode = ui.workspace === "preserves";
+  const activeOpsCount = preserveMode ? state.preserveOperations.length : state.operations.length;
+  const dataStatsHtml = preserveMode
+    ? `<div class="data-summary">
+        <div class="data-stat"><strong>${state.preserves.length}</strong><span>${plural(state.preserves.length, "запас", "запаса", "запасов")}</span></div>
+        <div class="data-stat"><strong>${state.preserveOperations.length}</strong><span>${plural(state.preserveOperations.length, "операция", "операции", "операций")}</span></div>
+        <div class="data-stat"><strong>${state.directories.preserveType.length}</strong><span>${plural(state.directories.preserveType.length, "вид запаса", "вида запасов", "видов запасов")}</span></div>
+        <div class="data-stat"><strong>${state.directories.storage.length}</strong><span>${plural(state.directories.storage.length, "место хранения", "места хранения", "мест хранения")}</span></div>
+      </div>`
+    : `<div class="data-summary">
+        <div class="data-stat"><strong>${state.items.length}</strong><span>${plural(state.items.length, "позиция", "позиции", "позиций")}</span></div>
+        <div class="data-stat"><strong>${state.operations.length}</strong><span>${plural(state.operations.length, "операция", "операции", "операций")}</span></div>
+        <div class="data-stat"><strong>${state.recipes.length}</strong><span>${plural(state.recipes.length, "рецепт", "рецепта", "рецептов")}</span></div>
+        <div class="data-stat"><strong>${state.aging.length}</strong><span>${plural(state.aging.length, "выдержка", "выдержки", "выдержек")}</span></div>
+      </div>`;
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isDark = state.settings.theme === "dark";
@@ -4550,17 +6670,12 @@ function openSettings() {
     </div>
     <div class="settings-group">
       <h3>Данные</h3>
-      <div class="data-summary">
-        <div class="data-stat"><strong>${state.items.length}</strong><span>${plural(state.items.length, "позиция", "позиции", "позиций")}</span></div>
-        <div class="data-stat"><strong>${state.operations.length}</strong><span>${plural(state.operations.length, "операция", "операции", "операций")}</span></div>
-        <div class="data-stat"><strong>${state.recipes.length}</strong><span>${plural(state.recipes.length, "рецепт", "рецепта", "рецептов")}</span></div>
-        <div class="data-stat"><strong>${state.aging.length}</strong><span>${plural(state.aging.length, "выдержка", "выдержки", "выдержек")}</span></div>
-      </div>
+      ${dataStatsHtml}
       <div class="settings-actions">
         <button class="setting-row" type="button" data-action="export-backup"><span class="setting-icon">${icon("export")}</span><span>Экспорт резервной копии</span><span class="setting-meta">JSON</span></button>
         <button class="setting-row" type="button" data-action="import-backup"><span class="setting-icon">${icon("import")}</span><span>Импорт из файла</span><span class="setting-meta">JSON</span></button>
         <button class="setting-row" type="button" data-action="load-demo"><span class="setting-icon">${icon("sparkles")}</span><span>Заполнить примером</span><span class="setting-meta">демо</span></button>
-        <button class="setting-row" type="button" data-action="clear-journal" ${state.operations.length === 0 ? "disabled" : ""}><span class="setting-icon">${icon("journal")}</span><span>Очистить журнал</span><span class="setting-meta">${state.operations.length}</span></button>
+        <button class="setting-row" type="button" data-action="clear-journal" ${activeOpsCount === 0 ? "disabled" : ""}><span class="setting-icon">${icon("journal")}</span><span>${preserveMode ? "Очистить журнал запасов" : "Очистить журнал"}</span><span class="setting-meta">${activeOpsCount}</span></button>
         <button class="setting-row is-danger" type="button" data-action="clear-all" ${isEmpty ? "disabled" : ""}><span class="setting-icon">${icon("trash")}</span><span>Очистить все данные</span><span class="setting-meta"></span></button>
       </div>
       <input type="file" id="import-file" accept=".json,application/json" class="hidden" aria-hidden="true" tabindex="-1">
@@ -4586,7 +6701,7 @@ function openSettings() {
 
 function exportBackup() {
   const backup = S.makeBackup(state);
-  downloadFile(`ambarn-backup-${S.todayStr()}.json`, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+  downloadFile(`ambar-backup-${S.todayStr()}.json`, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
   toast("Резервная копия сохранена в файл.", "success", "download");
 }
 
@@ -4607,7 +6722,16 @@ async function handleImportFile(input) {
     openSettings();
     return;
   }
-  const hasCurrentData = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length > 0;
+  const hasCurrentData =
+    state.items.length +
+      state.operations.length +
+      (state.sales || []).length +
+      state.recipes.length +
+      state.aging.length +
+      state.preserves.length +
+      state.preserveOperations.length +
+      state.preserveRecipes.length >
+    0;
   if (hasCurrentData) {
     const ok = await confirmDialog({
       title: "Заменить текущие данные?",
@@ -4627,58 +6751,84 @@ async function handleImportFile(input) {
   }
   state = imported;
   applyTheme(state.settings.theme);
+  ui.workspace = state.settings.workspace === "preserves" ? "preserves" : "alcohol";
+  ui.tab = ui.workspace === "preserves" ? "preserves" : "inventory";
   closeModal();
   commit(
-    `Импортировано: ${state.items.length} ${plural(state.items.length, "позиция", "позиции", "позиций")}, ${state.recipes.length} ${plural(state.recipes.length, "рецепт", "рецепта", "рецептов")}, ${state.aging.length} ${plural(state.aging.length, "выдержка", "выдержки", "выдержек")}`,
+    `Импортировано: ${state.items.length} ${plural(state.items.length, "позиция", "позиции", "позиций")}, ${state.preserves.length} ${plural(state.preserves.length, "запас", "запаса", "запасов")}, ${state.recipes.length} ${plural(state.recipes.length, "рецепт", "рецепта", "рецептов")}, ${state.aging.length} ${plural(state.aging.length, "выдержка", "выдержки", "выдержек")}`,
     "upload"
   );
 }
 
 async function loadDemoFlow() {
-  const hasData = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length > 0;
+  const hasData =
+    state.items.length +
+      state.operations.length +
+      (state.sales || []).length +
+      state.recipes.length +
+      state.aging.length +
+      state.preserves.length +
+      state.preserveOperations.length +
+      state.preserveRecipes.length >
+    0;
   if (hasData) {
     const ok = await confirmDialog({
       title: "Заменить данные примером?",
-      text: "Текущие запасы, журнал, рецепты и выдержки будут заменены демонстрационным набором. Это действие нельзя отменить.",
+      text: "Текущие данные обоих режимов будут заменены демонстрационным набором. Это действие нельзя отменить.",
       confirmLabel: "Загрузить пример",
       danger: true
     });
     if (!ok) return;
   }
   const theme = state.settings.theme;
+  const workspace = ui.workspace;
   state = S.createDemoState();
   state.settings.theme = theme;
+  state.settings.workspace = workspace;
   closeModal();
   applyTheme(theme);
   commit("Загружены демо-данные — их можно очистить в настройках", "sparkles");
 }
 
 async function clearJournalFlow() {
-  if (state.operations.length === 0) {
-    toast("Журнал уже пуст.", "success", "journal");
+  const preserveMode = ui.workspace === "preserves";
+  const operations = preserveMode ? state.preserveOperations : state.operations;
+  if (operations.length === 0) {
+    toast(preserveMode ? "Журнал запасов уже пуст." : "Журнал уже пуст.", "success", "journal");
     return;
   }
   const ok = await confirmDialog({
-    title: "Очистить журнал?",
-    text: `Будут удалены все записи журнала (${state.operations.length}). Запасы, справочники, рецепты и выдержки не изменятся.`,
-    confirmLabel: "Очистить журнал",
+    title: preserveMode ? "Очистить журнал запасов?" : "Очистить журнал?",
+    text: preserveMode
+      ? `Будут удалены все записи журнала запасов (${operations.length}). Запасы и справочники не изменятся.`
+      : `Будут удалены все записи журнала (${operations.length}). Запасы, справочники, рецепты и выдержки не изменятся.`,
+    confirmLabel: preserveMode ? "Очистить журнал запасов" : "Очистить журнал",
     danger: true
   });
   if (!ok) return;
-  S.clearJournal(state);
+  if (preserveMode) S.clearPreserveJournal(state);
+  else S.clearJournal(state);
   closeModal();
-  commit("Журнал очищен", "check");
+  commit(preserveMode ? "Журнал запасов очищен" : "Журнал очищен", "check");
 }
 
 async function clearAllFlow() {
-  const total = state.items.length + state.operations.length + (state.sales || []).length + state.recipes.length + state.aging.length;
+  const total =
+    state.items.length +
+    state.operations.length +
+    (state.sales || []).length +
+    state.recipes.length +
+    state.aging.length +
+    state.preserves.length +
+    state.preserveOperations.length +
+    state.preserveRecipes.length;
   if (total === 0) {
     toast("Данных пока нет.", "success", "check");
     return;
   }
   const ok = await confirmDialog({
     title: "Очистить все данные?",
-    text: `Будут удалены позиции (${state.items.length}), операции (${state.operations.length}), рецепты (${state.recipes.length}) и записи о выдержке (${state.aging.length}). Справочники и оформление сохранятся. Сначала экспортируйте резервную копию, если она нужна.`,
+    text: `Будут удалены алкогольные позиции (${state.items.length}), операции (${state.operations.length}), рецепты (${state.recipes.length}), выдержки (${state.aging.length}), запасы (${state.preserves.length}), их журнал (${state.preserveOperations.length}) и рецепты запасов (${state.preserveRecipes.length}). Справочники и оформление сохранятся. Сначала экспортируйте резервную копию, если она нужна.`,
     confirmLabel: "Удалить всё",
     danger: true
   });
@@ -4692,6 +6842,7 @@ async function clearAllFlow() {
 
 const actions = {
   "go-tab": (element) => switchTab(element.dataset.tab),
+  "set-workspace": (element) => setWorkspace(element.dataset.workspace),
   "report-metric": (element) => {
     ui.reportMetric = element.dataset.metric === "volume" ? "volume" : "value";
     render();
@@ -4734,6 +6885,21 @@ const actions = {
     ui.journalFilter = "all";
     render();
   },
+  "filter-preserve-status": (element) => {
+    ui.preserveStatusFilter = element.dataset.status || "all";
+    render();
+  },
+  "filter-preserve-journal": (element) => {
+    ui.preserveJournalFilter = element.dataset.filter || "all";
+    render();
+  },
+  "reset-preserve-filters": () => {
+    ui.preserveSearch = "";
+    ui.preserveTypeFilter = "all";
+    ui.preserveLocationFilter = "all";
+    ui.preserveStatusFilter = "all";
+    render();
+  },
   "add-item": () => openItemForm(),
   "open-item": (element) => openItemDetail(element.dataset.id),
   "item-menu": (element) => openItemMenu(element.dataset.id),
@@ -4771,10 +6937,46 @@ const actions = {
   },
   "delete-aging": (element) => deleteAgingFlow(element.dataset.id),
   "aging-ics": (element) => exportAgingIcs(element.dataset.id),
+  "add-preserve": () => openPreserveForm(),
+  "add-preserve-recipe": () => openPreserveRecipeForm(),
+  "open-preserve-recipe": (element) => openPreserveRecipe(element.dataset.id),
+  "edit-preserve-recipe": (element) => {
+    const recipe = state.preserveRecipes.find((candidate) => candidate.id === element.dataset.id);
+    if (recipe) openPreserveRecipeForm(recipe);
+  },
+  "delete-preserve-recipe": (element) => deletePreserveRecipeFlow(element.dataset.id),
+  "preserve-report-metric": (element) => {
+    ui.preserveReportMetric = element.dataset.metric === "volume" ? "volume" : "qty";
+    render();
+  },
+  "preserve-report-status": (element) => openPreserveFromReport({ status: element.dataset.status || "all" }),
+  "preserve-report-type": (element) => openPreserveFromReport({ type: element.dataset.type || "all" }),
+  "preserve-report-location": (element) => openPreserveFromReport({ location: element.dataset.location || "all" }),
+  "open-preserve": (element) => openPreserveDetail(element.dataset.id),
+  "preserve-menu": (element) => openPreserveMenu(element.dataset.id),
+  "preserve-op": (element) => openPreserveOperationModal(element.dataset.id, element.dataset.op),
+  "preserve-quick-out": (element) => openPreserveOperationModal(element.dataset.id, "out"),
+  "preserve-transfer": (element) => openPreserveTransferModal(element.dataset.id),
+  "edit-preserve": (element) => {
+    const entry = state.preserves.find((candidate) => candidate.id === element.dataset.id);
+    if (entry) openPreserveForm(entry);
+  },
+  "delete-preserve": (element) => deletePreserveFlow(element.dataset.id),
+  "open-preserve-sort": () => openPreserveSort(),
+  "set-preserve-sort": (element) => {
+    const sort = element.dataset.sort;
+    if (!Object.prototype.hasOwnProperty.call(PRESERVE_SORTS, sort)) return;
+    ui.preserveSort = sort;
+    if (activeModal) closeModal();
+    render();
+  },
+  "undo-preserve-operation": (element) => undoPreserveOperationFlow(element.dataset.id),
+  "redo-preserve-operation": (element) => redoPreserveOperationFlow(element.dataset.id),
   "open-settings": () => openSettings(),
   "open-directories": () => switchTab("directories"),
   "open-directory": (element) => openDirectoryEditor(element.dataset.dir),
   "open-inventory-export": () => openInventoryExport(),
+  "open-preserve-export": () => openPreserveExport(),
   "open-inventory-sort": () => openInventorySort(),
   "set-inventory-sort": (element) => {
     const sort = element.dataset.sort;
@@ -4794,6 +6996,18 @@ const actions = {
   "export-inventory-csv": () => {
     if (activeModal) closeModal();
     exportInventoryCsv();
+  },
+  "export-preserve-png": () => {
+    if (activeModal) closeModal();
+    exportPreservesPng();
+  },
+  "export-preserve-pdf": () => {
+    if (activeModal) closeModal();
+    exportPreservesPdf();
+  },
+  "export-preserve-csv": () => {
+    if (activeModal) closeModal();
+    exportPreservesCsv();
   },
   "export-prices-png": () => exportPricesPng(),
   "export-prices-pdf": () => exportPricesPdf(),
@@ -4855,6 +7069,10 @@ function wireEvents() {
       ui.search = target.value;
       const results = document.getElementById("inventory-results");
       if (results) results.innerHTML = renderInventoryList();
+    } else if (target && target.id === "preserve-search") {
+      ui.preserveSearch = target.value;
+      const results = document.getElementById("preserve-results");
+      if (results) results.innerHTML = renderPreserveList();
     }
   });
   view.addEventListener("change", (event) => {
@@ -4865,6 +7083,12 @@ function wireEvents() {
       render();
     } else if (target.id === "filter-storage") {
       ui.storageFilter = target.value || "all";
+      render();
+    } else if (target.id === "filter-preserve-type") {
+      ui.preserveTypeFilter = target.value || "all";
+      render();
+    } else if (target.id === "filter-preserve-location") {
+      ui.preserveLocationFilter = target.value || "all";
       render();
     }
   });

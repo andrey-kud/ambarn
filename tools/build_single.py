@@ -1,4 +1,4 @@
-"""Build the hosted self-contained index.html and the offline PC file ambarn.html."""
+"""Build the hosted self-contained index.html and the offline PC file ambar.html."""
 from pathlib import Path
 import base64
 import re
@@ -70,10 +70,10 @@ def main() -> int:
         count=1,
     )
     single = single.replace('<html lang="ru" data-theme="light">', '<html lang="ru" data-theme="light" data-single-file="true">', 1)
-    (ROOT / "ambarn.html").write_text(single, encoding="utf-8", newline="\n")
+    (ROOT / "ambar.html").write_text(single, encoding="utf-8", newline="\n")
 
     print(f"index.html: {len(hosted.encode('utf-8')):,} bytes (self-contained hosted PWA shell)")
-    print(f"ambarn.html: {len(single.encode('utf-8')):,} bytes (single offline file for PC)")
+    print(f"ambar.html: {len(single.encode('utf-8')):,} bytes (single offline file for PC)")
     return 0
 
 

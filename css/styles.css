@@ -1,4 +1,4 @@
-/* Ambarn v3 - neutral liquid glass, #870047 accent, Bit Cell headings. */
+/* Ambar v3 - neutral liquid glass, #870047 accent, Bit Cell headings. */
 
 @font-face {
   font-family: "Bit Cell";
@@ -2961,6 +2961,27 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   -webkit-overflow-scrolling: touch;
 }
 
+.sheet-footer {
+  flex-shrink: 0;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--sheet-grad);
+  box-shadow: 0 -10px 22px rgba(15, 23, 42, 0.06);
+}
+
+.sheet-footer .form-actions {
+  margin-top: 0;
+}
+
+.sheet-footer .form-error {
+  margin-bottom: 8px;
+}
+
+.dir-add-button {
+  min-height: 48px;
+  margin-bottom: 10px;
+}
+
 /* ---------- Toast ---------- */
 
 .toast-root {
@@ -4928,6 +4949,160 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
   line-height: 1.35;
 }
 
+/* ---------- Workspace switch: alcohol / preserves ---------- */
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+}
+
+.topbar > .brand {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.topbar > .topbar-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.workspace-switch {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.workspace-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.workspace-option svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.workspace-option:active {
+  transform: scale(0.98);
+}
+
+.workspace-option:hover {
+  color: var(--text);
+}
+
+.workspace-option.is-active {
+  background: var(--accent-grad);
+  box-shadow: 0 4px 10px rgba(135, 0, 71, 0.2);
+  color: var(--accent-contrast);
+}
+
+/* ---------- Preserves (cellar) ---------- */
+
+.preserve-expiry {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.preserve-expiry.status-expired {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.preserve-expiry.status-soon {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.preserve-expiry.status-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.preserve-expiry.status-none {
+  color: var(--muted-2);
+}
+
+.preserve-note {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preserve-status-chips {
+  margin-top: 9px;
+}
+
+.preserve-group {
+  margin-top: 16px;
+}
+
+.preserve-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 2px 8px;
+}
+
+.preserve-group-head h3 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+
+.preserve-group-head span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.preserve-group.status-expired .preserve-group-head h3 {
+  color: var(--danger);
+}
+
+.preserve-group.status-soon .preserve-group-head h3 {
+  color: var(--warning);
+}
+
 /* Bit Cell glyphs occupy only the upper part of the em box. Keep their line boxes
    proportional to the visible pixel shapes instead of the oversized font metrics. */
 .brand-text h1,
@@ -4960,4 +5135,49 @@ html[data-theme="dark"] .kpi-blush .kpi-icon {
 .price-name,
 .price-liter {
   line-height: 0.9;
+}
+
+/* ---------- Instruction ---------- */
+
+.kind-chip {
+  gap: 5px;
+}
+
+.instruction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.instruction-card {
+  gap: 10px;
+}
+
+.instruction-card p,
+.instruction-card li {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.instruction-card ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.instruction-card li + li {
+  margin-top: 5px;
+}
+
+.instruction-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 340px) {
+  .tab {
+    font-size: 8px;
+  }
 }

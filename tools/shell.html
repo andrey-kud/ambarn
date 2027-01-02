@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Амбар — запасы, отчёты и калькуляторы</title>
+    <title>Амбар — напитки, домашние запасы и отчёты</title>
     <meta
       name="description"
-      content="Офлайн-учёт продуктов и сырья для домашней винокурни: вкусы и ингредиенты, поиск по вкусам, цена за литр, продажи, отчёты, справочники, калькуляторы, рецепты, выдержка с указанием тары, автоматический прайс-лист и экспорт запасов в PNG, PDF и таблицу."
+      content="Офлайн-учёт напитков и домашних запасов: два режима, запасы, отчёты, сроки, журнал, справочники, калькуляторы, рецепты, выдержка, прайс-лист и экспорт в PNG, PDF и CSV."
     />
     <meta name="theme-color" content="#f7f7f8" id="theme-color-meta" />
     <meta name="color-scheme" content="light dark" />
@@ -18,23 +18,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content="Амбар" />
-    <meta property="og:title" content="Амбар — запасы, отчёты и калькуляторы" />
+    <meta property="og:title" content="Амбар — напитки, домашние запасы и отчёты" />
     <meta
       property="og:description"
-      content="Учёт домашних напитков и сырья: запасы, отчёты, журнал, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт в PNG, PDF и таблицу."
+      content="Учёт домашних напитков и запасов в подвале: два режима, отчёты, сроки, журнал, справочники, калькуляторы, рецепты, выдержка и экспорт в PNG, PDF и CSV."
     />
-    <meta property="og:url" content="https://andrey-kud.github.io/ambarn/" />
-    <meta property="og:image" content="https://andrey-kud.github.io/ambarn/docs/social-preview.png" />
+    <meta property="og:url" content="https://andrey-kud.github.io/ambar/" />
+    <meta property="og:image" content="https://andrey-kud.github.io/ambar/docs/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Белая пиксельная буква А на фирменном фоне «Амбара»" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Амбар — запасы, отчёты и калькуляторы" />
+    <meta name="twitter:title" content="Амбар — напитки, домашние запасы и отчёты" />
     <meta
       name="twitter:description"
-      content="Учёт домашних напитков и сырья: запасы, отчёты, журнал, калькуляторы, рецепты, выдержка, автоматический прайс-лист и экспорт в PNG, PDF и таблицу."
+      content="Учёт домашних напитков и запасов в подвале: два режима, отчёты, сроки, журнал, справочники, калькуляторы, рецепты, выдержка и экспорт в PNG, PDF и CSV."
     />
-    <meta name="twitter:image" content="https://andrey-kud.github.io/ambarn/docs/social-preview.png" />
+    <meta name="twitter:image" content="https://andrey-kud.github.io/ambar/docs/social-preview.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
@@ -47,7 +47,7 @@
         <div class="brand" aria-label="Амбар">
           <span class="brand-mark" aria-hidden="true"><img src="icons/icon-64.png" alt=""></span>
           <div class="brand-text">
-            <h1 id="view-title">Запасы</h1>
+            <h1 id="view-title">Амбар</h1>
             <p id="view-subtitle">Учёт в одном месте</p>
           </div>
         </div>
@@ -55,6 +55,7 @@
           <button class="icon-btn" id="theme-toggle" type="button" aria-label="Сменить тему"></button>
           <button class="icon-btn" id="settings-btn" type="button" aria-label="Настройки и резервные копии"></button>
         </div>
+        <div class="workspace-switch" id="workspace-switch" role="group" aria-label="Режим учёта"></div>
       </header>
 
       <main class="view" id="view" tabindex="-1"></main>

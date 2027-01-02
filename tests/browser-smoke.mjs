@@ -53,7 +53,7 @@ const submit = (formSelector) =>
   evaluate(
     `(() => { const form = document.querySelector(${JSON.stringify(formSelector)}); if (!form) throw new Error("Нет формы"); form.querySelector('button[type="submit"]').click(); return true; })()`
   );
-const stored = () => evaluate("JSON.parse(localStorage.getItem('ambarn.v1') || 'null')");
+const stored = () => evaluate("JSON.parse(localStorage.getItem('ambar.v1') || 'null')");
 const textOf = (selector) =>
   evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent?.replace(/\\s+/g, " ").trim() || ""`);
 const waitClosed = () => waitFor("!document.querySelector('.modal-overlay')");
@@ -183,14 +183,14 @@ const installCanvasTextProbe = () =>
   evaluate(`(() => {
     window.__exportTexts = [];
     window.__exportFonts = [];
-    if (!CanvasRenderingContext2D.prototype.fillText.__ambarnProbe) {
+    if (!CanvasRenderingContext2D.prototype.fillText.__ambarProbe) {
       const original = CanvasRenderingContext2D.prototype.fillText;
       const wrapped = function (text, ...args) {
         window.__exportTexts.push(String(text));
         window.__exportFonts.push(this.font);
         return original.call(this, text, ...args);
       };
-      wrapped.__ambarnProbe = true;
+      wrapped.__ambarProbe = true;
       CanvasRenderingContext2D.prototype.fillText = wrapped;
     }
     return true;
@@ -215,10 +215,11 @@ await waitFor("document.querySelector('.inv-summary') && document.querySelector(
 await sleep(400);
 
 assert.equal(await evaluate("document.documentElement.dataset.theme"), "light");
+assert.equal(await evaluate("document.querySelector('#view-title').textContent"), "Амбар");
 assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 5);
 assert.deepEqual(
   await evaluate("[...document.querySelectorAll('#tabbar .tab-label')].map((el) => el.textContent.trim())"),
-  ["Запасы", "Отчёты", "Журнал", "Выдержка", "Прочее"]
+  ["Ассортимент", "Отчёты", "Журнал", "Выдержка", "Прочее"]
 );
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await evaluate("Boolean(document.querySelector('.brand-mark img')) && document.querySelector('.brand-mark img').naturalWidth > 0"), true);
@@ -257,19 +258,29 @@ assert.ok(
 );
 const socialPreview = await evaluate(`fetch('docs/social-preview.png', { cache: 'no-store' }).then((res) => res.ok && res.headers.get('content-type')).catch(() => '')`);
 assert.equal(socialPreview, "image/png");
-log("1. v2.4.3 shell: five-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
+log("1. v2.5.0 shell: five-item bottom navigation, accent #870047, Bit Cell metrics, lowercase й and social preview");
 await prepareScreenshot("01-inventory-empty.png");
 
 // ---------- Directory icons and colors ----------
 
 await switchTab("more");
-await waitFor("document.querySelectorAll('.more-row').length === 5");
+await waitFor("document.querySelectorAll('.more-row').length === 6");
 assert.deepEqual(
   await evaluate("[...document.querySelectorAll('.more-title')].map((el) => el.textContent.trim())"),
-  ["Справочники", "Расчёт", "Рецепты", "Прайс-лист", "Настройки"]
+  ["Справочники", "Расчёт", "Рецепты", "Прайс-лист", "Инструкция", "Настройки"]
 );
 assert.ok((await evaluate("getComputedStyle(document.querySelector('.more-title')).fontFamily")).includes("Bit Cell"));
 await prepareScreenshot("02-more.png");
+await click('#view [data-action="go-tab"][data-tab="instruction"]');
+await waitFor("document.querySelectorAll('.instruction-card').length === 5");
+assert.ok((await textOf("#view")).includes("Два режима"));
+assert.ok((await textOf("#view")).includes("PDF-инструкции версии 2.5.0"));
+assert.equal(await evaluate("document.querySelector('#tabbar .tab.is-active')?.dataset.tab"), "more");
+assert.ok(await evaluate("Boolean(document.querySelector('#view .back-link[data-tab=\"more\"]'))"));
+assert.ok(await evaluate("Boolean(document.querySelector('#view a[href=\"docs/ambar-instrukciya.pdf\"]'))"));
+await prepareScreenshot("02-instruction.png");
+await click("#view .back-link");
+await waitFor("document.querySelectorAll('.more-row').length === 6");
 await click('[data-action="go-tab"][data-tab="directories"]');
 await waitFor("document.querySelector('.directories-page')");
 assert.ok(await evaluate("Boolean(document.querySelector('.back-link'))"), "у страницы справочников должна быть кнопка возврата");
@@ -277,16 +288,62 @@ assert.equal(await evaluate("document.querySelector('#tabbar .tab.is-active')?.d
 await prepareScreenshot("02-directories.png");
 await click('[data-action="open-directory"][data-dir="product"]');
 await waitFor("document.querySelector('.dir-editor')");
-await setValue('#dir-add-form [name="dirName"]', "Тестовый бренди");
-await submit("#dir-add-form");
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).directories.product.some((e) => e.name === 'Тестовый бренди')");
+assert.equal(await evaluate("Boolean(document.querySelector('#dir-add-form'))"), false, "строка добавления убрана из перечня");
+assert.ok(await evaluate("Boolean(document.querySelector('[data-dir-add-open]'))"));
+await click("[data-dir-add-open]");
+await waitFor("document.querySelector('.modal-overlay.is-open #dir-new-name') && document.querySelector('#dir-add-editor')");
+assert.equal(await evaluate("document.querySelector('.modal-overlay.is-open [data-add-icon].is-active')?.dataset.addIcon"), "bottle");
+assert.equal(await evaluate("document.querySelector('.modal-overlay.is-open [data-add-color].is-active')?.dataset.addColor"), "#fbc02d");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('#dir-add-editor .field-label')].map((el) => el.textContent.trim())"),
+  ["Название", "Цвет", "Иконка"]
+);
+assert.equal(
+  await evaluate(`(() => {
+    const buttons = ["dir-add-cancel", "dir-add-save"].map((id) => document.getElementById(id)?.getBoundingClientRect());
+    return buttons.every((rect) => rect && rect.width > 0 && rect.top >= 0 && rect.bottom <= innerHeight);
+  })()`),
+  true,
+  "кнопки «Назад» и «Сохранить» должны быть видны без прокрутки"
+);
+await setValue("#dir-new-name", "Тестовый бренди");
+await prepareScreenshot("02-directory-add.png");
+await click("#dir-add-save");
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).directories.product.some((e) => e.name === 'Тестовый бренди')");
+await waitFor("document.querySelector('.modal-overlay.is-open .dir-editor')");
 let state = await stored();
 const addedDir = state.directories.product.find((entry) => entry.name === "Тестовый бренди");
 assert.ok(addedDir?.icon && addedDir.color);
+assert.equal(addedDir.icon, "bottle");
+assert.equal(addedDir.color, "#fbc02d");
 await click(`[data-dir-style="${addedDir.id}"]`);
-await waitFor("document.querySelector('.style-editor')");
-assert.equal(await evaluate("document.querySelectorAll('.icon-choice').length"), 27);
+await waitFor("document.querySelector('.modal-overlay.is-open .style-editor')");
+await sleep(320);
+assert.equal(await evaluate("document.querySelectorAll('.icon-choice').length"), 69);
+assert.deepEqual(
+  await evaluate(`(() => {
+    const label = (key) => document.querySelector('.icon-choice[data-style-icon="' + key + '"]')?.getAttribute('aria-label');
+    return ["pig", "cow", "ram", "turkey", "chicken", "meat_steak", "fish_steak", "fish", "sausage", "mushroom", "plastic_bottle", "jar"].map(label);
+  })()`),
+  ["Свинья", "Корова", "Баран", "Индейка", "Курица", "Мясной стейк", "Рыбный стейк", "Рыба", "Колбаса", "Гриб", "Пластиковая бутылка", "Банка"]
+);
+assert.deepEqual(
+  await evaluate(`["lemon", "pepper", "pomegranate", "blackberry", "meat", "poultry"].filter((key) => document.querySelector('.icon-choice[data-style-icon="' + key + '"]'))`),
+  []
+);
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('.style-editor .field-label')].map((el) => el.textContent.trim())"),
+  ["Цвет", "Иконка"]
+);
 assert.equal(await evaluate("document.querySelectorAll('.color-swatch').length"), 12);
+const styleButtonsVisible = () =>
+  evaluate(`["style-cancel", "style-save"].every((id) => {
+    const rect = document.getElementById(id)?.getBoundingClientRect();
+    return rect && rect.width > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+  })`);
+assert.equal(await styleButtonsVisible(), true, "кнопки редактора должны быть видны без прокрутки");
+await evaluate("document.querySelector('.modal-overlay.is-open .sheet-body').scrollTop = 1200");
+assert.equal(await styleButtonsVisible(), true, "кнопки редактора должны оставаться видимыми при прокрутке иконок");
 await click('[data-style-icon="star"]');
 await click('[data-style-color="#1e88e5"]');
 await prepareScreenshot("02-directory-style.png");
@@ -320,10 +377,10 @@ assert.ok(backupIcons.importPath.includes("M12 3v12"), "иконка импор�
 log("1a. Иконки экспорта и импорта исправлены: экспорт — стрелка наружу, импорт — внутрь");
 await click('[data-action="load-demo"]');
 await waitClosed();
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 10");
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).items.length === 10");
 await sleep(450);
 state = await stored();
-assert.equal(state.version, 5);
+assert.equal(state.version, 6);
 assert.equal(state.sales.length, 3);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
 assert.equal(await textOf(".summary-item:nth-child(1) strong"), "10");
@@ -373,6 +430,274 @@ await setValue("#inventory-search", "");
 await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 10");
 log("3a. Поиск в запасах находит напитки по вкусам и ингредиентам (например, «Шпанка» → Вишнёвая настойка)");
 
+// ---------- Preserves workspace ----------
+
+const openPreserveRow = async (name) => {
+  const clicked = await evaluate(
+    `(() => {
+      const row = [...document.querySelectorAll('.swipe-item')].find((node) => node.querySelector('.item-name')?.textContent.trim() === ${JSON.stringify(name)});
+      if (!row) return false;
+      row.querySelector('.item-card-main').click();
+      return true;
+    })()`,
+    { userGesture: true }
+  );
+  assert.equal(clicked, true, `Не найден запас «${name}»`);
+  await waitFor("document.querySelector('.modal-overlay.is-open')");
+  await sleep(260);
+};
+
+await click('#workspace-switch [data-workspace="preserves"]');
+await waitFor("document.querySelector('.workspace-option.is-active')?.dataset.workspace === 'preserves'");
+await sleep(260);
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('#tabbar .tab-label')].map((el) => el.textContent.trim())"),
+  ["Ассортимент", "Отчёты", "Сроки", "Журнал", "Прочее"]
+);
+assert.equal(await evaluate("document.querySelector('#view-title').textContent"), "Амбар");
+assert.equal(await textOf(".page-title"), "Ассортимент");
+assert.equal(await evaluate("document.querySelectorAll('#view .preserve-card').length"), 5);
+assert.equal(await textOf(".inv-summary .summary-item:nth-child(1) strong"), "5");
+assert.equal(await textOf(".inv-summary .summary-item:nth-child(2) strong"), "22 шт");
+assert.equal(await textOf(".inv-summary .summary-item:nth-child(3) strong"), "38,5 л");
+assert.equal(await textOf(".inv-summary .summary-item:nth-child(4) strong"), "1");
+await prepareScreenshot("03b-preserves.png");
+
+await openPreserveRow("Варенье вишнёвое");
+const preserveDetailProbe = await evaluate(`(() => {
+  const hero = document.querySelector('.modal-overlay.is-open .detail-hero');
+  const values = [...hero.querySelectorAll('.detail-value')];
+  return {
+    metrics: values.length,
+    text: document.querySelector('.modal-overlay.is-open .sheet-body').innerText.replace(/\\s+/g, ' '),
+    overflow: values.some((el) => el.scrollWidth > el.clientWidth + 1)
+  };
+})()`);
+assert.equal(preserveDetailProbe.metrics, 2, "в карточке запаса две крупные метрики: количество и объём");
+assert.equal(preserveDetailProbe.overflow, false, "дата срока не должна вылезать из карточки");
+assert.ok(preserveDetailProbe.text.includes("Годен до"));
+assert.ok(preserveDetailProbe.text.includes("Срок хранения 24 мес."));
+await prepareScreenshot("03c-preserve-detail.png");
+await click(".modal-overlay.is-open .sheet-close");
+await waitClosed();
+
+await click('#view [data-action="add-preserve"]');
+await waitFor("document.querySelector('#preserve-form')");
+await setValue('#preserve-form input[name="name"]', "Браузерная тушёнка");
+await setValue('#preserve-form select[name="typeId"]', "preserve_meat");
+await setValue('#preserve-form select[name="container"]', "can");
+await setValue('#preserve-form input[name="containerVolumeL"]', "0.338");
+await setValue('#preserve-form input[name="qty"]', "3");
+await setValue('#preserve-form input[name="madeDate"]', "2026-09-01");
+await setValue('#preserve-form input[name="shelfLifeMonths"]', "24");
+await setValue('#preserve-form select[name="locationId"]', "loc_cellar");
+await setValue('#preserve-form textarea[name="notes"]', "Проверка версии 2.5.0");
+await submit("#preserve-form");
+await waitClosed();
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).preserves.length === 6");
+state = await stored();
+const browserPreserve = state.preserves.find((entry) => entry.name === "Браузерная тушёнка");
+assert.ok(browserPreserve);
+assert.equal(browserPreserve.qty, 3);
+assert.equal(browserPreserve.containerVolumeL, 0.338);
+assert.equal(browserPreserve.typeId, "preserve_meat");
+assert.equal(browserPreserve.container, "can");
+assert.equal(browserPreserve.locationId, "loc_cellar");
+assert.equal(state.preserveOperations.length, 7);
+assert.equal(state.preserveOperations[0].type, "in");
+assert.equal(state.settings.workspace, "preserves");
+
+await openPreserveRow("Браузерная тушёнка");
+await click('.modal-overlay.is-open [data-action="preserve-op"][data-op="out"]');
+await waitFor("document.querySelector('#preserve-operation-form')");
+await setValue('#preserve-operation-form input[name="amount"]', "1");
+await setValue('#preserve-operation-form input[name="note"]', "Проверка списания");
+await submit("#preserve-operation-form");
+await waitClosed();
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).preserves.find((entry) => entry.name === 'Браузерная тушёнка')?.qty === 2");
+state = await stored();
+assert.equal(state.preserves.find((entry) => entry.id === browserPreserve.id).qty, 2);
+assert.equal(state.preserveOperations.length, 8);
+assert.equal(state.preserveOperations[0].type, "out");
+assert.equal(state.preserveOperations[0].after, 2);
+
+await switchTab("preserveJournal");
+await waitFor("document.querySelectorAll('.journal-card').length === 8");
+const preservedOutOp = (await stored()).preserveOperations[0];
+assert.equal(preservedOutOp.type, "out");
+assert.ok((await textOf(".journal-card")).includes("Браузерная тушёнка"));
+await prepareScreenshot("03d-preserve-journal.png");
+await click(`.journal-card [data-action="undo-preserve-operation"][data-id="${preservedOutOp.id}"]`);
+await waitFor(`JSON.parse(localStorage.getItem('ambar.v1')).preserves.find((entry) => entry.id === ${JSON.stringify(browserPreserve.id)})?.qty === 3`);
+state = await stored();
+assert.equal(state.preserveOperations.find((operation) => operation.id === preservedOutOp.id).meta.undone, true);
+await click(`.journal-card [data-action="redo-preserve-operation"][data-id="${preservedOutOp.id}"]`);
+await waitFor(`JSON.parse(localStorage.getItem('ambar.v1')).preserves.find((entry) => entry.id === ${JSON.stringify(browserPreserve.id)})?.qty === 2`);
+state = await stored();
+assert.equal(state.preserveOperations.find((operation) => operation.id === preservedOutOp.id).meta?.undone, undefined);
+
+await switchTab("preserveSchedule");
+await waitFor("document.querySelector('.preserve-group-head')");
+const preserveGroups = await evaluate("[...document.querySelectorAll('.preserve-group-head h3')].map((el) => el.textContent.trim())");
+assert.ok(preserveGroups.includes("Скоро истекает"));
+assert.ok(preserveGroups.includes("В порядке"));
+
+await switchTab("preserveReports");
+await waitFor("document.querySelectorAll('.chart-card').length === 4");
+assert.equal(await evaluate("document.querySelector('#view-title').textContent"), "Амбар");
+assert.equal(await evaluate("document.querySelectorAll('.kpi-card').length"), 4);
+assert.equal(await evaluate("document.querySelectorAll('.cat-kpi').length"), 4);
+const preserveReportText = await textOf("#view");
+assert.ok(preserveReportText.includes("Запасы по видам"));
+assert.ok(preserveReportText.includes("Где хранятся запасы"));
+assert.ok(preserveReportText.includes("Сроки годности"));
+assert.ok(preserveReportText.includes("Тара"));
+assert.ok((await evaluate("document.querySelector('.donut-legend').innerText")).includes("Мясные"));
+await click('[data-action="preserve-report-metric"][data-metric="volume"]');
+await waitFor("document.querySelector('[data-action=\"preserve-report-metric\"][data-metric=\"volume\"]')?.classList.contains('is-active')");
+assert.ok((await textOf(".chart-sub")).includes("Объём заготовок"));
+await prepareScreenshot("03e-preserve-reports.png");
+
+await click('#tabbar [data-tab="preserves"]');
+await waitFor("document.querySelectorAll('#view .preserve-card').length === 6");
+await click('#view [data-action="open-preserve-export"]');
+await waitFor("document.querySelectorAll('.export-choice').length === 3");
+assert.equal(await evaluate("document.querySelectorAll('.export-choice').length"), 3);
+assert.equal(await textOf(".sheet-title"), "Экспорт ассортимента в подвале");
+await prepareScreenshot("03f-preserve-export.png");
+await click('[data-action="export-preserve-csv"]');
+await waitClosed();
+const preserveCsvPath = await waitForDownload("ambar-zapasy-v-podvale-", 8000, ".csv");
+const preserveCsvRows = parseCsv(await fs.readFile(preserveCsvPath, "utf8"));
+assert.equal(preserveCsvRows[0][2], "Вид запаса");
+assert.equal(preserveCsvRows[0][3], "Тара");
+assert.equal(preserveCsvRows.length, 7);
+assert.ok(preserveCsvRows.some((row) => row[1] === "Браузерная тушёнка" && row[2] === "Мясные" && row[3] === "Жестяная банка"));
+
+await click('#view [data-action="open-preserve-export"]');
+await waitFor("document.querySelectorAll('.export-choice').length === 3");
+await installCanvasTextProbe();
+await click('[data-action="export-preserve-png"]');
+await waitClosed();
+const preservePngPath = await waitForDownload("ambar-zapasy-v-podvale-", 8000, ".png");
+const preservePng = await fs.readFile(preservePngPath);
+assertPngSignature(preservePng);
+assert.ok(pngSizeOf(preservePng).width >= 900);
+assert.ok(pngSizeOf(preservePng).height > 600);
+const preserveProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
+assert.ok(preserveProbe.texts.includes("Ассортимент"));
+assert.equal(preserveProbe.texts.includes("Запасы"), false, "в заголовке экспорта не должно быть старого названия страницы");
+
+await click('#view [data-action="open-preserve-export"]');
+await waitFor("document.querySelectorAll('.export-choice').length === 3");
+await click('[data-action="export-preserve-pdf"]');
+await waitClosed();
+const preservePdfPath = await waitForDownload("ambar-zapasy-v-podvale-", 8000, ".pdf");
+const preservePdf = await fs.readFile(preservePdfPath);
+assert.equal(preservePdf.subarray(0, 5).toString(), "%PDF-");
+assert.ok(pdfPageCount(preservePdf) >= 1);
+assertPdfHasRenderedPages(preservePdf);
+
+await switchTab("preserveMore");
+await waitFor("document.querySelectorAll('.more-row').length === 4");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('.more-title')].map((el) => el.textContent.trim())"),
+  ["Справочники", "Рецепты", "Инструкция", "Настройки"]
+);
+await prepareScreenshot("03g-preserve-more.png");
+await click('#view [data-action="go-tab"][data-tab="preserveRecipes"]');
+await waitFor("document.querySelectorAll('.recipe-card').length === 3");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('.recipe-name')].map((el) => el.textContent.trim()).sort()"),
+  ["Огурцы солёные", "Сок яблочный", "Тушёнка говяжья"]
+);
+await click('#view [data-action="add-preserve-recipe"]');
+await waitFor("document.querySelector('.modal-overlay.is-open #preserve-recipe-form')");
+await sleep(320);
+assert.equal(
+  await evaluate(`(() => {
+    const rect = document.getElementById("preserve-recipe-save")?.getBoundingClientRect();
+    return Boolean(rect && rect.width > 0 && rect.top >= 0 && rect.bottom <= innerHeight);
+  })()`),
+  true,
+  "кнопка сохранения рецепта должна быть видна без прокрутки"
+);
+await setValue('#preserve-recipe-form input[name="name"]', "Проверочный компот");
+await setValue('#preserve-recipe-form select[name="typeId"]', "preserve_compote");
+await setValue('#preserve-recipe-form input[name="outputQty"]', "3");
+await setValue('#preserve-recipe-form select[name="outputUnit"]', "шт");
+await setValue('#preserve-recipe-form input[name="ingredientName"]', "Яблоки");
+await setValue('#preserve-recipe-form input[name="ingredientQty"]', "2");
+await setValue('#preserve-recipe-form select[name="ingredientUnit"]', "кг");
+await setValue('#preserve-recipe-form textarea[name="steps"]', "Проверить и закатать.");
+await click("#preserve-recipe-save");
+await waitClosed();
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).preserveRecipes.length === 4");
+state = await stored();
+const browserRecipe = state.preserveRecipes.find((recipe) => recipe.name === "Проверочный компот");
+assert.ok(browserRecipe);
+assert.equal(browserRecipe.typeId, "preserve_compote");
+assert.equal(browserRecipe.outputQty, 3);
+assert.equal(browserRecipe.outputUnit, "шт");
+assert.deepEqual(browserRecipe.ingredients, [{ name: "Яблоки", qty: 2, unit: "кг" }]);
+assert.ok((await textOf("#view")).includes("Проверочный компот"));
+assert.equal(await evaluate("document.querySelectorAll('.recipe-card').length"), 4);
+const recipeOpened = await evaluate(
+  `(() => {
+    const card = [...document.querySelectorAll('.recipe-card')].find((node) => node.querySelector('.recipe-name')?.textContent.trim() === 'Проверочный компот');
+    if (!card) return false;
+    card.click();
+    return true;
+  })()`,
+  { userGesture: true }
+);
+assert.equal(recipeOpened, true);
+await waitFor("document.querySelector('.modal-overlay.is-open')");
+assert.ok((await evaluate("document.querySelector('.modal-overlay.is-open .sheet-body').innerText")).includes("Яблоки"));
+assert.ok((await evaluate("document.querySelector('.modal-overlay.is-open .sheet-body').innerText")).includes("Проверить и закатать."));
+await prepareScreenshot("03h-preserve-recipe.png");
+await click(".modal-overlay.is-open .sheet-close");
+await waitClosed();
+await click('#view .back-link');
+await waitFor("document.querySelectorAll('.more-row').length === 4");
+
+await click('#view [data-action="go-tab"][data-tab="instruction"]');
+await waitFor("document.querySelectorAll('.instruction-card').length === 5");
+assert.equal(await evaluate("document.querySelector('#tabbar .tab.is-active')?.dataset.tab"), "preserveMore");
+assert.ok(await evaluate("Boolean(document.querySelector('#view .back-link[data-tab=\"preserveMore\"]'))"));
+assert.ok((await textOf("#view")).includes("Режим «Запасы»"));
+await prepareScreenshot("03i-preserve-instruction.png");
+await click('#view .back-link');
+await waitFor("document.querySelectorAll('.more-row').length === 4");
+
+await click('#view [data-action="go-tab"][data-tab="preserveDirectories"]');
+await waitFor("document.querySelector('.directories-page')");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('#view .setting-row .directory-row-main strong')].map((el) => el.textContent.trim())"),
+  ["Виды запасов", "Тара", "Места хранения"]
+);
+await click('#view [data-action="open-directory"][data-dir="preserveContainer"]');
+await waitFor("document.querySelectorAll('.modal-overlay.is-open .dir-input').length === 9");
+assert.ok(await evaluate("[...document.querySelectorAll('.modal-overlay.is-open .dir-input')].some((el) => el.value === 'Жестяная банка')"));
+await click(".modal-overlay.is-open .sheet-close");
+await waitClosed();
+await switchTab("preserves");
+await waitFor("document.querySelectorAll('#view .preserve-card').length === 6");
+
+await click('#workspace-switch [data-workspace="alcohol"]');
+await waitFor("document.querySelector('.workspace-option.is-active')?.dataset.workspace === 'alcohol'");
+await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 10");
+assert.deepEqual(
+  await evaluate("[...document.querySelectorAll('#tabbar .tab-label')].map((el) => el.textContent.trim())"),
+  ["Ассортимент", "Отчёты", "Журнал", "Выдержка", "Прочее"]
+);
+assert.equal(await textOf(".page-title"), "Ассортимент");
+state = await stored();
+assert.equal(state.items.length, 10);
+assert.equal(state.preserves.length, 6);
+assert.equal(state.settings.workspace, "alcohol");
+log("3e. Запасы: переключатель режимов, справочник тары, новые виды и иконки, отчёты, экспорт PNG/PDF/CSV, журнал с отменой и возвратом; данные алкоголя не изменились");
+
 // ---------- More → price list automatic data and exports ----------
 
 await switchTab("more");
@@ -391,7 +716,7 @@ await prepareScreenshot("04-prices.png");
 
 await installCanvasTextProbe();
 await click('[data-action="export-prices-png"]');
-const pricesPngPath = await waitForDownload("ambarn-price-list-", 20000, ".png");
+const pricesPngPath = await waitForDownload("ambar-price-list-", 20000, ".png");
 const pricesPng = await fs.readFile(pricesPngPath);
 assertPngSignature(pricesPng);
 assert.ok(pricesPng.length > 10000);
@@ -402,14 +727,14 @@ assert.ok(priceProbe.texts.some((text) => text.includes("Яблочный бре
 assert.equal(priceProbe.fonts.some((font) => font.includes("Bit Cell")), false, "прайс-лист в PNG должен быть без пиксельного шрифта");
 
 await click('[data-action="export-prices-pdf"]');
-const pricesPdfPath = await waitForDownload("ambarn-price-list-", 20000, ".pdf");
+const pricesPdfPath = await waitForDownload("ambar-price-list-", 20000, ".pdf");
 const pricesPdf = await fs.readFile(pricesPdfPath);
 assertPdfHasRenderedPages(pricesPdf);
 assert.ok(pricesPdf.length > 50000);
 assert.equal(pdfPageCount(pricesPdf), 1, "компактный прайс-лист должен помещаться на одну страницу PDF");
 
 await click('[data-action="export-prices-csv"]');
-const pricesCsvPath = await waitForDownload("ambarn-price-list-", 20000, ".csv");
+const pricesCsvPath = await waitForDownload("ambar-price-list-", 20000, ".csv");
 const pricesCsvRaw = await fs.readFile(pricesCsvPath, "utf8");
 assert.ok(pricesCsvRaw.startsWith("\ufeff"));
 const priceRows = parseCsv(pricesCsvRaw);
@@ -445,11 +770,12 @@ const openInventoryExport = async () => {
 };
 await installCanvasTextProbe();
 await openInventoryExport();
+assert.equal(await textOf(".sheet-title"), "Экспорт ассортимента");
 assert.ok((await textOf(".sheet-body")).includes("К выгрузке: 10 из 10"));
 assert.equal(await evaluate("document.querySelectorAll('.export-choice').length"), 3);
 await click('[data-action="export-inventory-png"]');
 await waitFor("!document.querySelector('.export-choices')");
-const stockPngPath = await waitForDownload("ambarn-zapasy-", 30000, ".png");
+const stockPngPath = await waitForDownload("ambar-zapasy-", 30000, ".png");
 const stockPng = await fs.readFile(stockPngPath);
 assertPngSignature(stockPng);
 assert.ok(stockPng.length > 15000);
@@ -457,7 +783,8 @@ assert.ok(pngSizeOf(stockPng).height <= 2600, "компактные запасы
 const stockPngLength = stockPng.length;
 const stockProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
 assert.equal(stockProbe.fonts.some((font) => font.includes("Bit Cell")), false, "выгрузка запасов PNG не должна использовать Bit Cell");
-assert.ok(stockProbe.texts.includes("Запасы"));
+assert.ok(stockProbe.texts.includes("Ассортимент"));
+assert.equal(stockProbe.texts.includes("Запасы"), false, "в заголовке экспорта не должно быть старого названия страницы");
 assert.ok(stockProbe.texts.includes("Позиции"));
 assert.ok(stockProbe.texts.includes("Стоимость запасов"));
 assert.ok(stockProbe.texts.includes("Абсолютный спирт"));
@@ -467,7 +794,7 @@ assert.ok(stockProbe.texts.some((text) => text.includes("Яблочный бре
 await openInventoryExport();
 await click('[data-action="export-inventory-pdf"]');
 await waitFor("!document.querySelector('.export-choices')");
-const stockPdfPath = await waitForDownload("ambarn-zapasy-", 30000, ".pdf");
+const stockPdfPath = await waitForDownload("ambar-zapasy-", 30000, ".pdf");
 const stockPdf = await fs.readFile(stockPdfPath);
 assertPdfHasRenderedPages(stockPdf);
 assert.ok(stockPdf.length > 50000);
@@ -478,7 +805,7 @@ assert.equal((await evaluate("window.__exportTexts")).includes("Продано")
 await openInventoryExport();
 await click('[data-action="export-inventory-csv"]');
 await waitFor("!document.querySelector('.export-choices')");
-const stockCsvPath = await waitForDownload("ambarn-zapasy-", 20000, ".csv");
+const stockCsvPath = await waitForDownload("ambar-zapasy-", 20000, ".csv");
 const stockCsvRaw = await fs.readFile(stockCsvPath, "utf8");
 assert.ok(stockCsvRaw.startsWith("\ufeff"));
 const stockRows = parseCsv(stockCsvRaw);
@@ -519,7 +846,7 @@ log("3c. Export запасов скрыт в неакцентной кнопке
 
 // ---------- Inventory exports respect kind and search filters ----------
 
-await clearDownloads("ambarn-zapasy-");
+await clearDownloads("ambar-zapasy-");
 await click('[data-action="filter-kind"][data-kind="raw"]');
 await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 4");
 await openInventoryExport();
@@ -528,18 +855,18 @@ assert.ok(filteredSheetText.includes("К выгрузке: 4 из 10"));
 assert.ok(filteredSheetText.includes("Только сырьё"));
 await click('[data-action="export-inventory-csv"]');
 await waitFor("!document.querySelector('.export-choices')");
-const rawCsvRaw = await fs.readFile(await waitForDownload("ambarn-zapasy-", 20000, ".csv"), "utf8");
+const rawCsvRaw = await fs.readFile(await waitForDownload("ambar-zapasy-", 20000, ".csv"), "utf8");
 const rawCsvRows = parseCsv(rawCsvRaw);
 assert.equal(rawCsvRows.length, 5);
 assert.equal(rawCsvRows.slice(1).every((row) => row[1] === "Сырьё"), true);
 assert.equal(rawCsvRows.some((row) => row[2] === "Яблочный бренди"), false);
 
-await clearDownloads("ambarn-zapasy-");
+await clearDownloads("ambar-zapasy-");
 await installCanvasTextProbe();
 await openInventoryExport();
 await click('[data-action="export-inventory-png"]');
 await waitFor("!document.querySelector('.export-choices')");
-const rawPng = await fs.readFile(await waitForDownload("ambarn-zapasy-", 30000, ".png"));
+const rawPng = await fs.readFile(await waitForDownload("ambar-zapasy-", 30000, ".png"));
 assertPngSignature(rawPng);
 assert.ok(rawPng.length < stockPngLength, "картинка только с сырьём должна быть меньше полной выгрузки");
 const rawProbe = await evaluate("({ texts: window.__exportTexts, fonts: window.__exportFonts })");
@@ -549,7 +876,7 @@ assert.equal(rawProbe.texts.includes("Продукты"), false);
 assert.equal(rawProbe.texts.some((text) => text.includes("Яблочный бренди")), false);
 assert.equal(rawProbe.fonts.some((font) => font.includes("Bit Cell")), false);
 
-await clearDownloads("ambarn-zapasy-");
+await clearDownloads("ambar-zapasy-");
 await setValue("#inventory-search", "Сахар");
 await waitFor("document.querySelectorAll('#inventory-results .item-card').length === 1");
 await openInventoryExport();
@@ -559,7 +886,7 @@ assert.ok(filteredSheetText.includes("Только сырьё"));
 assert.ok(filteredSheetText.includes("Поиск: «Сахар»"));
 await click('[data-action="export-inventory-csv"]');
 await waitFor("!document.querySelector('.export-choices')");
-const searchCsvRaw = await fs.readFile(await waitForDownload("ambarn-zapasy-", 20000, ".csv"), "utf8");
+const searchCsvRaw = await fs.readFile(await waitForDownload("ambar-zapasy-", 20000, ".csv"), "utf8");
 const searchCsvRows = parseCsv(searchCsvRaw);
 assert.equal(searchCsvRows.length, 2);
 assert.equal(searchCsvRows[1][2], "Сахар");
@@ -714,7 +1041,7 @@ assert.ok((await textOf("#ingredient-picker-hint")).includes("Яблоки"));
 assert.ok((await textOf("#ingredient-picker-hint")).includes("Шпанка"));
 await submit("#item-form");
 await waitClosed();
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 11");
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).items.length === 11");
 state = await stored();
 const addedProduct = state.items.find((item) => item.kind === "product" && item.qty === 1.5 && item.pricePerLiter === 1800.5);
 assert.ok(addedProduct);
@@ -746,7 +1073,7 @@ await setValue('#item-form [name="name"]', "");
 await setValue('#item-form [name="locationId"]', "loc_bath");
 await submit("#item-form");
 await waitClosed();
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 12");
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).items.length === 12");
 state = await stored();
 const addedRaw = state.items.find((item) => item.kind === "raw" && item.category === "raw_apples" && item.qty === 2.5);
 assert.ok(addedRaw);
@@ -840,7 +1167,7 @@ await waitFor("document.documentElement.dataset.theme === 'light'");
 
 // Directory deletion of used entries + backup / clear / import.
 await switchTab("more");
-await waitFor("document.querySelectorAll('.more-row').length === 5");
+await waitFor("document.querySelectorAll('.more-row').length === 6");
 await click('[data-action="go-tab"][data-tab="directories"]');
 await waitFor("document.querySelector('.directories-page')");
 await click('[data-action="open-directory"][data-dir="storage"]');
@@ -857,11 +1184,16 @@ await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
 assert.equal(await evaluate("document.querySelectorAll('#settings-modal [data-action=\"open-directory\"]').length"), 0);
 await click('[data-action="export-backup"]');
-const backupPath = await waitForDownload("ambarn-backup-");
+const backupPath = await waitForDownload("ambar-backup-");
 const backup = JSON.parse(await fs.readFile(backupPath, "utf8"));
-assert.equal(backup.version, 5);
+assert.equal(backup.version, 6);
 assert.equal(backup.data.items.length, 12);
 assert.equal(backup.data.sales.length, 5);
+assert.equal(backup.data.preserves.length, 6);
+assert.equal(backup.data.preserveOperations.length, 8);
+assert.equal(backup.data.preserveRecipes.length, 4);
+assert.equal(backup.data.directories.preserveType.length, 10);
+assert.equal(backup.data.directories.preserveContainer.length, 9);
 assert.equal(backup.data.directories.product.some((entry) => entry.icon && entry.color), true);
 await click(".modal-overlay:last-child .sheet-close");
 await waitClosed();
@@ -878,12 +1210,15 @@ assert.equal(state.sales.length, 0);
 await click("#settings-btn");
 await waitFor("document.querySelector('#settings-modal')");
 await setFileInput("#import-file", backupPath);
-await waitFor("JSON.parse(localStorage.getItem('ambarn.v1')).items.length === 12", 8000);
+await waitFor("JSON.parse(localStorage.getItem('ambar.v1')).items.length === 12", 8000);
 await waitClosed();
 await sleep(220);
 state = await stored();
 assert.equal(state.sales.length, 5);
-log("8. Directories live in «Прочее»; backup v5 with prices, sales and styled directories exports, clears and imports");
+assert.equal(state.preserves.length, 6);
+assert.equal(state.preserveOperations.length, 8);
+assert.equal(state.preserveRecipes.length, 4);
+log("8. Directories live in «Прочее»; backup v6 with prices, sales, preserves and styled directories exports, clears and imports");
 
 // ---------- Offline and single-file PC ----------
 
@@ -901,18 +1236,18 @@ await reloadAndWait(false);
 await waitFor("document.querySelector('.inv-summary')", 8000);
 await sleep(300);
 assert.equal(await evaluate("navigator.onLine"), false);
-assert.equal(await evaluate("JSON.parse(localStorage.getItem('ambarn.v1')).items.length"), 12);
+assert.equal(await evaluate("JSON.parse(localStorage.getItem('ambar.v1')).items.length"), 12);
 log("9. Offline reload from Home Screen cache works; load time ms:", Date.now() - offlineStarted);
 await prepareScreenshot("11-offline.png");
 
 // PC single-file build opened directly from disk, with network disabled.
-await send("Page.navigate", { url: "file:///D:/deepseek-harness/run-tracker/ambarn.html" });
+await send("Page.navigate", { url: "file:///D:/deepseek-harness/run-tracker/ambar.html" });
 await waitFor("document.querySelector('.inv-summary') && document.documentElement.dataset.singleFile === 'true'", 10000);
 await sleep(350);
 assert.equal(await evaluate("document.querySelectorAll('#tabbar .tab').length"), 5);
 assert.equal(await evaluate("Boolean(document.querySelector('link[rel=\"manifest\"]'))"), false);
 assert.equal(await evaluate("document.querySelectorAll('.summary-item').length"), 4);
-log("10. Single file ambarn.html opens directly from disk with no network and no manifest dependency");
+log("10. Single file ambar.html opens directly from disk with no network and no manifest dependency");
 await prepareScreenshot("12-single-file.png");
 await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 
@@ -924,6 +1259,6 @@ log("Console errors:", consoleErrors.length);
 for (const entry of consoleErrors) log(JSON.stringify(entry.args?.map((arg) => arg.value || arg.description)));
 assert.equal(exceptions.length, 0, "Unexpected runtime exceptions");
 assert.equal(consoleErrors.length, 0, "Unexpected console errors");
-log("ALL v2.4.3 BROWSER CHECKS PASSED");
+log("ALL v2.5.0 BROWSER CHECKS PASSED");
 cdp.close();
 setTimeout(() => process.exit(0), 200);

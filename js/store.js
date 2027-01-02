@@ -1,9 +1,12 @@
 // Data model, validation, directories, sales and mutations for «Амбар» v3.
 // Everything is stored locally in the browser (localStorage); there is no backend.
 
-export const STORAGE_KEY = "ambarn.v1";
-export const APP_VERSION = "2.4.3";
-export const STATE_VERSION = 5;
+export const STORAGE_KEY = "ambar.v1";
+export const LEGACY_STORAGE_KEY = "ambarn.v1";
+export const BACKUP_FORMAT = "ambar-backup";
+export const LEGACY_BACKUP_FORMAT = "ambarn-backup";
+export const APP_VERSION = "2.5.0";
+export const STATE_VERSION = 6;
 
 export const UNITS = ["л", "мл", "кг", "г", "шт"];
 
@@ -41,6 +44,20 @@ export const DIRECTORY_META = {
     singular: "ингредиент / вкус",
     addPlaceholder: "Например, Груша дичка",
     empty: "Ингредиентов пока нет"
+  },
+  preserveType: {
+    title: "Виды запасов",
+    subtitle: "Овощные, фруктовые, мясные, рыбные, грибные запасы, соки, варенье и компоты.",
+    singular: "вид запаса",
+    addPlaceholder: "Например, Огурцы солёные",
+    empty: "Видов запасов пока нет"
+  },
+  preserveContainer: {
+    title: "Тара",
+    subtitle: "Банки, бутылки, пакеты, ящики и другие виды тары для запасов.",
+    singular: "вид тары",
+    addPlaceholder: "Например, Банка 0,5 л",
+    empty: "Видов тары пока нет"
   }
 };
 
@@ -57,6 +74,27 @@ export const RECIPE_KINDS = [
 ];
 
 export const INGREDIENT_UNITS = ["г", "кг", "мл", "л", "шт"];
+export const PRESERVE_RECIPE_UNITS = ["шт", "л", "кг"];
+
+export const PRESERVE_CONTAINERS = [
+  { id: "jar", name: "Банка", color: "#d81b60", icon: "jar" },
+  { id: "bottle", name: "Бутылка", color: "#fb8c00", icon: "bottle" },
+  { id: "plastic_bottle", name: "Пластиковая бутылка", color: "#1e88e5", icon: "plastic_bottle" },
+  { id: "bag", name: "Пакет", color: "#43a047", icon: "bag" },
+  { id: "can", name: "Жестяная банка", color: "#6d4c41", icon: "can" },
+  { id: "crate", name: "Ящик", color: "#8d6e63", icon: "crate" },
+  { id: "bucket", name: "Ведро", color: "#00838f", icon: "bucket" },
+  { id: "demijohn", name: "Бутыль", color: "#8e24aa", icon: "demijohn" },
+  { id: "other", name: "Другое", color: "#78909c", icon: "archive" }
+];
+
+export function preserveContainerLabel(stateOrId, idMaybe) {
+  if (stateOrId && typeof stateOrId === "object" && idMaybe !== undefined) {
+    return findDirectoryEntry(stateOrId, "preserveContainer", idMaybe)?.name || "Без тары";
+  }
+  const id = stateOrId;
+  return PRESERVE_CONTAINERS.find((entry) => entry.id === id)?.name || "Тара";
+}
 
 export const AGING_VESSELS = [
   { id: "barrel", label: "Бочка" },
@@ -103,34 +141,78 @@ export const COLOR_PALETTE = [
   "#78909c"
 ];
 
+export const DIRECTORY_DEFAULT_COLOR = "#fbc02d";
+
 export const DIRECTORY_ICON_KEYS = [
   "bottle",
-  "barrel",
+  "jar",
+  "plastic_bottle",
+  "juice_bottle",
+  "demijohn",
+  "jug",
+  "champagne",
   "glass",
+  "tumbler",
+  "mug",
+  "decanter",
   "flask",
-  "bubbles",
-  "cube",
-  "grain",
-  "grapes",
-  "apple",
-  "droplet",
+  "barrel",
+  "can",
+  "bag",
+  "crate",
+  "bucket",
   "archive",
-  "tag",
+  "bubbles",
+  "droplet",
+  "cocktail",
+  "apple",
+  "pear",
+  "peach",
+  "apricot",
+  "plum",
+  "cherry",
+  "grapes",
+  "strawberry",
+  "raspberry",
+  "blueberry",
+  "currant",
+  "gooseberry",
+  "sea_buckthorn",
+  "cranberry",
+  "berry",
+  "citrus",
+  "watermelon",
+  "melon",
+  "pineapple",
+  "banana",
+  "tomato",
+  "cucumber",
+  "cabbage",
+  "onion",
+  "garlic",
+  "carrot",
+  "beet",
+  "zucchini",
+  "eggplant",
+  "pumpkin",
+  "mushroom",
+  "pig",
+  "cow",
+  "ram",
+  "turkey",
+  "chicken",
+  "meat_steak",
+  "sausage",
+  "fish",
+  "fish_steak",
+  "grain",
+  "honey",
+  "leaf",
+  "cube",
   "pin",
   "home",
   "star",
-  "cocktail",
-  "tumbler",
-  "champagne",
-  "mug",
-  "decanter",
-  "cherry",
-  "strawberry",
-  "berry",
-  "pear",
-  "plum",
-  "honey",
-  "leaf"
+  "tag"
 ];
 
 const DEFAULT_ICON_BY_ID = {
@@ -168,9 +250,9 @@ const DEFAULT_ICON_BY_ID = {
   ing_cherry: "cherry",
   ing_sweet_cherry: "cherry",
   ing_shpanka: "cherry",
-  ing_raspberry: "berry",
+  ing_raspberry: "raspberry",
   ing_strawberry: "strawberry",
-  ing_gooseberry: "berry",
+  ing_gooseberry: "gooseberry",
   ing_mulberry: "berry",
   ing_grapes: "grapes",
   ing_plum: "plum",
@@ -179,19 +261,46 @@ const DEFAULT_ICON_BY_ID = {
   ing_rye: "grain",
   ing_barley: "grain",
   ing_corn: "grain",
-  ing_apricot: "apple",
-  ing_peach: "apple",
-  ing_currant: "berry",
+  ing_apricot: "apricot",
+  ing_peach: "peach",
+  ing_currant: "currant",
   ing_blackberry: "berry",
-  ing_blueberry: "berry",
-  ing_cranberry: "berry",
+  ing_blueberry: "blueberry",
+  ing_cranberry: "cranberry",
   ing_honey: "honey",
   ing_oak: "leaf",
-  ing_other: "tag"
+  ing_other: "tag",
+  preserve_vegetables: "carrot",
+  preserve_fruits: "apple",
+  preserve_juices: "juice_bottle",
+  preserve_jam: "honey",
+  preserve_compote: "jar",
+  preserve_pickles: "cucumber",
+  preserve_meat: "meat_steak",
+  preserve_fish: "fish",
+  preserve_mushrooms: "mushroom",
+  preserve_other: "archive"
 };
 
 function defaultIconFor(type, id = "") {
-  return DEFAULT_ICON_BY_ID[id] || (type === "product" ? "bottle" : type === "storage" ? "pin" : type === "ingredient" ? "apple" : "cube");
+  return (
+    DEFAULT_ICON_BY_ID[id] ||
+    (type === "product"
+      ? "bottle"
+      : type === "storage"
+        ? "pin"
+        : type === "ingredient"
+          ? "cherry"
+          : type === "preserveType"
+            ? "archive"
+            : type === "preserveContainer"
+              ? "jar"
+              : "cube")
+  );
+}
+
+export function defaultDirectoryEntryIcon(type) {
+  return defaultIconFor(type);
 }
 
 function defaultDirectories() {
@@ -257,12 +366,27 @@ function defaultDirectories() {
     ["ing_oak", "Дубовая щепа", "#795548", "leaf"],
     ["ing_other", "Другое", "#78909c", "tag"]
   ];
+  const preserveType = [
+    ["preserve_vegetables", "Овощные", "#43a047", "carrot"],
+    ["preserve_fruits", "Фруктовые", "#fb8c00", "apple"],
+    ["preserve_juices", "Соки", "#f9a825", "juice_bottle"],
+    ["preserve_jam", "Варенье и джемы", "#d81b60", "honey"],
+    ["preserve_compote", "Компоты", "#8e24aa", "jar"],
+    ["preserve_pickles", "Соленья", "#00897b", "cucumber"],
+    ["preserve_meat", "Мясные", "#b71c1c", "meat_steak"],
+    ["preserve_fish", "Рыбные", "#0277bd", "fish"],
+    ["preserve_mushrooms", "Грибные", "#6d4c41", "mushroom"],
+    ["preserve_other", "Другое", "#78909c", "archive"]
+  ];
+  const preserveContainer = PRESERVE_CONTAINERS.map((entry) => [entry.id, entry.name, entry.color, entry.icon]);
   const toEntries = (list) => list.map(([id, name, color, icon]) => ({ id, name, color, icon }));
   return {
     product: toEntries(product),
     raw: toEntries(raw),
     storage: toEntries(storage),
-    ingredient: toEntries(ingredient)
+    ingredient: toEntries(ingredient),
+    preserveType: toEntries(preserveType),
+    preserveContainer: toEntries(preserveContainer)
   };
 }
 
@@ -392,7 +516,18 @@ export function locationName(state, id) {
 }
 
 export function directoryUsageCount(state, type, id) {
-  if (type === "storage") return state.items.filter((item) => item.locationId === id).length;
+  if (type === "storage") {
+    return (
+      state.items.filter((item) => item.locationId === id).length +
+      (state.preserves || []).filter((entry) => entry.locationId === id).length
+    );
+  }
+  if (type === "preserveType") {
+    return (state.preserves || []).filter((entry) => entry.typeId === id).length;
+  }
+  if (type === "preserveContainer") {
+    return (state.preserves || []).filter((entry) => entry.container === id).length;
+  }
   if (type === "ingredient") {
     return state.items.filter((item) => Array.isArray(item.ingredientIds) && item.ingredientIds.includes(id)).length;
   }
@@ -407,7 +542,7 @@ function isValidColor(value) {
   return /^#[0-9a-f]{6}$/i.test(String(value || ""));
 }
 
-export function addDirectoryEntry(state, type, nameInput) {
+export function addDirectoryEntry(state, type, nameInput, input = {}) {
   assertDirectoryType(type);
   const list = directoryEntries(state, type);
   const name = cleanText(nameInput);
@@ -416,11 +551,15 @@ export function addDirectoryEntry(state, type, nameInput) {
   if (list.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
     throw new Error("Такое название уже есть в справочнике.");
   }
+  const rawColor = cleanText(input.color);
+  if (rawColor && !isValidColor(rawColor)) throw new Error("Выберите цвет из палитры.");
+  const rawIcon = cleanText(input.icon);
+  if (rawIcon && !DIRECTORY_ICON_KEYS.includes(rawIcon)) throw new Error("Выберите иконку из списка.");
   const entry = {
     id: uid(type === "storage" ? "loc" : "dir"),
     name,
-    color: COLOR_PALETTE[list.length % COLOR_PALETTE.length],
-    icon: defaultIconFor(type)
+    color: rawColor ? rawColor.toLowerCase() : DIRECTORY_DEFAULT_COLOR,
+    icon: rawIcon || defaultDirectoryEntryIcon(type)
   };
   list.push(entry);
   return entry;
@@ -468,11 +607,35 @@ export function deleteDirectoryEntry(state, type, id) {
         item.updatedAt = timestamp;
       }
     }
+    for (const entry of state.preserves || []) {
+      if (entry.locationId === id) {
+        entry.locationId = null;
+        entry.updatedAt = timestamp;
+      }
+    }
   } else if (type === "ingredient") {
     for (const item of state.items) {
       if (Array.isArray(item.ingredientIds) && item.ingredientIds.includes(id)) {
         item.ingredientIds = item.ingredientIds.filter((ingredientId) => ingredientId !== id);
         item.updatedAt = timestamp;
+      }
+    }
+  } else if (type === "preserveType") {
+    const fallback = list.find((entry) => entry.id === "preserve_other") || list[0] || null;
+    const fallbackId = fallback?.id || "";
+    for (const entry of state.preserves || []) {
+      if (entry.typeId === id) {
+        entry.typeId = fallbackId;
+        entry.updatedAt = timestamp;
+      }
+    }
+  } else if (type === "preserveContainer") {
+    const fallback = list.find((entry) => entry.id === "other") || list.find((entry) => entry.id === "jar") || list[0] || null;
+    const fallbackId = fallback?.id || "";
+    for (const entry of state.preserves || []) {
+      if (entry.container === id) {
+        entry.container = fallbackId;
+        entry.updatedAt = timestamp;
       }
     }
   } else {
@@ -519,6 +682,16 @@ export function addDays(dateStr, days) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 }
 
+export function addMonths(dateStr, months) {
+  if (!isValidDateStr(dateStr)) return "";
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const totalMonths = year * 12 + (month - 1) + Math.trunc(months);
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = totalMonths % 12;
+  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  return `${targetYear}-${String(targetMonth + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
+}
+
 export function daysBetween(fromStr, toStr) {
   if (!isValidDateStr(fromStr) || !isValidDateStr(toStr)) return 0;
   const [y1, m1, d1] = fromStr.split("-").map(Number);
@@ -548,8 +721,11 @@ export function defaultState() {
     sales: [],
     recipes: [],
     aging: [],
+    preserves: [],
+    preserveOperations: [],
+    preserveRecipes: [],
     directories: defaultDirectories(),
-    settings: { theme: "light" },
+    settings: { theme: "light", workspace: "alcohol" },
     meta: { createdAt: nowIso(), uiVersion: STATE_VERSION }
   };
 }
@@ -592,7 +768,9 @@ function normalizeDirectories(rawDirectories, legacy, migrateStyles) {
     product: normalizeEntries("product"),
     raw: normalizeEntries("raw"),
     storage: normalizeEntries("storage"),
-    ingredient: normalizeEntries("ingredient")
+    ingredient: normalizeEntries("ingredient"),
+    preserveType: normalizeEntries("preserveType"),
+    preserveContainer: normalizeEntries("preserveContainer")
   };
 }
 
@@ -624,6 +802,57 @@ function normalizeCategoryRef(directories, categoryId, preferredKind) {
   return resolved.category;
 }
 
+function normalizePreserveRecord(source, directories, storageIds) {
+  const typeIds = idList(directories, "preserveType");
+  const containerIds = idList(directories, "preserveContainer");
+  const typeId = cleanText(source?.typeId);
+  const containerRaw = cleanText(source?.container);
+  let container = containerIds.has(containerRaw) ? containerRaw : "";
+  if (!container) {
+    container =
+      ["jar", "other"].find((id) => containerIds.has(id)) || [...containerIds][0] || "";
+  }
+  const volumeRaw = toNumber(source?.containerVolumeL);
+  const containerVolumeL = volumeRaw !== null && volumeRaw > 0 ? round6(volumeRaw) : null;
+  const qty = Math.max(0, round6(finiteOr(source?.qty, 0)));
+  const madeRaw = cleanText(source?.madeDate);
+  const madeDate = isValidDateStr(madeRaw) ? madeRaw : "";
+  const monthsRaw = toNumber(source?.shelfLifeMonths);
+  const shelfLifeMonths = monthsRaw !== null && monthsRaw > 0 ? Math.min(600, Math.round(monthsRaw)) : null;
+  const locationRaw = cleanText(source?.locationId);
+  const locationId = locationRaw && storageIds.has(locationRaw) ? locationRaw : null;
+  return {
+    id: cleanText(source?.id) || uid("preserve"),
+    name: cleanText(source?.name) || "Без названия",
+    typeId: typeIds.has(typeId) ? typeId : "",
+    container,
+    containerVolumeL,
+    qty,
+    madeDate,
+    shelfLifeMonths,
+    locationId,
+    notes: typeof source?.notes === "string" ? source.notes : "",
+    createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
+    updatedAt: typeof source?.updatedAt === "string" ? source.updatedAt : nowIso()
+  };
+}
+
+function normalizePreserveSnapshot(snapshot, directories, storageIds) {
+  if (!snapshot || typeof snapshot !== "object") return null;
+  const record = normalizePreserveRecord(snapshot, directories, storageIds);
+  return {
+    name: record.name,
+    typeId: record.typeId,
+    container: record.container,
+    containerVolumeL: record.containerVolumeL,
+    qty: record.qty,
+    madeDate: record.madeDate,
+    shelfLifeMonths: record.shelfLifeMonths,
+    locationId: record.locationId,
+    notes: record.notes
+  };
+}
+
 export function normalizeState(raw) {
   const base = defaultState();
   if (!raw || typeof raw !== "object") return base;
@@ -635,6 +864,7 @@ export function normalizeState(raw) {
   const directories = normalizeDirectories(raw.directories, legacy, migrateStyles);
   const storageIds = idList(directories, "storage");
   const ingredientIdsSet = idList(directories, "ingredient");
+  const preserveTypeIds = idList(directories, "preserveType");
 
   const items = rawItems
     .map((source) => {
@@ -761,6 +991,62 @@ export function normalizeState(raw) {
     };
   });
 
+  const preserves = (Array.isArray(raw.preserves) ? raw.preserves : [])
+    .map((source) => normalizePreserveRecord(source, directories, storageIds))
+    .filter((entry) => entry.qty > 0);
+
+  const preserveOperations = (Array.isArray(raw.preserveOperations) ? raw.preserveOperations : []).map((source) => {
+    const type = ["in", "out", "loss", "transfer", "adjust"].includes(source?.type) ? source.type : "adjust";
+    const qty = Math.abs(finiteOr(source?.qty, 0));
+    let delta = finiteOr(source?.delta, 0);
+    if (type === "in") delta = Math.abs(delta || qty);
+    if (type === "out" || type === "loss") delta = -Math.abs(delta || qty);
+    const afterRaw = toNumber(source?.after);
+    const meta = source?.meta && typeof source.meta === "object" && !Array.isArray(source.meta) ? { ...source.meta } : null;
+    if (meta) {
+      if (meta.before) meta.before = normalizePreserveSnapshot(meta.before, directories, storageIds);
+      if (meta.afterItem) meta.afterItem = normalizePreserveSnapshot(meta.afterItem, directories, storageIds);
+    }
+    const typeIdRaw = cleanText(source?.typeId);
+    return {
+      id: cleanText(source?.id) || uid("pop"),
+      at: typeof source?.at === "string" ? source.at : nowIso(),
+      type,
+      preserveId: cleanText(source?.preserveId),
+      preserveName: cleanText(source?.preserveName) || "Без названия",
+      typeId: preserveTypeIds.has(typeIdRaw) ? typeIdRaw : "",
+      qty,
+      delta,
+      after: afterRaw !== null ? afterRaw : null,
+      note: typeof source?.note === "string" ? source.note : "",
+      meta
+    };
+  });
+
+  const preserveRecipes = (Array.isArray(raw.preserveRecipes) ? raw.preserveRecipes : []).map((source) => {
+    const typeIdRaw = cleanText(source?.typeId);
+    const outputQtyRaw = toNumber(source?.outputQty);
+    const ingredients = (Array.isArray(source?.ingredients) ? source.ingredients : [])
+      .map((ingredient) => ({
+        name: cleanText(ingredient?.name),
+        qty: toNumber(ingredient?.qty) ?? 0,
+        unit: INGREDIENT_UNITS.includes(ingredient?.unit) ? ingredient.unit : "г"
+      }))
+      .filter((ingredient) => ingredient.name);
+    return {
+      id: cleanText(source?.id) || uid("precipe"),
+      name: cleanText(source?.name) || "Без названия",
+      typeId: preserveTypeIds.has(typeIdRaw) ? typeIdRaw : "",
+      outputQty: outputQtyRaw !== null && outputQtyRaw > 0 ? outputQtyRaw : null,
+      outputUnit: PRESERVE_RECIPE_UNITS.includes(source?.outputUnit) ? source.outputUnit : "шт",
+      ingredients,
+      steps: typeof source?.steps === "string" ? source.steps : "",
+      notes: typeof source?.notes === "string" ? source.notes : "",
+      createdAt: typeof source?.createdAt === "string" ? source.createdAt : nowIso(),
+      updatedAt: typeof source?.updatedAt === "string" ? source.updatedAt : nowIso()
+    };
+  });
+
   const sales = (Array.isArray(raw.sales) ? raw.sales : [])
     .map((source) => {
       const unit = cleanText(source?.unit) || "л";
@@ -792,6 +1078,7 @@ export function normalizeState(raw) {
     .filter((sale) => sale.qty > 0);
 
   const theme = legacy ? "light" : raw?.settings?.theme === "dark" ? "dark" : "light";
+  const workspace = raw?.settings?.workspace === "preserves" ? "preserves" : "alcohol";
   const rawMeta = raw?.meta && typeof raw.meta === "object" ? raw.meta : {};
   return {
     version: STATE_VERSION,
@@ -800,8 +1087,11 @@ export function normalizeState(raw) {
     sales,
     recipes,
     aging,
+    preserves,
+    preserveOperations,
+    preserveRecipes,
     directories,
-    settings: { theme },
+    settings: { theme, workspace },
     meta: { ...base.meta, ...rawMeta, uiVersion: STATE_VERSION }
   };
 }
@@ -809,9 +1099,20 @@ export function normalizeState(raw) {
 export function loadState() {
   try {
     if (typeof localStorage === "undefined") return defaultState();
-    const text = localStorage.getItem(STORAGE_KEY);
+    const currentText = localStorage.getItem(STORAGE_KEY);
+    const legacyText = currentText ? null : localStorage.getItem(LEGACY_STORAGE_KEY);
+    const text = currentText || legacyText;
     if (!text) return defaultState();
-    return normalizeState(JSON.parse(text));
+    const state = normalizeState(JSON.parse(text));
+    if (!currentText && legacyText) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch (error) {
+        console.warn("Не удалось перенести данные в новый ключ хранилища:", error);
+      }
+    }
+    return state;
   } catch (error) {
     console.warn("Не удалось прочитать сохранённые данные «Амбара»:", error);
     return defaultState();
@@ -1696,6 +1997,9 @@ export function resetData(state) {
   state.sales = [];
   state.recipes = [];
   state.aging = [];
+  state.preserves = [];
+  state.preserveOperations = [];
+  state.preserveRecipes = [];
 }
 
 // ---- Recipes ----
@@ -1793,12 +2097,498 @@ export function deleteAging(state, id) {
   state.aging.splice(index, 1);
 }
 
+// ---- Preserves ----
+
+function assertPreserve(state, id) {
+  const entry = state.preserves.find((candidate) => candidate.id === id);
+  if (!entry) throw new Error("Запас не найден — возможно, он уже удалён.");
+  return entry;
+}
+
+function addPreserveLog(state, entry) {
+  state.preserveOperations.unshift({
+    id: uid("pop"),
+    at: nowIso(),
+    type: entry.type || "adjust",
+    preserveId: entry.preserveId || "",
+    preserveName: entry.preserveName || "Без названия",
+    typeId: entry.typeId || "",
+    qty: Math.abs(entry.qty || 0),
+    delta: entry.delta || 0,
+    after: entry.after ?? null,
+    note: typeof entry.note === "string" ? entry.note.trim() : "",
+    meta: entry.meta ? { ...entry.meta } : null,
+    ...entry
+  });
+}
+
+function snapshotPreserve(entry) {
+  if (!entry) return null;
+  return {
+    name: entry.name,
+    typeId: entry.typeId || "",
+    container: entry.container,
+    containerVolumeL: entry.containerVolumeL ?? null,
+    qty: entry.qty,
+    madeDate: entry.madeDate || "",
+    shelfLifeMonths: entry.shelfLifeMonths ?? null,
+    locationId: entry.locationId ?? null,
+    notes: entry.notes || ""
+  };
+}
+
+function removeIfEmptyPreserve(state, entry) {
+  if (entry.qty > 1e-9) return false;
+  entry.qty = 0;
+  const index = state.preserves.findIndex((candidate) => candidate.id === entry.id);
+  if (index !== -1) state.preserves.splice(index, 1);
+  return true;
+}
+
+function restorePreserveFromSnapshot(state, preserveId, snapshot) {
+  const existing = state.preserves.find((candidate) => candidate.id === preserveId);
+  if (existing) return existing;
+  if (!snapshot) throw new Error("Недостаточно данных для отмены: запас уже удалён.");
+  const qty = Math.max(0, round6(finiteOr(snapshot.qty, 0)));
+  if (!(qty > 0)) throw new Error("Не удалось восстановить запас: в снимке нет остатка.");
+  const volumeRaw = toNumber(snapshot.containerVolumeL);
+  const monthsRaw = toNumber(snapshot.shelfLifeMonths);
+  const timestamp = nowIso();
+  let container = findDirectoryEntry(state, "preserveContainer", snapshot.container)?.id || "";
+  if (!container) {
+    container =
+      ["jar", "other"].find((id) => findDirectoryEntry(state, "preserveContainer", id)) ||
+      directoryEntries(state, "preserveContainer")[0]?.id ||
+      "";
+  }
+  const restored = {
+    id: preserveId,
+    name: cleanText(snapshot.name) || "Без названия",
+    typeId: findDirectoryEntry(state, "preserveType", snapshot.typeId) ? snapshot.typeId : "",
+    container,
+    containerVolumeL: volumeRaw !== null && volumeRaw > 0 ? round6(volumeRaw) : null,
+    qty,
+    madeDate: isValidDateStr(snapshot.madeDate) ? snapshot.madeDate : "",
+    shelfLifeMonths: monthsRaw !== null && monthsRaw > 0 ? Math.min(600, Math.round(monthsRaw)) : null,
+    locationId: snapshot.locationId && findDirectoryEntry(state, "storage", snapshot.locationId) ? snapshot.locationId : null,
+    notes: typeof snapshot.notes === "string" ? snapshot.notes : "",
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  state.preserves.unshift(restored);
+  return restored;
+}
+
+function addBackToPreserve(state, preserveId, amount, beforeSnapshot, timestamp) {
+  const existing = state.preserves.find((candidate) => candidate.id === preserveId);
+  if (existing) {
+    existing.qty = round6(existing.qty + amount);
+    existing.updatedAt = timestamp;
+    return existing;
+  }
+  if (!beforeSnapshot) throw new Error("Недостаточно данных для отмены: запас уже удалён.");
+  const restored = restorePreserveFromSnapshot(state, preserveId, beforeSnapshot);
+  restored.updatedAt = timestamp;
+  return restored;
+}
+
+function buildPreserveFields(state, input) {
+  const name = cleanText(input?.name);
+  if (!name) throw new Error("Укажите название запаса.");
+  if (name.length > 120) throw new Error("Название слишком длинное — сократите до 120 символов.");
+  const typeRaw = cleanText(input?.typeId);
+  const preserveType = findDirectoryEntry(state, "preserveType", typeRaw);
+  if (!preserveType && directoryEntries(state, "preserveType").length > 0) {
+    throw new Error("Выберите вид запаса из справочника.");
+  }
+  const containerEntry = findDirectoryEntry(state, "preserveContainer", cleanText(input?.container));
+  if (!containerEntry && directoryEntries(state, "preserveContainer").length > 0) {
+    throw new Error("Выберите тару из справочника.");
+  }
+  const container = containerEntry?.id || "";
+  const volumeRaw = toNumber(input?.containerVolumeL);
+  if (volumeRaw !== null && volumeRaw <= 0) throw new Error("Объём тары должен быть больше нуля.");
+  const qty = toNumber(input?.qty);
+  if (qty === null || qty <= 0) throw new Error("Количество должно быть больше нуля.");
+  const madeRaw = cleanText(input?.madeDate);
+  if (madeRaw && !isValidDateStr(madeRaw)) throw new Error("Укажите корректную дату заготовки.");
+  const monthsRaw = toNumber(input?.shelfLifeMonths);
+  if (monthsRaw !== null && (monthsRaw < 1 || monthsRaw > 600)) {
+    throw new Error("Срок хранения должен быть от 1 до 600 месяцев.");
+  }
+  return {
+    name,
+    typeId: preserveType?.id || "",
+    container,
+    containerVolumeL: volumeRaw !== null ? round6(volumeRaw) : null,
+    qty: round6(qty),
+    madeDate: madeRaw,
+    shelfLifeMonths: monthsRaw !== null ? Math.round(monthsRaw) : null,
+    locationId: resolveStorageId(state, input?.locationId),
+    notes: typeof input?.notes === "string" ? input.notes.trim() : ""
+  };
+}
+
+export function createPreserve(state, input) {
+  const fields = buildPreserveFields(state, input);
+  const timestamp = nowIso();
+  const entry = { id: uid("preserve"), ...fields, createdAt: timestamp, updatedAt: timestamp };
+  state.preserves.unshift(entry);
+  addPreserveLog(state, {
+    type: "in",
+    preserveId: entry.id,
+    preserveName: entry.name,
+    typeId: entry.typeId,
+    qty: entry.qty,
+    delta: entry.qty,
+    after: entry.qty,
+    note: "Начальный остаток",
+    meta: { before: null, afterItem: snapshotPreserve(entry), removed: false }
+  });
+  return entry;
+}
+
+export function updatePreserve(state, id, input) {
+  const entry = assertPreserve(state, id);
+  const fields = buildPreserveFields(state, input);
+  const before = snapshotPreserve(entry);
+  const oldLocationId = entry.locationId ?? null;
+  const oldQty = entry.qty;
+  Object.assign(entry, fields, { updatedAt: nowIso() });
+  if (Math.abs(fields.qty - oldQty) > 1e-9) {
+    const delta = round6(fields.qty - oldQty);
+    addPreserveLog(state, {
+      type: "adjust",
+      preserveId: entry.id,
+      preserveName: entry.name,
+      typeId: entry.typeId,
+      qty: Math.abs(delta),
+      delta,
+      after: entry.qty,
+      note: "Корректировка количества при редактировании"
+    });
+  }
+  if ((entry.locationId ?? null) !== oldLocationId) {
+    const afterItem = snapshotPreserve(entry);
+    addPreserveLog(state, {
+      type: "transfer",
+      preserveId: entry.id,
+      preserveName: entry.name,
+      typeId: entry.typeId,
+      qty: entry.qty,
+      delta: 0,
+      after: entry.qty,
+      note: "Перемещение при редактировании",
+      meta: {
+        before,
+        afterItem,
+        fromLocationId: oldLocationId,
+        toLocationId: entry.locationId ?? null
+      }
+    });
+  }
+  return entry;
+}
+
+export function deletePreserve(state, id) {
+  const index = state.preserves.findIndex((candidate) => candidate.id === id);
+  if (index === -1) throw new Error("Запас не найден.");
+  const [removed] = state.preserves.splice(index, 1);
+  return removed;
+}
+
+export function applyPreserveOperation(state, preserveId, type, amountInput, note = "") {
+  if (!["in", "out", "loss"].includes(type)) throw new Error("Неизвестный тип операции.");
+  const entry = assertPreserve(state, preserveId);
+  const amount = toNumber(amountInput);
+  if (amount === null || amount <= 0) throw new Error("Введите количество больше нуля.");
+  if (type !== "in" && amount > entry.qty + 1e-9) {
+    throw new Error(`Недостаточно остатка: доступно ${entry.qty} шт.`);
+  }
+  const before = snapshotPreserve(entry);
+  const newQty = round6(type === "in" ? entry.qty + amount : entry.qty - amount);
+  entry.qty = Math.max(0, newQty);
+  entry.updatedAt = nowIso();
+  let removed = false;
+  if (type !== "in") removed = removeIfEmptyPreserve(state, entry);
+  const afterItem = snapshotPreserve(entry);
+  addPreserveLog(state, {
+    type,
+    preserveId: entry.id,
+    preserveName: entry.name,
+    typeId: entry.typeId,
+    qty: round6(amount),
+    delta: type === "in" ? round6(amount) : -round6(amount),
+    after: entry.qty,
+    note,
+    meta: { before, afterItem, removed }
+  });
+  return { entry, removed };
+}
+
+export function transferPreserve(state, preserveId, input) {
+  const entry = assertPreserve(state, preserveId);
+  const targetLocationId = resolveStorageId(state, input?.locationId);
+  const before = snapshotPreserve(entry);
+  entry.locationId = targetLocationId;
+  entry.updatedAt = nowIso();
+  const afterItem = snapshotPreserve(entry);
+  addPreserveLog(state, {
+    type: "transfer",
+    preserveId: entry.id,
+    preserveName: entry.name,
+    typeId: entry.typeId,
+    qty: entry.qty,
+    delta: 0,
+    after: entry.qty,
+    note: cleanText(input?.note) || "Перемещение",
+    meta: {
+      before,
+      afterItem,
+      fromLocationId: before.locationId,
+      toLocationId: targetLocationId
+    }
+  });
+  return entry;
+}
+
+export function preserveExpiry(entry, today = todayStr()) {
+  const bestBefore =
+    entry?.madeDate && entry?.shelfLifeMonths ? addMonths(entry.madeDate, entry.shelfLifeMonths) : "";
+  if (!bestBefore) return { bestBefore: "", daysLeft: null, status: "none" };
+  const daysLeft = daysBetween(today, bestBefore);
+  return {
+    bestBefore,
+    daysLeft,
+    status: daysLeft < 0 ? "expired" : daysLeft <= 30 ? "soon" : "ok"
+  };
+}
+
+export function preserveAggregate(entries) {
+  let qty = 0;
+  let volumeL = 0;
+  for (const entry of entries) {
+    qty += entry.qty;
+    if (entry.containerVolumeL) volumeL += entry.qty * entry.containerVolumeL;
+  }
+  return { positions: entries.length, qty: round6(qty), volumeL: round6(volumeL) };
+}
+
+export function undoPreserveOperation(state, operationId) {
+  const operation = state.preserveOperations.find((candidate) => candidate.id === operationId);
+  if (!operation) throw new Error("Операция не найдена.");
+  if (operation.meta?.undone) throw new Error("Операция уже отменена.");
+  const meta = operation.meta || {};
+  const before = meta.before || null;
+  const timestamp = nowIso();
+  const markUndone = () => {
+    operation.meta = { ...(operation.meta || {}), undone: true, undoneAt: timestamp };
+  };
+
+  if (operation.type === "in") {
+    const entry = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (!entry) throw new Error("Нельзя отменить приход: запас уже удалён.");
+    const newQty = round6(entry.qty - operation.qty);
+    if (newQty < -1e-9) throw new Error("Нельзя отменить приход: остатка уже недостаточно.");
+    entry.qty = Math.max(0, newQty);
+    entry.updatedAt = timestamp;
+    removeIfEmptyPreserve(state, entry);
+    markUndone();
+    return { operation };
+  }
+
+  if (operation.type === "out" || operation.type === "loss") {
+    const exists = state.preserves.some((candidate) => candidate.id === operation.preserveId);
+    if (!exists && !before) throw new Error("Недостаточно данных для отмены: запас уже удалён.");
+    addBackToPreserve(state, operation.preserveId, operation.qty, before, timestamp);
+    markUndone();
+    return { operation };
+  }
+
+  if (operation.type === "adjust") {
+    const entry = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (!entry) throw new Error("Нельзя отменить корректировку: запас уже удалён.");
+    const newQty = round6(entry.qty - operation.delta);
+    if (newQty < -1e-9) throw new Error("Нельзя отменить корректировку: остатка уже недостаточно.");
+    entry.qty = Math.max(0, newQty);
+    entry.updatedAt = timestamp;
+    removeIfEmptyPreserve(state, entry);
+    markUndone();
+    return { operation };
+  }
+
+  if (operation.type === "transfer") {
+    const entry = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (!entry) throw new Error("Нельзя отменить перемещение: запас уже удалён.");
+    const locationId = before?.locationId && findDirectoryEntry(state, "storage", before.locationId) ? before.locationId : null;
+    entry.locationId = locationId;
+    entry.updatedAt = timestamp;
+    markUndone();
+    return { operation };
+  }
+
+  throw new Error("Этот тип операции нельзя отменить.");
+}
+
+export function redoPreserveOperation(state, operationId) {
+  const operation = state.preserveOperations.find((candidate) => candidate.id === operationId);
+  if (!operation) throw new Error("Операция не найдена.");
+  if (!operation.meta?.undone) throw new Error("Операция уже активна.");
+  const meta = operation.meta || {};
+  const before = meta.before || null;
+  const afterItem = meta.afterItem || null;
+  const timestamp = nowIso();
+  const markActive = () => {
+    operation.meta = { ...(operation.meta || {}) };
+    delete operation.meta.undone;
+    delete operation.meta.undoneAt;
+  };
+
+  if (operation.type === "in") {
+    const existing = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (existing) {
+      existing.qty = round6(existing.qty + operation.qty);
+      existing.updatedAt = timestamp;
+    } else if (afterItem && afterItem.qty > 0) {
+      restorePreserveFromSnapshot(state, operation.preserveId, afterItem).updatedAt = timestamp;
+    } else if (before && before.qty > 0) {
+      const restored = restorePreserveFromSnapshot(state, operation.preserveId, before);
+      restored.qty = round6(restored.qty + operation.qty);
+      restored.updatedAt = timestamp;
+    } else {
+      throw new Error("Недостаточно данных для повтора старой операции прихода.");
+    }
+    markActive();
+    return { operation };
+  }
+
+  if (operation.type === "out" || operation.type === "loss") {
+    const existing = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (existing) {
+      if (existing.qty + 1e-9 < operation.qty) throw new Error("Нельзя повторить операцию: остатка уже недостаточно.");
+      existing.qty = round6(existing.qty - operation.qty);
+      existing.updatedAt = timestamp;
+      removeIfEmptyPreserve(state, existing);
+    } else if (afterItem && afterItem.qty > 0) {
+      restorePreserveFromSnapshot(state, operation.preserveId, afterItem).updatedAt = timestamp;
+    } else if (before) {
+      if (before.qty + 1e-9 < operation.qty) throw new Error("Нельзя повторить операцию: остатка уже недостаточно.");
+      const restored = restorePreserveFromSnapshot(state, operation.preserveId, before);
+      restored.qty = round6(restored.qty - operation.qty);
+      restored.updatedAt = timestamp;
+      removeIfEmptyPreserve(state, restored);
+    } else {
+      throw new Error("Недостаточно данных для повтора старой операции.");
+    }
+    markActive();
+    return { operation };
+  }
+
+  if (operation.type === "adjust") {
+    const existing = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (existing) {
+      const newQty = round6(existing.qty + operation.delta);
+      if (newQty < -1e-9) throw new Error("Нельзя повторить корректировку: остатка уже недостаточно.");
+      existing.qty = Math.max(0, newQty);
+      existing.updatedAt = timestamp;
+      removeIfEmptyPreserve(state, existing);
+    } else if (afterItem && afterItem.qty > 0) {
+      restorePreserveFromSnapshot(state, operation.preserveId, afterItem).updatedAt = timestamp;
+    } else if (before) {
+      const restored = restorePreserveFromSnapshot(state, operation.preserveId, before);
+      const newQty = round6(restored.qty + operation.delta);
+      if (newQty < -1e-9) throw new Error("Нельзя повторить корректировку: остатка уже недостаточно.");
+      restored.qty = Math.max(0, newQty);
+      restored.updatedAt = timestamp;
+      removeIfEmptyPreserve(state, restored);
+    } else {
+      throw new Error("Недостаточно данных для повтора старой корректировки.");
+    }
+    markActive();
+    return { operation };
+  }
+
+  if (operation.type === "transfer") {
+    const entry = state.preserves.find((candidate) => candidate.id === operation.preserveId);
+    if (!entry) throw new Error("Нельзя повторить перемещение: запас уже удалён.");
+    const locationId =
+      afterItem?.locationId && findDirectoryEntry(state, "storage", afterItem.locationId) ? afterItem.locationId : null;
+    entry.locationId = locationId;
+    entry.updatedAt = timestamp;
+    markActive();
+    return { operation };
+  }
+
+  throw new Error("Этот тип операции нельзя повторить.");
+}
+
+export function clearPreserveJournal(state) {
+  state.preserveOperations = [];
+}
+
+function sanitizePreserveRecipeInput(state, input) {
+  const name = cleanText(input?.name);
+  if (!name) throw new Error("Укажите название рецепта.");
+  if (name.length > 120) throw new Error("Название слишком длинное — сократите до 120 символов.");
+  const typeId = cleanText(input?.typeId);
+  if (typeId && !findDirectoryEntry(state, "preserveType", typeId)) {
+    throw new Error("Выберите вид запаса из справочника.");
+  }
+  const outputQty = toNumber(input?.outputQty);
+  if (outputQty !== null && outputQty < 0) throw new Error("Выход не может быть отрицательным.");
+  const outputUnit = PRESERVE_RECIPE_UNITS.includes(input?.outputUnit) ? input.outputUnit : "шт";
+  const ingredients = (Array.isArray(input?.ingredients) ? input.ingredients : [])
+    .map((ingredient) => ({
+      name: cleanText(ingredient?.name),
+      qty: toNumber(ingredient?.qty) ?? 0,
+      unit: INGREDIENT_UNITS.includes(ingredient?.unit) ? ingredient.unit : "г"
+    }))
+    .filter((ingredient) => ingredient.name);
+  for (const ingredient of ingredients) {
+    if (ingredient.qty < 0) throw new Error(`Количество ингредиента «${ingredient.name}» не может быть отрицательным.`);
+  }
+  return {
+    name,
+    typeId,
+    outputQty: outputQty !== null && outputQty > 0 ? outputQty : null,
+    outputUnit,
+    ingredients,
+    steps: typeof input?.steps === "string" ? input.steps.trim() : "",
+    notes: typeof input?.notes === "string" ? input.notes.trim() : ""
+  };
+}
+
+export function createPreserveRecipe(state, input) {
+  const timestamp = nowIso();
+  const recipe = {
+    id: uid("precipe"),
+    ...sanitizePreserveRecipeInput(state, input),
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  state.preserveRecipes.unshift(recipe);
+  return recipe;
+}
+
+export function updatePreserveRecipe(state, id, input) {
+  const recipe = state.preserveRecipes.find((candidate) => candidate.id === id);
+  if (!recipe) throw new Error("Рецепт не найден.");
+  Object.assign(recipe, sanitizePreserveRecipeInput(state, input), { updatedAt: nowIso() });
+  return recipe;
+}
+
+export function deletePreserveRecipe(state, id) {
+  const index = state.preserveRecipes.findIndex((recipe) => recipe.id === id);
+  if (index === -1) throw new Error("Рецепт не найден.");
+  state.preserveRecipes.splice(index, 1);
+}
+
 // ---- Backup ----
 
 export function makeBackup(state) {
   return {
     app: "Амбар",
-    format: "ambarn-backup",
+    format: BACKUP_FORMAT,
     version: STATE_VERSION,
     exportedAt: nowIso(),
     data: state
@@ -1812,11 +2602,14 @@ export function parseBackup(text) {
   } catch (error) {
     throw new Error("Файл не похож на резервную копию: это не корректный JSON.");
   }
-  const source = parsed && parsed.format === "ambarn-backup" && parsed.data ? parsed.data : parsed;
+  const source =
+    parsed && (parsed.format === BACKUP_FORMAT || parsed.format === LEGACY_BACKUP_FORMAT) && parsed.data
+      ? parsed.data
+      : parsed;
   if (!source || typeof source !== "object" || !Array.isArray(source.items)) {
     throw new Error("Это не резервная копия «Амбара»: в файле нет списка запасов.");
   }
-  const hasAnyCollection = ["items", "recipes", "aging"].some((key) => Array.isArray(source[key]));
+  const hasAnyCollection = ["items", "recipes", "aging", "preserves"].some((key) => Array.isArray(source[key]));
   if (!hasAnyCollection) throw new Error("Это не резервная копия «Амбара».");
   return normalizeState(source);
 }
@@ -2001,6 +2794,103 @@ export function createDemoState() {
     vessel: "bottle",
     itemId: brandy.id,
     notes: "Держать в подвале при стабильной температуре."
+  });
+
+  const pickles = createPreserve(state, {
+    name: "Огурцы солёные",
+    typeId: "preserve_vegetables",
+    container: "jar",
+    containerVolumeL: 3,
+    qty: 5,
+    madeDate: addDays(today, -20),
+    shelfLifeMonths: 18,
+    locationId: "loc_cellar",
+    notes: "Холодный засол, укроп и чеснок."
+  });
+  createPreserve(state, {
+    name: "Помидоры в собственном соку",
+    typeId: "preserve_vegetables",
+    container: "jar",
+    containerVolumeL: 1,
+    qty: 8,
+    madeDate: addDays(today, -12),
+    shelfLifeMonths: 12,
+    locationId: "loc_cellar",
+    notes: "Спелые сливовидные помидоры."
+  });
+  createPreserve(state, {
+    name: "Сок яблочный",
+    typeId: "preserve_juices",
+    container: "bottle",
+    containerVolumeL: 3,
+    qty: 5,
+    madeDate: addDays(today, -5),
+    shelfLifeMonths: 12,
+    locationId: "loc_cellar",
+    notes: "Из осенних яблок, без сахара."
+  });
+  createPreserve(state, {
+    name: "Варенье вишнёвое",
+    typeId: "preserve_jam",
+    container: "jar",
+    containerVolumeL: 0.5,
+    qty: 3,
+    madeDate: addDays(today, -30),
+    shelfLifeMonths: 24,
+    locationId: "loc_pantry",
+    notes: "Вишня и сахар, без желирующих добавок."
+  });
+  createPreserve(state, {
+    name: "Сок томатный",
+    typeId: "preserve_juices",
+    container: "bottle",
+    containerVolumeL: 1,
+    qty: 2,
+    madeDate: addDays(today, -25),
+    shelfLifeMonths: 1,
+    locationId: "loc_cellar",
+    notes: "Свежий томатный сок, хранить в холоде."
+  });
+  applyPreserveOperation(state, pickles.id, "out", 1, "Открыли банку к ужину");
+  createPreserveRecipe(state, {
+    name: "Огурцы солёные",
+    typeId: "preserve_vegetables",
+    outputQty: 5,
+    outputUnit: "шт",
+    ingredients: [
+      { name: "Огурцы", qty: 6, unit: "кг" },
+      { name: "Соль", qty: 180, unit: "г" },
+      { name: "Чеснок", qty: 60, unit: "г" },
+      { name: "Укроп", qty: 1, unit: "шт" }
+    ],
+    steps: "1. Вымыть огурцы и замочить на 2 часа в холодной воде.\n2. Уложить в стерилизованные банки с чесноком и укропом.\n3. Приготовить рассол из воды и соли, остудить и залить огурцы.\n4. Закрыть крышками и убрать в холод.",
+    notes: "На 5 банок по 3 литра. Хранить в подвале при температуре до +8 °C."
+  });
+  createPreserveRecipe(state, {
+    name: "Сок яблочный",
+    typeId: "preserve_juices",
+    outputQty: 10,
+    outputUnit: "л",
+    ingredients: [
+      { name: "Яблоки", qty: 15, unit: "кг" },
+      { name: "Вода", qty: 1, unit: "л" }
+    ],
+    steps: "1. Вымыть яблоки, удалить повреждённые места.\n2. Пропустить через соковыжималку или измельчить и отжать сок.\n3. Довести до 85 °C, не кипятить.\n4. Разлить по стерилизованным бутылкам и герметично закрыть.",
+    notes: "Из осенних яблок без сахара. Хранить в подвале в темноте."
+  });
+  createPreserveRecipe(state, {
+    name: "Тушёнка говяжья",
+    typeId: "preserve_meat",
+    outputQty: 6,
+    outputUnit: "шт",
+    ingredients: [
+      { name: "Говядина", qty: 2.5, unit: "кг" },
+      { name: "Соль", qty: 30, unit: "г" },
+      { name: "Перец чёрный", qty: 5, unit: "г" },
+      { name: "Лавровый лист", qty: 3, unit: "шт" }
+    ],
+    steps: "1. Нарезать мясо кусочками, посолить и поперчить.\n2. Разложить по стерилизованным банкам, добавить лавровый лист.\n3. Закрыть крышками и стерилизовать при 100 °C около 3 часов.\n4. Остудить и убрать в прохладное место.",
+    notes: "На 6 банок по 0,5 литра. Стерилизацию проводить в кастрюле с водой."
   });
   return state;
 }
